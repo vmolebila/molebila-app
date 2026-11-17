@@ -31,7 +31,7 @@ export async function resetData(request: APIRequestContext) {
   for (const e of envs) await request.delete(`/api/environments/${e.id}`);
   await request.put('/api/globals', { data: { values: [] } });
   await request.delete('/api/workspace');
-  await request.put('/api/settings', { data: { general: { autoSaveToCollection: false }, logging: { enabled: true, maxEntries: 500, maxBytes: 20 * 1024 * 1024, storeSensitive: false } } });
+  await request.put('/api/settings', { data: { general: { autoSaveToCollection: false, autoRevealActiveRequest: true }, logging: { enabled: true, maxEntries: 500, maxBytes: 20 * 1024 * 1024, storeSensitive: false } } });
   await request.delete('/api/logs');
   const backups = (await (await request.get('/api/data/backups')).json()).backups as any[];
   for (const b of backups) await request.delete(`/api/data/backups/${b.id}`);

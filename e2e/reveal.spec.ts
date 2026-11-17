@@ -73,6 +73,7 @@ test('7. a user-collapsed collection stays collapsed until the active request ch
   await openTwo(page);
   await tab(page, 'Req-Deep').click();
   await expect(requestRow(page, 'Connect', 'Req-Deep')).toHaveAttribute('aria-selected', 'true');
+  await page.waitForTimeout(200); // let the (coalesced) reveal for this switch finish, like a human would
 
   await toggleCol(page, 'Connect');
   await toggleCol(page, 'Billing'); // other manual expand/collapse is not a trigger either
@@ -95,7 +96,7 @@ test('8. auto-reveal OFF: no automatic expand, Locate still works; setting persi
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
   await expect(toggle).not.toBeChecked();
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByTestId('settings-dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await expect.poll(async () => (await (await request.get('/api/settings')).json()).general.autoRevealActiveRequest).toBe(false);
 
   await openTwo(page);

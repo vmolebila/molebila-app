@@ -52,3 +52,14 @@
 - `-L`, `-k`, `--compressed`, `-s`, `-S`, `-v`, `-i`, output/TLS/proxy/retry options are ignored. The proxy does not follow redirects, already accepts self-signed certificates and has no per-request switch for the rest. `-m/--max-time` maps to the request timeout.
 - `--digest`, `--ntlm`, `--negotiate`, `--anyauth`: the credentials are imported as Basic Auth, with a note. Methods molebila does not support (e.g. `PROPFIND`) fall back to GET/POST, with a note.
 - Shell detection: cmd when a line ends with ` ^` or a word starts with `^"`; PowerShell when a line ends with `` ` `` or the command starts with `curl.exe`; otherwise bash. Shell variables (`$X`, `%X%`) are never expanded.
+
+## Sidebar auto-reveal (enhancement 5)
+
+- Spec `.kiro/specs/sidebar-auto-reveal/` was self-approved.
+- The active location is matched by `(collectionId, itemId)`, never by name. The index (`src/lib/location.ts`) is cached per collection document in a `WeakMap`. Collection docs are immutable, so after an edit only the changed collection is re-indexed.
+- The reveal key is `active tab uid | collectionId | itemId`. Renaming a request does not re-reveal. Switching between two tabs of the same request does, because the active tab decides.
+- Reveal runs 60 ms after the key changes, to coalesce rapid tab switching. A collapse made within those 60 ms after a switch is overridden. A human cannot realistically collapse that fast.
+- Not implemented: moving requests (the app has no move feature, but the index follows any location change), opening the copy after Duplicate (unchanged behaviour), and a tab context menu (Locate lives in the sidebar header and in the breadcrumb). The app has a single workspace.
+- The list is not virtualized. Only collections whose props change re-render (memoized `CollectionNode`). 1,200 requests were tested in e2e.
+- Clicking the breadcrumb on small screens also opens the sidebar drawer. Auto-reveal never opens it.
+- `general.autoRevealActiveRequest` is missing by default, which means ON. The expand state stays in `workspace.collapsed`, which was already persisted.
