@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "info": {
+        "_postman_id": "dddddddd-0000-4000-8000-000000000001",
+        "name": "Dump v2.1 collection",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+      },
+      "item": [{ "name": "Health", "request": { "method": "GET", "url": { "raw": "{{base_url}}/health" } } }]
+    },
+    {
+      "id": "v1-collection-id",
+      "name": "Old v1 collection",
+      "order": ["r1"],
+      "requests": [{ "id": "r1", "url": "http://x", "method": "GET" }]
+    }
+  ],
+  "environments": [
+    {
+      "id": "dddddddd-0000-4000-8000-0000000000e1",
+      "name": "Dump env",
+      "values": [
+        { "key": "base_url", "value": "http://127.0.0.1:9999", "enabled": true },
+        { "key": "token", "value": "dummy-secret-123", "type": "secret", "enabled": true }
+      ]
+    }
+  ],
+  "globals": [{ "key": "g_from_dump", "value": "1", "enabled": true }],
+  "headerPresets": []
+}

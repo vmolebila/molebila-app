@@ -1,0 +1,194 @@
+### get-query bash multi
+curl --location 'http://127.0.0.1:9/p?q=hello%20world&n=1'
+
+### get-query bash single
+curl --location 'http://127.0.0.1:9/p?q=hello%20world&n=1'
+
+### get-query cmd multi
+curl --location ^"http://127.0.0.1:9/p?q=hello^%^20world^&n=1^"
+
+### get-query cmd single
+curl --location ^"http://127.0.0.1:9/p?q=hello^%^20world^&n=1^"
+
+### get-query powershell multi
+curl.exe --location 'http://127.0.0.1:9/p?q=hello%20world&n=1'
+
+### get-query powershell single
+curl.exe --location 'http://127.0.0.1:9/p?q=hello%20world&n=1'
+
+### post-json bash multi
+curl --location --request POST 'http://127.0.0.1:9/p' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{
+  "name": "O'\''Brien",
+  "emoji": "✓"
+}'
+
+### post-json bash single
+curl --location --request POST 'http://127.0.0.1:9/p' --header 'Content-Type: application/json' --data-raw '{
+  "name": "O'\''Brien",
+  "emoji": "✓"
+}'
+
+### post-json cmd multi
+curl --location --request POST ^"http://127.0.0.1:9/p^" ^
+  --header ^"Content-Type: application/json^" ^
+  --data-raw ^"^{^
+
+  \^"name\^": \^"O'Brien\^",^
+
+  \^"emoji\^": \^"^✓\^"^
+
+^}^"
+
+### post-json cmd single
+curl --location --request POST ^"http://127.0.0.1:9/p^" --header ^"Content-Type: application/json^" --data-raw ^"^{^
+
+  \^"name\^": \^"O'Brien\^",^
+
+  \^"emoji\^": \^"^✓\^"^
+
+^}^"
+
+### post-json powershell multi
+curl.exe --location --request POST 'http://127.0.0.1:9/p' `
+  --header 'Content-Type: application/json' `
+  --data-raw '{
+  "name": "O''Brien",
+  "emoji": "✓"
+}'
+
+### post-json powershell single
+curl.exe --location --request POST 'http://127.0.0.1:9/p' --header 'Content-Type: application/json' --data-raw '{
+  "name": "O''Brien",
+  "emoji": "✓"
+}'
+
+### put-xml bash multi
+curl --location --request PUT 'http://127.0.0.1:9/p' \
+  --header 'Content-Type: application/xml' \
+  --data-raw '<a b="1">$x `y`</a>'
+
+### put-xml bash single
+curl --location --request PUT 'http://127.0.0.1:9/p' --header 'Content-Type: application/xml' --data-raw '<a b="1">$x `y`</a>'
+
+### put-xml cmd multi
+curl --location --request PUT ^"http://127.0.0.1:9/p^" ^
+  --header ^"Content-Type: application/xml^" ^
+  --data-raw ^"^<a b=\^"1\^"^>^$x `y`^</a^>^"
+
+### put-xml cmd single
+curl --location --request PUT ^"http://127.0.0.1:9/p^" --header ^"Content-Type: application/xml^" --data-raw ^"^<a b=\^"1\^"^>^$x `y`^</a^>^"
+
+### put-xml powershell multi
+curl.exe --location --request PUT 'http://127.0.0.1:9/p' `
+  --header 'Content-Type: application/xml' `
+  --data-raw '<a b="1">$x `y`</a>'
+
+### put-xml powershell single
+curl.exe --location --request PUT 'http://127.0.0.1:9/p' --header 'Content-Type: application/xml' --data-raw '<a b="1">$x `y`</a>'
+
+### patch-urlencoded bash multi
+curl --location --request PATCH 'http://127.0.0.1:9/p' \
+  --data-urlencode 'k=v 1' \
+  --data-urlencode 'x=y'
+
+### patch-urlencoded bash single
+curl --location --request PATCH 'http://127.0.0.1:9/p' --data-urlencode 'k=v 1' --data-urlencode 'x=y'
+
+### patch-urlencoded cmd multi
+curl --location --request PATCH ^"http://127.0.0.1:9/p^" ^
+  --data-urlencode ^"k=v 1^" ^
+  --data-urlencode ^"x=y^"
+
+### patch-urlencoded cmd single
+curl --location --request PATCH ^"http://127.0.0.1:9/p^" --data-urlencode ^"k=v 1^" --data-urlencode ^"x=y^"
+
+### patch-urlencoded powershell multi
+curl.exe --location --request PATCH 'http://127.0.0.1:9/p' `
+  --data-urlencode 'k=v 1' `
+  --data-urlencode 'x=y'
+
+### patch-urlencoded powershell single
+curl.exe --location --request PATCH 'http://127.0.0.1:9/p' --data-urlencode 'k=v 1' --data-urlencode 'x=y'
+
+### delete-formdata bash multi
+curl --location --request DELETE 'http://127.0.0.1:9/p' \
+  --form 'f="v"'
+
+### delete-formdata bash single
+curl --location --request DELETE 'http://127.0.0.1:9/p' --form 'f="v"'
+
+### delete-formdata cmd multi
+curl --location --request DELETE ^"http://127.0.0.1:9/p^" ^
+  --form ^"f=\^"v\^"^"
+
+### delete-formdata cmd single
+curl --location --request DELETE ^"http://127.0.0.1:9/p^" --form ^"f=\^"v\^"^"
+
+### delete-formdata powershell multi
+curl.exe --location --request DELETE 'http://127.0.0.1:9/p' `
+  --form 'f="v"'
+
+### delete-formdata powershell single
+curl.exe --location --request DELETE 'http://127.0.0.1:9/p' --form 'f="v"'
+
+### options-bearer bash multi
+curl --location --request OPTIONS 'http://127.0.0.1:9/p' \
+  --header 'Authorization: Bearer dummy-token'
+
+### options-bearer bash single
+curl --location --request OPTIONS 'http://127.0.0.1:9/p' --header 'Authorization: Bearer dummy-token'
+
+### options-bearer cmd multi
+curl --location --request OPTIONS ^"http://127.0.0.1:9/p^" ^
+  --header ^"Authorization: Bearer dummy-token^"
+
+### options-bearer cmd single
+curl --location --request OPTIONS ^"http://127.0.0.1:9/p^" --header ^"Authorization: Bearer dummy-token^"
+
+### options-bearer powershell multi
+curl.exe --location --request OPTIONS 'http://127.0.0.1:9/p' `
+  --header 'Authorization: Bearer dummy-token'
+
+### options-bearer powershell single
+curl.exe --location --request OPTIONS 'http://127.0.0.1:9/p' --header 'Authorization: Bearer dummy-token'
+
+### head-basic bash multi
+curl --location --head 'http://127.0.0.1:9/p' \
+  --user 'user:dummy-pass'
+
+### head-basic bash single
+curl --location --head 'http://127.0.0.1:9/p' --user 'user:dummy-pass'
+
+### head-basic cmd multi
+curl --location --head ^"http://127.0.0.1:9/p^" ^
+  --user ^"user:dummy-pass^"
+
+### head-basic cmd single
+curl --location --head ^"http://127.0.0.1:9/p^" --user ^"user:dummy-pass^"
+
+### head-basic powershell multi
+curl.exe --location --head 'http://127.0.0.1:9/p' `
+  --user 'user:dummy-pass'
+
+### head-basic powershell single
+curl.exe --location --head 'http://127.0.0.1:9/p' --user 'user:dummy-pass'
+
+### apikey-query bash multi
+curl --location 'http://127.0.0.1:9/p?api_key=dummy%20key'
+
+### apikey-query bash single
+curl --location 'http://127.0.0.1:9/p?api_key=dummy%20key'
+
+### apikey-query cmd multi
+curl --location ^"http://127.0.0.1:9/p?api_key=dummy^%^20key^"
+
+### apikey-query cmd single
+curl --location ^"http://127.0.0.1:9/p?api_key=dummy^%^20key^"
+
+### apikey-query powershell multi
+curl.exe --location 'http://127.0.0.1:9/p?api_key=dummy%20key'
+
+### apikey-query powershell single
+curl.exe --location 'http://127.0.0.1:9/p?api_key=dummy%20key'

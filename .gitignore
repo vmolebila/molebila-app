@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-server
+data/
+artifacts/downloads/
+test-results
+playwright-report
+.tmp-e2e
+.tmp-*.log
