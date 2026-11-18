@@ -41,6 +41,15 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
+      // Multi-user app (accounts) on its own port and data folder: see e2e/accounts.spec.ts.
+      command: 'node e2e/start-accounts-app.mjs',
+      url: `http://127.0.0.1:3927/api/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
       command: 'node e2e/mock-server.mjs',
       url: `http://127.0.0.1:${MOCK_PORT}/__health`,
       reuseExistingServer: false,

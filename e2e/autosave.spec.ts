@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { MOCK, createCollectionWithRequest, openTestApi, readJson, readWorkspace, reqTab, resetData, waitSaved, workspaceFile } from './helpers';
+import { MOCK, createCollectionWithRequest, openTestApi, readJson, readWorkspace, reqTab, resetData, waitSaved, workspaceFile, openSettings } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetData(request);
@@ -127,7 +127,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   await page.getByTestId('request-Toggle req').click();
 
   // OFF (default)
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await expect(page.getByTestId('autosave-collection-toggle')).not.toBeChecked();
   await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByTestId('url-input').fill(`${MOCK}/v1-off`);
@@ -137,7 +137,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   await expect(page.getByTestId('dirty-dot')).toBeVisible();
 
   // ON
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await page.getByTestId('autosave-collection-toggle').check();
   await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
   await expect.poll(() => readJson(col.file).item[0].request.url.raw).toBe(`${MOCK}/v1-off`); // pending draft synced
@@ -149,7 +149,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   // the setting itself is part of the auto-saved session
   await waitSaved(page);
   await page.reload();
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await expect(page.getByTestId('autosave-collection-toggle')).toBeChecked();
   await page.getByTestId('autosave-collection-toggle').uncheck();
   await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
@@ -216,7 +216,7 @@ test('Clear workspace (with confirmation) resets drafts', async ({ page }) => {
   await openTestApi(page);
   await makeEdits(page);
   await waitSaved(page);
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await page.getByTestId('clear-workspace').click();
   await expect(page.getByRole('dialog', { name: 'Clear workspace' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Clear workspace' }).getByRole('button', { name: 'Clear workspace' }).click();

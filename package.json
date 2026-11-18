@@ -16,7 +16,8 @@
     "test": "vitest run",
     "pretest:e2e": "npm run build",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
-    "playwright:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium"
+    "playwright:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium",
+    "cli": "node dist-server/server/cli.js"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",
@@ -24,6 +25,7 @@
     "@fontsource/orbitron": "5.3.0",
     "express": "5.3.0",
     "fflate": "0.8.3",
+    "nodemailer": "10.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.5"
@@ -32,6 +34,7 @@
     "@playwright/test": "1.65.0",
     "@types/express": "5.0.6",
     "@types/node": "26.6.6",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/supertest": "7.2.1",

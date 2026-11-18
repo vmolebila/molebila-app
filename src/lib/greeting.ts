@@ -8,7 +8,11 @@ export function dayPart(hour: number): DayPart {
   return 'malam';
 }
 
-export const greetingText = (date: Date): string => `Selamat ${dayPart(date.getHours())}, Vadli.`;
+/** "Selamat pagi, Nurvadli." With no name (e.g. single-user mode) the neutral form is "Selamat pagi." */
+export const greetingText = (date: Date, name: string | null): string => {
+  const who = name?.trim();
+  return `Selamat ${dayPart(date.getHours())}${who ? `, ${who}` : ''}.`;
+};
 
 export const SUBLINES = [
   'Sistem siap. Mari bangun sesuatu yang keren hari ini.',

@@ -7,3 +7,5 @@ test-results
 playwright-report
 .tmp-e2e
 .tmp-*.log
+.tmp-e2e-accounts
+.tmp-smoke

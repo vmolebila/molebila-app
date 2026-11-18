@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dayPart, greetingText, pickSubline, SUBLINES } from '../src/lib/greeting';
+import { displayName } from '../src/lib/user';
 import { mkKV, paramsFromUrl, splitUrl, urlFromParams } from '../src/lib/kv';
 import { draftToItem, itemToDraft, newDraft } from '../src/lib/postman';
 import { addFolder, addItem, duplicateItem, filterTree, findItem, removeItem } from '../src/lib/tree';
@@ -16,8 +17,16 @@ describe('greeting', () => {
   ])('hour %i -> %s', (h, w) => {
     expect(dayPart(h as number)).toBe(w);
   });
-  it('always addresses Vadli', () => {
-    for (let h = 0; h < 24; h++) expect(greetingText(new Date(2026, 0, 1, h))).toMatch(/^Selamat (pagi|siang|sore|malam), Vadli\.$/);
+  it('addresses the signed-in user by name, never a hardcoded one', () => {
+    for (let h = 0; h < 24; h++) expect(greetingText(new Date(2026, 0, 1, h), 'Nurvadli')).toMatch(/^Selamat (pagi|siang|sore|malam), Nurvadli\.$/);
+    expect(greetingText(new Date(2026, 0, 1, 7), '  Nurvadli  ')).toBe('Selamat pagi, Nurvadli.');
+  });
+  it('uses the neutral form without a name', () => {
+    expect(greetingText(new Date(2026, 0, 1, 7), null)).toBe('Selamat pagi.');
+    expect(greetingText(new Date(2026, 0, 1, 21), '   ')).toBe('Selamat malam.');
+  });
+  it('keeps markup as plain text (React renders it as a text node)', () => {
+    expect(greetingText(new Date(2026, 0, 1, 7), '<img src=x onerror=alert(1)>')).toBe('Selamat pagi, <img src=x onerror=alert(1)>.');
   });
   it('picks a sub-line from the list', () => {
     expect(SUBLINES).toContain(pickSubline());
@@ -136,5 +145,18 @@ describe('tree helpers', () => {
     expect(findItem(removeItem(d, 'r1').item, 'r1')).toBeNull();
     expect(filterTree(d.item, 'health').map((i: any) => i.name)).toEqual(['Health']);
     expect(filterTree(d.item, 'create')[0].name).toBe('Users');
+  });
+});
+
+describe('displayName (shared by Test API header and landing greeting)', () => {
+  it('resolves display name/username/name -> first name -> email prefix -> null', () => {
+    expect(displayName({ displayName: 'Nurvadli', username: 'nv', name: 'N V', email: 'x@y.z' })).toBe('Nurvadli');
+    expect(displayName({ username: 'nurvadli', name: 'N V' })).toBe('nurvadli');
+    expect(displayName({ name: '  Nurvadli   Molebila ' })).toBe('Nurvadli Molebila');
+    expect(displayName({ name: '', firstName: 'Nurvadli', email: 'x@y.z' })).toBe('Nurvadli');
+    expect(displayName({ name: ' ', email: 'nurvadli.molebila@example.com' })).toBe('nurvadli.molebila');
+    expect(displayName({ email: '@example.com' })).toBeNull();
+    expect(displayName({ name: 42, email: 7 })).toBeNull();
+    expect(displayName(null)).toBeNull();
   });
 });

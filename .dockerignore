@@ -1,0 +1,17 @@
+data/
+node_modules
+dist
+dist-server
+.git
+.kiro
+.tmp-e2e
+.tmp-*.log
+artifacts
+test-results
+playwright-report
+e2e
+tests
+docs
+*.md
+.env
+.env.*

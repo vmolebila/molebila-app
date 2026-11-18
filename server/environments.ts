@@ -243,7 +243,8 @@ function sendExport(res: Response, doc: Obj, suffix: string) {
   res.send(JSON.stringify(out, null, 2));
 }
 
-export function environmentsRouter(store: EnvironmentStore): Router {
+export type EnvironmentPort = Pick<EnvironmentStore, 'list' | 'exists' | 'get' | 'tryGet' | 'create' | 'update' | 'remove' | 'put' | 'duplicate' | 'import' | 'getGlobals' | 'setGlobals'>;
+export function environmentsRouter(store: EnvironmentPort): Router {
   const r = Router();
   r.get('/', h(async (_req, res) => void res.json(await store.list())));
   r.post('/', h(async (req, res) => {
@@ -266,7 +267,7 @@ export function environmentsRouter(store: EnvironmentStore): Router {
   return r;
 }
 
-export function globalsRouter(store: EnvironmentStore): Router {
+export function globalsRouter(store: EnvironmentPort): Router {
   const r = Router();
   r.get('/', h(async (_req, res) => void res.json(await store.getGlobals())));
   r.put('/', h(async (req, res) => void res.json(await store.setGlobals(req.body))));

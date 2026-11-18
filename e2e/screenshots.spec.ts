@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { MOCK, createEnv, openTestApi, resetData, sendAndWait, waitSaved } from './helpers';
+import { MOCK, createEnv, openTestApi, resetData, sendAndWait, waitSaved, openSettings } from './helpers';
 
 const OUT = 'artifacts/screenshots';
 const sizes = {
@@ -24,7 +24,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByTestId('greeting')).toContainText('Vadli');
+    await expect(page.getByTestId('greeting')).toContainText('Selamat');
     await page.screenshot({ path: `${OUT}/landing-${name}.png`, fullPage: true });
 
     await prepareTestApi(page);
@@ -55,7 +55,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
     await page.keyboard.press('Escape');
 
     // Settings > Data and the import preview
-    await page.getByTestId('settings-btn').click();
+    await openSettings(page);
     await page.getByTestId('settings-nav-data').click();
     await expect(page.getByTestId('row-export')).toBeVisible();
     await page.screenshot({ path: `${OUT}/settings-data-${name}.png` });

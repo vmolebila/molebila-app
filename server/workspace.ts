@@ -89,7 +89,8 @@ const h =
     });
   };
 
-export function workspaceRouter(store: WorkspaceStore): Router {
+export type WorkspacePort = Pick<WorkspaceStore, 'read' | 'write' | 'clear'>;
+export function workspaceRouter(store: WorkspacePort): Router {
   const r = Router();
   r.get('/', h(async (_req, res) => void res.json(await store.read())));
   r.put('/', h(async (req, res) => {

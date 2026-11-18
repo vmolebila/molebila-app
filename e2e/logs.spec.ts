@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DUMMY_SECRET, MOCK, createEnv, mockRequests, openTestApi, reqTab, resetData, sendAndWait } from './helpers';
+import { DUMMY_SECRET, MOCK, createEnv, mockRequests, openTestApi, reqTab, resetData, sendAndWait, openSettings } from './helpers';
 
 test.beforeEach(async ({ request }) => {
   await resetData(request);
@@ -117,7 +117,7 @@ test('Settings > Data > Request log: disable logging, then clear log with confir
   await openTestApi(page);
   await page.getByTestId('url-input').fill(`${MOCK}/echo?one=1`);
   await sendAndWait(page);
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await page.getByTestId('settings-nav-data').click();
   await page.getByTestId('log-enabled').uncheck();
   await page.getByTestId('log-store-sensitive').check();
@@ -130,7 +130,7 @@ test('Settings > Data > Request log: disable logging, then clear log with confir
   await expect(rows(page)).toHaveCount(1); // second request not logged
   await page.keyboard.press('Escape');
 
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await page.getByTestId('settings-nav-data').click();
   await page.getByTestId('log-enabled').check();
   await page.getByTestId('settings-clear-log').click();

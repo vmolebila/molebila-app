@@ -6,11 +6,8 @@ import { isValidId, makeCollection, newId, validateCollection } from './postman.
 
 type Obj = Record<string, any>;
 
-export class HttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
+import { HttpError } from './fsutil.js';
+export { HttpError };
 
 export class CollectionStore {
   readonly dir: string;
@@ -175,7 +172,9 @@ const h =
     });
   };
 
-export function collectionsRouter(store: CollectionStore): Router {
+/** What the router needs. The per-user adapter implements the same surface on top of a repository. */
+export type CollectionPort = Pick<CollectionStore, 'list' | 'get' | 'create' | 'update' | 'remove' | 'put' | 'duplicate' | 'import' | 'exists'>;
+export function collectionsRouter(store: CollectionPort): Router {
   const r = Router();
   r.get('/', h(async (_req, res) => void res.json(await store.list())));
   r.post('/', h(async (req, res) => {

@@ -108,7 +108,8 @@ export class SettingsStore {
   }
 }
 
-export function settingsRouter(store: SettingsStore): Router {
+export type SettingsPort = Pick<SettingsStore, 'get' | 'update' | 'replace' | 'logging' | 'warning'>;
+export function settingsRouter(store: SettingsPort): Router {
   const r = Router();
   const h = (fn: (req: Request, res: Response) => Promise<void>) => (req: Request, res: Response) =>
     void fn(req, res).catch((e) => res.status(e instanceof HttpError ? e.status : 500).json({ error: e instanceof HttpError ? e.message : 'Internal error while saving settings.' }));

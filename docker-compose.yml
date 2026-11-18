@@ -1,0 +1,30 @@
+# Example. Copy to your deployment and adjust. Start with: docker compose up --build
+services:
+  molebila:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      STORAGE_PROVIDER: local
+      AUTH_MODE: multi
+      # Required in production: 32+ random characters (for example: openssl rand -hex 32).
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+      # Sign-in codes are emailed. "console" prints nothing in production.
+      OTP_SENDER: smtp
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+      # Plain http://localhost needs COOKIE_SECURE=false. Behind HTTPS keep it true and set TRUST_PROXY=true.
+      COOKIE_SECURE: "false"
+      # Extra host names the app may be served under (the default allows localhost only).
+      # ALLOWED_HOSTS: molebila.example.com
+    volumes:
+      # Named volume. For a bind mount use "./data:/data" and make the folder writable for uid 1000.
+      - molebila-data:/data
+    restart: unless-stopped
+
+volumes:
+  molebila-data:

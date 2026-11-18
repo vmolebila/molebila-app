@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { MOCK, openTestApi, resetData } from './helpers';
+import { MOCK, openTestApi, resetData, openSettings } from './helpers';
 
 const req = (id: string, name: string) => ({ id, name, request: { method: 'GET', header: [], url: { raw: `${MOCK}/echo?${id}` } } });
 
@@ -91,7 +91,7 @@ test('7. a user-collapsed collection stays collapsed until the active request ch
 
 test('8. auto-reveal OFF: no automatic expand, Locate still works; setting persisted', async ({ page, request }) => {
   await openTestApi(page);
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   const toggle = page.getByTestId('auto-reveal-toggle');
   await expect(toggle).toBeChecked();
   await toggle.uncheck();

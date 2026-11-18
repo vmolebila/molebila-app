@@ -3,14 +3,14 @@ import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import { strToU8, unzipSync, zipSync } from 'fflate';
-import { CollectionStore } from './collections.js';
-import { EnvironmentStore, GLOBALS_ID, validateEnvironment } from './environments.js';
+import type { CollectionPort } from './collections.js';
+import { GLOBALS_ID, validateEnvironment, type EnvironmentPort } from './environments.js';
 import { HttpError, atomicWriteJson, isValidId } from './fsutil.js';
 import { LogStore, isLogEntry, type LogEntry } from './logs.js';
 import { validateCollection } from './postman.js';
 import { scrubSecrets } from './redact.js';
-import { SettingsStore, mergeSettings, normalizeSettings, type AppSettings } from './settings.js';
-import { WorkspaceStore } from './workspace.js';
+import { mergeSettings, normalizeSettings, type AppSettings, type SettingsPort } from './settings.js';
+import type { WorkspacePort } from './workspace.js';
 import { validateSnapshot, type WorkspaceSnapshot } from '../shared/workspace.js';
 
 type Obj = Record<string, any>;
@@ -29,10 +29,10 @@ export const KEEP_BACKUPS = 10;
 const BACKUP_ID_RE = /^[A-Za-z0-9_-]{1,100}$/;
 
 export interface DataStores {
-  collections: CollectionStore;
-  environments: EnvironmentStore;
-  settings: SettingsStore;
-  workspace: WorkspaceStore;
+  collections: CollectionPort;
+  environments: EnvironmentPort;
+  settings: SettingsPort;
+  workspace: WorkspacePort;
   logs: LogStore;
   backupsDir: string;
 }

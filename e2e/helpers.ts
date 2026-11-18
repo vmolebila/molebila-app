@@ -40,9 +40,15 @@ export async function resetData(request: APIRequestContext) {
 
 export const DOWNLOADS = path.resolve('artifacts', 'downloads');
 
+/** Gear -> "Workspace settings…" (the gear opens a menu since the header restructure). */
+export async function openSettings(page: Page) {
+  await page.getByTestId('settings-btn').click();
+  await page.getByTestId('settings-open').click();
+  await expect(page.getByTestId('settings-dialog')).toBeVisible();
+}
 /** Open Settings > Data. */
 export async function openDataSettings(page: Page) {
-  await page.getByTestId('settings-btn').click();
+  await openSettings(page);
   await page.getByTestId('settings-nav-data').click();
   await expect(page.getByTestId('row-export')).toBeVisible();
   await expect(page.getByTestId('settings-nav-data')).toHaveAttribute('aria-current', 'page');

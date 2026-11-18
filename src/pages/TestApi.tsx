@@ -12,6 +12,8 @@ import { api, download, envApi, logsApi, runCorsCheck, sendRequest, settingsApi,
 import DataImport from '../components/DataImport';
 import LogsPanel from '../components/LogsPanel';
 import SettingsModal from '../components/SettingsModal';
+import AccountMenu from '../components/AccountMenu';
+import SettingsMenu from '../components/SettingsMenu';
 import { DEFAULT_CURL_PREFS, type CurlPrefs } from '../lib/curl';
 import { draftFromCurl, isCurlCommand } from '../lib/curlImport';
 import { mkKV, paramsFromUrl, withTrailingEmpty } from '../lib/kv';
@@ -848,14 +850,11 @@ export default function TestApi() {
           </button>
           <EnvSelector environments={environments} value={envId} onChange={setEnvId} onManage={() => openManager()} />
           <QuickLook env={activeEnv} globals={globals} collection={activeCollection} onManage={() => openManager()} />
-          <button aria-label="Workspace settings" data-testid="settings-btn" onClick={() => setModal({ type: 'settings' })} className="flex h-7 w-8 items-center justify-center rounded border border-pm-border text-pm-mute hover:bg-white/10 hover:text-white">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-            </svg>
-          </button>
+          <SettingsMenu onOpenSettings={() => setModal({ type: 'settings' })} />
+          <AccountMenu />
         </div>
       </header>
+
 
       {banners.length > 0 && (
         <div className="shrink-0 space-y-1 border-b border-pm-border bg-[#2a2416] px-3 py-1.5">

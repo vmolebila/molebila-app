@@ -13,7 +13,7 @@ npm start          # builds, then serves http://127.0.0.1:3000 (next free port i
 - `PORT=4000 npm start`: different starting port
 - `DATA_ROOT=./other-data npm start`: different data folder (inside the project)
 
-The server binds to `127.0.0.1` only. It is a local HTTP proxy, so don't expose it.
+The server binds to `127.0.0.1` by default. It is a local HTTP proxy, so don't expose it (see Accounts and Docker below before doing so).
 
 ## Features
 
@@ -85,7 +85,75 @@ The server binds to `127.0.0.1` only. It is a local HTTP proxy, so don't expose 
   - Uploads are capped at 50 MB.
   - Ids are sanitized.
 
-## Data folders
+## Accounts, login and per-user storage
+By default (`AUTH_MODE=multi`) the app asks you to sign in. Anyone can register with name, email, phone (E.164, e.g. `+628123456789`) and expertise. There is no password: you enter your email, receive a 6-digit code (valid 10 minutes, single use, 5 attempts) and get a session. Each user has a private folder with their own collections, environments, globals, settings, workspace and request log. Set `AUTH_MODE=off` to run the old single-user app (no login, old folder layout, `DATA_ROOT`/`DATA_DIR` as before).
+
+In development the code is printed in the server console (`OTP_SENDER=console`). Under `NODE_ENV=production` the console sender never prints codes: use `OTP_SENDER=smtp`.
+
+### Configuration (environment variables)
+| Variable | Default | Meaning |
+|---|---|---|
+| `AUTH_MODE` | `multi` | `multi` = accounts, `off` = single user, as before |
+| `DATA_DIR` | `./data` | Data root (`DATA_ROOT` is accepted as a fallback). Use `/data` in Docker |
+| `STORAGE_PROVIDER` | `local` | Only `local` exists; others are listed in an error if you try them |
+| `HOST` / `PORT` | `127.0.0.1` / `3000` | Bind address and first port (`AUTH_MODE=off` always binds 127.0.0.1) |
+| `AUTH_SECRET` | random per start | 32+ chars. Signs sessions and hashes codes. **Set it in production**, otherwise sessions reset on restart |
+| `SESSION_TTL_HOURS` | `12` | Session lifetime |
+| `OTP_SENDER` | `console` | `console` or `smtp` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | | For `smtp`. Port defaults to 587 (465 when `SMTP_SECURE=true`). Credentials are only sent over TLS |
+| `PHONE_REGEX` | E.164 | Replaces the phone rule, e.g. `^08\d{8,11}$` |
+| `MAX_COLLECTION_BYTES` / `MAX_IMPORT_BYTES` | 5 MB / 20 MB | Size limits |
+| `ALLOWED_HOSTS` | | Extra host names (comma separated) besides localhost |
+| `COOKIE_SECURE` | `true` in production | Set `false` when serving plain `http://` |
+| `TRUST_PROXY` | `false` | `true` behind a reverse proxy (rate limits use the client IP) |
+| `RATE_LIMIT_ENABLED` | `true` | Register 5/h per IP; sign-in code 10/10 min per IP and 3/10 min per email; verify 30/10 min per IP |
+
+If `DATA_DIR` does not exist it is created. If it is not writable the server stops with a message saying so.
+
+### Folder structure
+```
+${DATA_DIR}/
+  _system/
+    users-index.json       email -> userId (rebuildable)
+    schema-version.json
+  users/<userId>/          usr_<20 hex>; never the email
+    profile.json           name, email, phoneNo, expertise, createdAt, updatedAt
+    auth.json              hashed one-time code state, session revocation (sensitive, never exported)
+    preferences.json       per-user settings
+    globals.json           global variables
+    workspace.json         auto-saved tabs
+    collections/<slug>--<id>.json
+    environments/<slug>--<id>.json
+    logs/, backups/        local working data (not exported)
+```
+Every JSON file has `schemaVersion`, is pretty-printed, and is written atomically. The `<id>` is the source of truth; the `<slug>` is only a label. Details: `.kiro/specs/user-accounts/design.md`.
+
+### Backup and restore
+- **Everything:** copy the `DATA_DIR` folder (for a perfectly consistent copy, stop the app first). Restore by putting it back. If `users-index.json` is lost or stale it is rebuilt at start, or run `npm run cli -- rebuild-index`.
+- **One user, in the app:** **Download my data** (top right) gives a `.zip` with `manifest.json` (app version, schema version, time, SHA-256 of every file), profile, preferences, globals, collections and environments. `auth.json` is never included.
+- **One user, import:** `POST /api/account/import?strategy=skip|overwrite|duplicate` with the zip as the request body (signed in), or `npm run cli -- import-user <userId|email> file.zip --strategy skip`. The archive is fully validated first and applied all-or-nothing. `skip` keeps existing ids, `overwrite` replaces same ids and preferences, `duplicate` imports everything under new ids. Identity (userId, email) is never imported.
+- **One collection:** the sidebar export/import (standalone Postman JSON) still works per user.
+
+CLI (run `npm run build:server` first; uses the same env vars):
+```bash
+npm run cli -- rebuild-index
+npm run cli -- export-user you@example.com --out you.zip
+npm run cli -- import-user you@example.com you.zip --strategy overwrite
+npm run cli -- migrate-legacy you@example.com [--from ./data] [--dry-run]
+```
+
+### Upgrading from the single-user layout
+Old data in `data/collections`, `data/environments`, `data/settings.json`, `data/workspace.json` has no owner. Start the app, register your account, then run `npm run cli -- migrate-legacy you@example.com`. It copies the data into your folder (nothing is deleted or overwritten; running it again is harmless) and writes `_system/legacy-migrated.json`. If you had set `DATA_DIR` to the old collections folder, change it to the data root first.
+
+### Docker
+```bash
+export AUTH_SECRET=$(openssl rand -hex 32) SMTP_HOST=smtp.example.com SMTP_FROM=no-reply@example.com
+docker compose up --build        # http://localhost:3000, data in the "molebila-data" volume
+```
+The image runs as the non-root `node` user with `DATA_DIR=/data` (a volume). For a bind mount (`./data:/data`) the folder must be writable by uid 1000. Serve it under another host name with `ALLOWED_HOSTS`, and behind HTTPS keep `COOKIE_SECURE=true` and set `TRUST_PROXY=true`. `.dockerignore` keeps your local `data/` out of the image.
+**Warning:** the TEST API proxy can call any address the server can reach. Do not expose a multi-user instance on a network where that matters.
+
+## Data folders (single-user mode, `AUTH_MODE=off`)
 
 ```
 data/
@@ -113,7 +181,7 @@ E2E uses a throwaway data folder at `.tmp-e2e/data`, so your real `data/` is nev
 ## Project structure
 
 ```
-server/     Express (TypeScript): app.ts, proxy.ts, cors.ts, collections.ts, environments.ts, workspace.ts,
+server/     Express (TypeScript): multiUser.ts, config.ts, cli.ts, auth/, storage/, userScope.ts, transfer.ts, legacyMigration.ts, app.ts, proxy.ts, cors.ts, collections.ts, environments.ts, workspace.ts,
             settings.ts, logs.ts, redact.ts, data.ts (export/import/backups), fsutil.ts
 shared/     code used by server AND browser: resolver.ts ({{variables}}), workspace.ts (snapshot schema),
             outgoing.ts (normalized outgoing request), curl.ts (cURL builder), curlParse.ts (cURL import parser)

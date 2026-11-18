@@ -31,10 +31,10 @@ export interface AppOptions {
 
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
-/** Protects the local proxy from DNS-rebinding and cross-site calls. */
-function localOnly(req: Request, res: Response, next: NextFunction) {
-  const host = (req.headers.host ?? '').replace(/:\d+$/, '');
-  if (!LOCAL_HOSTS.has(host)) {
+/** Protects the local proxy from DNS-rebinding and cross-site calls. `extraHosts` = ALLOWED_HOSTS (multi-user deployments). */
+export const makeLocalOnly = (extraHosts: string[] = []) => (req: Request, res: Response, next: NextFunction) => {
+  const host = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
+  if (!LOCAL_HOSTS.has(host) && !extraHosts.includes(host)) {
     res.status(403).json({ error: 'Forbidden host.' });
     return;
   }
@@ -50,6 +50,33 @@ function localOnly(req: Request, res: Response, next: NextFunction) {
     }
   }
   next();
+};
+const localOnly = makeLocalOnly();
+
+/** JSON error handling for `/api`, then the built UI. Shared by single-user and multi-user apps. */
+export function mountTail(app: express.Express, staticOpt?: string) {
+  app.use('/api', (err: any, _req: Request, res: Response, next: NextFunction) => {
+    if (err?.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON in request body.' });
+      return;
+    }
+    if (err?.type === 'entity.too.large') {
+      res.status(413).json({ error: 'Request body too large.' });
+      return;
+    }
+    next(err);
+  });
+  app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found.' }));
+
+  const staticDir =
+    staticOpt ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
+  if (existsSync(staticDir)) {
+    app.use(express.static(staticDir));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET') return next();
+      res.sendFile(path.join(staticDir, 'index.html'));
+    });
+  }
 }
 
 export function createApp(opts: AppOptions) {
@@ -88,27 +115,6 @@ export function createApp(opts: AppOptions) {
   app.use('/api/globals', globalsRouter(envStore));
   app.use('/api/workspace', workspaceRouter(workspace));
 
-  app.use('/api', (err: any, _req: Request, res: Response, next: NextFunction) => {
-    if (err?.type === 'entity.parse.failed') {
-      res.status(400).json({ error: 'Invalid JSON in request body.' });
-      return;
-    }
-    if (err?.type === 'entity.too.large') {
-      res.status(413).json({ error: 'Request body too large.' });
-      return;
-    }
-    next(err);
-  });
-  app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found.' }));
-
-  const staticDir =
-    opts.staticDir ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
-  if (existsSync(staticDir)) {
-    app.use(express.static(staticDir));
-    app.use((req, res, next) => {
-      if (req.method !== 'GET') return next();
-      res.sendFile(path.join(staticDir, 'index.html'));
-    });
-  }
+  mountTail(app, opts.staticDir);
   return { app, store, envStore, workspace, settings, logs, backupsDir };
 }
