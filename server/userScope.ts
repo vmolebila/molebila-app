@@ -8,6 +8,8 @@ import { HttpError } from './fsutil.js';
 import { LogStore, logsRouter, makeLogger } from './logs.js';
 import { isValidId, makeCollection, newId, validateCollection } from './postman.js';
 import { proxyRouter, type ScopeLoader } from './proxy.js';
+import { SecretStore, secretsRouter } from './secrets.js';
+import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
 import { defaults, mergeSettings, normalizeSettings, settingsRouter, type AppSettings, type SettingsPort } from './settings.js';
 import type { Obj, StorageProvider } from './storage/types.js';
 import { workspaceRouter, type WorkspacePort } from './workspace.js';
@@ -321,6 +323,8 @@ export function createUserScope(storage: StorageProvider, userId: string): UserS
   const logs = new LogStore(storage.workDir(userId, 'logs'), () => settings.logging());
   const logger = makeLogger(logs, () => settings.logging());
   const backupsDir = storage.workDir(userId, 'backups');
+  const secretStore = new SecretStore(storage.workDir(userId, 'secrets'));
+  const codeReviewStore = new CodeReviewStore(storage.workDir(userId, 'code-review'));
 
   const loadScopes: ScopeLoader = async (body) => {
     const [env, globals, col] = await Promise.all([
@@ -341,6 +345,8 @@ export function createUserScope(storage: StorageProvider, userId: string): UserS
   router.use('/environments', environmentsRouter(environments));
   router.use('/globals', globalsRouter(environments));
   router.use('/workspace', workspaceRouter(workspace));
+  router.use('/secrets', secretsRouter(secretStore));
+  router.use('/code-review', codeReviewRouter(codeReviewStore));
   return { userId, router };
 }
 

@@ -35,9 +35,11 @@ describe('greeting', () => {
 });
 
 describe('menus registry', () => {
-  it('contains exactly the TEST API menu', () => {
-    expect(menus).toHaveLength(1);
+  it('contains TEST API, Secret Manager, and Code Review menus', () => {
+    expect(menus).toHaveLength(3);
     expect(menus[0]).toMatchObject({ id: 'test-api', title: 'TEST API', route: '/test-api' });
+    expect(menus[1]).toMatchObject({ id: 'secret-manager', title: 'Secret Manager', route: '/secret-manager' });
+    expect(menus[2]).toMatchObject({ id: 'code-review', title: 'Code Review', route: '/code-review' });
   });
 });
 

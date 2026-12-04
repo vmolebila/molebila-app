@@ -10,6 +10,8 @@ import { WorkspaceStore, workspaceRouter } from './workspace.js';
 import { SettingsStore, settingsRouter } from './settings.js';
 import { LogStore, logsRouter, makeLogger } from './logs.js';
 import { dataRouter, type ApplyHooks } from './data.js';
+import { SecretStore, secretsRouter } from './secrets.js';
+import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
 
 export interface AppOptions {
   /** Collections folder. */
@@ -90,6 +92,8 @@ export function createApp(opts: AppOptions) {
   const logs = new LogStore(opts.logsDir ?? path.join(parent, 'logs'), () => settings.logging());
   const logger = makeLogger(logs, () => settings.logging());
   const backupsDir = path.resolve(opts.backupsDir ?? path.join(parent, 'backups'));
+  const secretStore = new SecretStore(path.join(parent, 'secrets'));
+  const codeReviewStore = new CodeReviewStore(path.join(parent, 'code-review'));
 
   // Variables: active environment > collection > globals (resolved server-side by shared/resolver).
   const loadScopes: ScopeLoader = async (body) => {
@@ -114,6 +118,8 @@ export function createApp(opts: AppOptions) {
   app.use('/api/environments', environmentsRouter(envStore));
   app.use('/api/globals', globalsRouter(envStore));
   app.use('/api/workspace', workspaceRouter(workspace));
+  app.use('/api/secrets', secretsRouter(secretStore));
+  app.use('/api/code-review', codeReviewRouter(codeReviewStore));
 
   mountTail(app, opts.staticDir);
   return { app, store, envStore, workspace, settings, logs, backupsDir };
