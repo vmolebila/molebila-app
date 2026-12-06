@@ -10,6 +10,8 @@ import { isValidId, makeCollection, newId, validateCollection } from './postman.
 import { proxyRouter, type ScopeLoader } from './proxy.js';
 import { SecretStore, secretsRouter } from './secrets.js';
 import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
+import { LiteDbaStore } from './litedba/storage/sqliteStore.js';
+import { liteDbaRouter } from './litedba/api/router.js';
 import { defaults, mergeSettings, normalizeSettings, settingsRouter, type AppSettings, type SettingsPort } from './settings.js';
 import type { Obj, StorageProvider } from './storage/types.js';
 import { workspaceRouter, type WorkspacePort } from './workspace.js';
@@ -325,6 +327,7 @@ export function createUserScope(storage: StorageProvider, userId: string): UserS
   const backupsDir = storage.workDir(userId, 'backups');
   const secretStore = new SecretStore(storage.workDir(userId, 'secrets'));
   const codeReviewStore = new CodeReviewStore(storage.workDir(userId, 'code-review'));
+  const liteDbaStore = new LiteDbaStore(storage.workDir(userId, 'litedba'));
 
   const loadScopes: ScopeLoader = async (body) => {
     const [env, globals, col] = await Promise.all([
@@ -347,6 +350,7 @@ export function createUserScope(storage: StorageProvider, userId: string): UserS
   router.use('/workspace', workspaceRouter(workspace));
   router.use('/secrets', secretsRouter(secretStore));
   router.use('/code-review', codeReviewRouter(codeReviewStore));
+  router.use('/litedba', liteDbaRouter(liteDbaStore));
   return { userId, router };
 }
 

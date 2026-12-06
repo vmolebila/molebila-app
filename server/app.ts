@@ -12,6 +12,8 @@ import { LogStore, logsRouter, makeLogger } from './logs.js';
 import { dataRouter, type ApplyHooks } from './data.js';
 import { SecretStore, secretsRouter } from './secrets.js';
 import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
+import { LiteDbaStore } from './litedba/storage/sqliteStore.js';
+import { liteDbaRouter } from './litedba/api/router.js';
 
 export interface AppOptions {
   /** Collections folder. */
@@ -94,6 +96,7 @@ export function createApp(opts: AppOptions) {
   const backupsDir = path.resolve(opts.backupsDir ?? path.join(parent, 'backups'));
   const secretStore = new SecretStore(path.join(parent, 'secrets'));
   const codeReviewStore = new CodeReviewStore(path.join(parent, 'code-review'));
+  const liteDbaStore = new LiteDbaStore(path.join(parent, 'litedba'));
 
   // Variables: active environment > collection > globals (resolved server-side by shared/resolver).
   const loadScopes: ScopeLoader = async (body) => {
@@ -120,6 +123,7 @@ export function createApp(opts: AppOptions) {
   app.use('/api/workspace', workspaceRouter(workspace));
   app.use('/api/secrets', secretsRouter(secretStore));
   app.use('/api/code-review', codeReviewRouter(codeReviewStore));
+  app.use('/api/litedba', liteDbaRouter(liteDbaStore));
 
   mountTail(app, opts.staticDir);
   return { app, store, envStore, workspace, settings, logs, backupsDir };

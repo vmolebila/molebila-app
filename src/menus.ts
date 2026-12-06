@@ -40,4 +40,16 @@ export const menus: MenuItem[] = [
     route: '/code-review',
     page: () => import('./pages/CodeReview'),
   },
+  {
+    id: 'lite-dba',
+    title: 'Lite DBA',
+    description: 'Database Admin dashboard ringan ala DBeaver: koneksi, SQL editor, results grid, DBA monitor & import DBeaver.',
+    icon: [
+      'M12 3c4.97 0 9 1.34 9 3s-4.03 3-9 3-9-1.34-9-3 4.03-3 9-3z',
+      'M3 6v12c0 1.66 4.03 3 9 3s9-1.34 9-3V6',
+      'M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3',
+    ],
+    route: '/lite-dba',
+    page: () => import('./pages/LiteDba'),
+  },
 ];

@@ -35,11 +35,12 @@ describe('greeting', () => {
 });
 
 describe('menus registry', () => {
-  it('contains TEST API, Secret Manager, and Code Review menus', () => {
-    expect(menus).toHaveLength(3);
+  it('contains TEST API, Secret Manager, Code Review, and Lite DBA menus', () => {
+    expect(menus).toHaveLength(4);
     expect(menus[0]).toMatchObject({ id: 'test-api', title: 'TEST API', route: '/test-api' });
     expect(menus[1]).toMatchObject({ id: 'secret-manager', title: 'Secret Manager', route: '/secret-manager' });
     expect(menus[2]).toMatchObject({ id: 'code-review', title: 'Code Review', route: '/code-review' });
+    expect(menus[3]).toMatchObject({ id: 'lite-dba', title: 'Lite DBA', route: '/lite-dba' });
   });
 });
 

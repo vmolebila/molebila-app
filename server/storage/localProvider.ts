@@ -93,7 +93,7 @@ export class LocalFileStorageProvider implements StorageProvider {
   userFile(userId: string, name: string): string {
     return resolveInside(this.userDir(userId), name);
   }
-  workDir(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review'): string {
+  workDir(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review' | 'litedba'): string {
     return this.userFile(userId, name);
   }
 

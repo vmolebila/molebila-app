@@ -104,5 +104,5 @@ export interface StorageProvider {
    * Optional: a writable folder for local working data that is not part of the documents
    * (request logs, pre-import snapshots). Only providers backed by a file system implement it.
    */
-  workDir?(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review'): string;
+  workDir?(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review' | 'litedba'): string;
 }
