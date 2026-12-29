@@ -32,6 +32,8 @@ export interface PersistedTab {
   headers: PersistedKV[];
   auth: Record<string, string>;
   body: { mode: string; rawType: string; raw: string; urlencoded: PersistedKV[]; formdata: PersistedKV[] };
+  /** HMAC signing settings (optional: older files lack it). */
+  hmac?: { enabled?: boolean; clientId?: string; secret?: string; autoTimestamp?: boolean; timestamp?: string; minifyJson?: boolean };
   timeoutMs: number;
   ref?: { collectionId: string; itemId: string };
   dirty: boolean;

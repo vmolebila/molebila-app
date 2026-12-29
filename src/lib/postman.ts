@@ -1,10 +1,11 @@
 import { emptyKV, mkKV, paramsFromUrl, splitUrl, uid } from './kv';
-import type { AuthState, BodyState, Doc, Draft, KV, Method } from './types';
+import type { AuthState, BodyState, Doc, Draft, HmacState, KV, Method } from './types';
 import { METHODS } from './types';
 
 export const SCHEMA_V21 = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
 
 export const defaultAuth = (): AuthState => ({ type: 'none', token: '', username: '', password: '', key: '', value: '', in: 'header' });
+export const defaultHmac = (): HmacState => ({ enabled: false, clientId: '', secret: '', autoTimestamp: true, timestamp: '', minifyJson: true });
 export const defaultBody = (): BodyState => ({ mode: 'none', rawType: 'json', raw: '', urlencoded: [emptyKV()], formdata: [emptyKV()] });
 
 export function newDraft(origin: string, partial: Partial<Draft> = {}): Draft {
@@ -17,6 +18,7 @@ export function newDraft(origin: string, partial: Partial<Draft> = {}): Draft {
     headers: [emptyKV()],
     auth: defaultAuth(),
     body: defaultBody(),
+    hmac: defaultHmac(),
     timeoutMs: 30000,
     dirty: false,
     sending: false,

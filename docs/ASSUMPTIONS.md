@@ -119,3 +119,10 @@
 - Discover state is in the URL (cluster, range or from/to, query, filters, sort). Columns (per cluster) and saved filters (per user) are in `localStorage`. A saved filter stores the query, filters and sort, not the time range or columns. Default column: the cluster's message field only.
 - Discover query box uses OpenSearch `query_string` (Lucene syntax). Paging is limited to the first 10,000 hits (OpenSearch result window). Sorting a `text` field fails in OpenSearch; sort on a keyword field.
 - Not built: histogram in Discover, auto refresh, saved views of columns, OpenSearch Dashboards/SigV4/API-key auth.
+
+## HMAC signing (Test API)
+- New **HMAC** tab after Settings in the request editor. The settings (on/off, client id, secret, timestamp mode, minify) belong to the request tab and are kept in the auto-saved workspace. They are **not** written into Postman collection files or exports, because the Postman format has no place for them and a secret should not end up in a shared file.
+- The signature is made on the server when sending (`signHmac` in `server/proxy.ts`), from the final URL (path + query), the final body bytes and a fresh UTC timestamp. Rules copied from the NONCIS hmac-tool: `METHOD\npath+query\ntimestamp\nbody`, CRLF to LF, HMAC-SHA256 hex with the plain secret.
+- A JSON raw body is minified before signing and sending (checkbox, on by default) like the tool does, so the signed text is the sent text. Multipart is signed over the exact bytes the proxy sends (its own boundary).
+- cURL preview and CORS check do not include the HMAC headers (the signature depends on the send time).
+- Request logs now keep the real values of sensitive fields by default (settings version 2: `logging.storeSensitive` defaults to true, and settings saved before that are switched on once). That includes Authorization, cookies, API keys, secret variables and the HMAC headers and secret. The Logs panel shows them as `••••••` (header values by name, sensitive URL query values) and an eye button reveals them. Turning the setting off brings back redaction before saving; entries saved while it was off stay redacted and their eye button is disabled.

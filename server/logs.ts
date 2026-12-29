@@ -3,7 +3,7 @@ import { Router, type Request, type Response } from 'express';
 import { HttpError, isValidId } from './fsutil.js';
 import { asTextStore, type TextStore } from './storage/textStore.js';
 import { redactEntry, type RedactContext } from './redact.js';
-import type { LoggingSettings } from './settings.js';
+import { MAX_LOG_ENTRIES, type LoggingSettings } from './settings.js';
 
 export const BODY_LIMIT = 256 * 1024;
 export const SEGMENT_LINES = 200;
@@ -253,7 +253,9 @@ export class LogStore {
   private async prune(items: Stored[], s: LoggingSettings) {
     const touched = new Set<string>();
     let bytes = items.reduce((n, i) => n + i.bytes, 0);
-    while (items.length > 0 && (items.length > s.maxEntries || bytes > s.maxBytes)) {
+    // Hard cap, whatever the saved setting says. Oldest first (items are sorted by time).
+    const maxEntries = Math.min(s.maxEntries, MAX_LOG_ENTRIES);
+    while (items.length > 0 && (items.length > maxEntries || bytes > s.maxBytes)) {
       const old = items.shift()!; // oldest first
       bytes -= old.bytes;
       touched.add(old.seg);

@@ -31,22 +31,113 @@ function Body({ text, testId }: { text?: string; testId: string }) {
   );
 }
 
-function HeaderTable({ rows, testId }: { rows?: { key: string; value: string }[]; testId: string }) {
-  if (!rows?.length) return <p className="text-pm-mute">No headers.</p>;
+/** Header names whose value is hidden behind an eye button (credentials and the HMAC headers). */
+const HIDDEN_BY_DEFAULT = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|x-signature|x-client-id)$/i;
+const SENSITIVE_NAME = /token|secret|api-key/i;
+const MASK = '••••••';
+const isHidden = (key: string) => HIDDEN_BY_DEFAULT.test(key) || SENSITIVE_NAME.test(key);
+function Eye({ open }: { open: boolean }) {
   return (
-    <table className="w-full border-collapse text-[12px]" data-testid={testId}>
-      <tbody>
-        {rows.map((h, i) => (
-          <tr key={i}>
-            <td className="w-1/3 border border-pm-border p-1 font-mono text-pm-mute">{h.key}</td>
-            <td className="break-all border border-pm-border p-1 font-mono">{h.value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {open ? (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      ) : (
+        <>
+          <path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a17.7 17.7 0 0 1 4.1-5.1" />
+          <path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2" />
+          <path d="M3 3l18 18" />
+        </>
+      )}
+    </svg>
   );
 }
-
+const SENSITIVE_PARAM = /^(api_key|apikey|token|access_token|key|secret|password|signature)$|token|secret|password|api[-_]?key/i;
+/** Hide the values of sensitive query parameters and the password of `user:pw@host` in a URL (display only). */
+export function maskUrl(url: string): string {
+  let out = url.replace(/(:\/\/[^:\s/@]+:)([^@\s/]+)(@)/, `$1${MASK}$3`);
+  const q = out.indexOf('?');
+  if (q < 0) return out;
+  const hash = out.indexOf('#', q);
+  const query = out.slice(q + 1, hash < 0 ? undefined : hash);
+  const masked = query
+    .split('&')
+    .map((kv) => {
+      const i = kv.indexOf('=');
+      if (i < 0) return kv;
+      let key = kv.slice(0, i);
+      try {
+        key = decodeURIComponent(key);
+      } catch {
+        /* keep as is */
+      }
+      return SENSITIVE_PARAM.test(key) && !kv.slice(i + 1).includes(MASK) ? `${kv.slice(0, i)}=${MASK}` : kv;
+    })
+    .join('&');
+  return out.slice(0, q + 1) + masked + (hash < 0 ? '' : out.slice(hash));
+}
+const REDACTED_TIP = 'Redacted when this entry was saved. Turn on "Store sensitive values in log" in Settings to keep real values.';
+function HeaderTable({ rows, testId }: { rows?: { key: string; value: string }[]; testId: string }) {
+  const [shown, setShown] = useState<Set<number>>(new Set());
+  if (!rows?.length) return <p className="text-pm-mute">No headers.</p>;
+  // A value is only "real" when the server did not redact it while saving.
+  const revealable = rows.map((h, i) => (isHidden(h.key) && !h.value.includes(MASK) ? i : -1)).filter((i) => i >= 0);
+  const allShown = revealable.length > 0 && revealable.every((i) => shown.has(i));
+  const toggle = (i: number) =>
+    setShown((s) => {
+      const n = new Set(s);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
+      return n;
+    });
+  return (
+    <div>
+      {revealable.length > 1 && (
+        <div className="mb-1 flex justify-end">
+          <button type="button" className="flex items-center gap-1 text-[11px] text-pm-mute hover:text-pm-text" data-testid={`${testId}-toggle-all`} onClick={() => setShown(allShown ? new Set() : new Set(revealable))}>
+            <Eye open={!allShown} />
+            {allShown ? 'Hide all' : 'Show all'}
+          </button>
+        </div>
+      )}
+      <table className="w-full border-collapse text-[12px]" data-testid={testId}>
+        <tbody>
+          {rows.map((h, i) => {
+            const hidden = isHidden(h.key);
+            const redacted = h.value.includes(MASK);
+            const visible = !hidden || redacted || shown.has(i);
+            return (
+              <tr key={i}>
+                <td className="w-1/3 border border-pm-border p-1 font-mono text-pm-mute">{h.key}</td>
+                <td className="break-all border border-pm-border p-1 font-mono">
+                  <div className="flex items-start gap-1.5">
+                    <span className="min-w-0 flex-1" data-testid="log-header-value">{visible ? h.value : MASK}</span>
+                    {hidden && (
+                      <button
+                        type="button"
+                        aria-label={`${shown.has(i) ? 'Hide' : 'Show'} value of ${h.key}`}
+                        aria-pressed={shown.has(i)}
+                        title={redacted ? REDACTED_TIP : shown.has(i) ? 'Hide value' : 'Show value'}
+                        disabled={redacted}
+                        data-testid="log-header-eye"
+                        onClick={() => toggle(i)}
+                        className="shrink-0 rounded p-0.5 text-pm-mute hover:bg-surface-container hover:text-pm-text disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Eye open={shown.has(i) && !redacted} />
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose, onOpenInTab, onResend }: Props) {
   const [height, setHeight] = useState(() => Math.round(Math.min(window.innerHeight * 0.55, 460)));
   const [filters, setFilters] = useState({ q: '', method: '', status: '', source: '', environment: '' });
@@ -56,6 +147,8 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [showUrl, setShowUrl] = useState(false);
+  useEffect(() => setShowUrl(false), [selected]);
   const [detail, setDetail] = useState<Doc | null>(null);
   const [tab, setTab] = useState<'request' | 'response' | 'headers' | 'curl'>('request');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -233,7 +326,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
                 >
                   <span className="font-mono text-pm-mute">{time(e.timestamp)}</span>
                   <MethodBadge method={e.method} />
-                  <span className="truncate font-mono" title={e.resolvedUrl}>{e.resolvedUrl}</span>
+                  <span className="truncate font-mono" title={maskUrl(e.resolvedUrl)}>{maskUrl(e.resolvedUrl)}</span>
                   <span className="flex items-center gap-2 whitespace-nowrap">
                     <b data-testid="log-status" style={{ color: statusCls(e) }}>{statusText(e)}</b>
                     <span className="text-pm-mute">{formatTime(e.durationMs)}</span>
@@ -257,7 +350,12 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <MethodBadge method={detail.method} className="text-[12px]" />
-                <span className="min-w-0 flex-1 break-all font-mono" data-testid="log-detail-url">{detail.resolvedUrl}</span>
+                <span className="min-w-0 flex-1 break-all font-mono" data-testid="log-detail-url">{showUrl ? detail.resolvedUrl : maskUrl(detail.resolvedUrl)}</span>
+                {maskUrl(detail.resolvedUrl) !== detail.resolvedUrl && (
+                  <button type="button" aria-label={showUrl ? 'Hide sensitive values in URL' : 'Show sensitive values in URL'} aria-pressed={showUrl} title={showUrl ? 'Hide values' : 'Show values'} data-testid="log-url-eye" onClick={() => setShowUrl((v) => !v)} className="shrink-0 rounded p-0.5 text-pm-mute hover:bg-surface-container hover:text-pm-text">
+                    <Eye open={showUrl} />
+                  </button>
+                )}
                 <b style={{ color: statusCls(detail) }} data-testid="log-detail-status">
                   {detail.error ? `${detail.error.code}` : `${detail.status} ${detail.statusText}`}
                 </b>
@@ -269,7 +367,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
                 {detail.environmentName ? ` · env ${detail.environmentName}` : ''}
                 {detail.requestName ? ` · ${detail.requestName}` : ''} · auth {detail.authType}
               </p>
-              {detail.rawUrl && detail.rawUrl !== detail.resolvedUrl && <p className="break-all font-mono text-[11px] text-pm-mute">raw: {detail.rawUrl}</p>}
+              {detail.rawUrl && detail.rawUrl !== detail.resolvedUrl && <p className="break-all font-mono text-[11px] text-pm-mute">raw: {showUrl ? detail.rawUrl : maskUrl(detail.rawUrl)}</p>}
               {detail.redacted && (
                 <p role="note" data-testid="log-redacted" className="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[11px] text-warning">
                   Sensitive values were redacted (••••••) before this entry was saved.

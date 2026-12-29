@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createApp } from '../server/app.js';
 import { BODY_LIMIT, LogStore, buildLogEntry, matchesFilters, statusClass, truncateText, type LogEntry } from '../server/logs.js';
 import { MASK, redactEntry, redactUrl, scrubSecrets, isSensitiveHeader } from '../server/redact.js';
-import { DEFAULT_LOGGING } from '../server/settings.js';
+import { DEFAULT_LOGGING, LIMITS, MAX_LOG_ENTRIES } from '../server/settings.js';
 import { MOCK_ALLOWED_ORIGIN, startMock, type Mock } from './mock.js';
 
 const SECRET = 'dummy-secret-123';
@@ -93,6 +93,42 @@ describe('entry building (unit)', () => {
   });
 });
 
+describe('request log keeps only the newest 100 entries', () => {
+  const mk = (i: number): LogEntry => ({ id: `id-${i}`, timestamp: new Date(1700000000000 + i * 1000).toISOString(), source: 'send', method: 'GET', rawUrl: 'x', resolvedUrl: `http://h/${i}`, authType: 'none', request: { headers: [] }, durationMs: 1, redacted: false });
+  it('is 100 by default and the setting cannot be raised above it', () => {
+    expect(DEFAULT_LOGGING.maxEntries).toBe(100);
+    expect(LIMITS.maxEntries).toEqual([1, 100]);
+  });
+  it('every new entry triggers the check and deletes the oldest ones first, even if the setting says more', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'mb-logs-'));
+    const s = new LogStore(dir, async () => ({ ...DEFAULT_LOGGING, maxEntries: 5000 }));
+    for (let i = 0; i < 100; i++) await s.append(mk(i));
+    expect((await s.all()).length).toBe(100);
+    await s.append(mk(100));
+    const ids = (await s.all()).map((e) => e.id);
+    expect(ids).toHaveLength(100);
+    expect(ids[0]).toBe('id-1'); // id-0 (the oldest) was removed
+    expect(ids.at(-1)).toBe('id-100');
+    for (let i = 101; i < 130; i++) await s.append(mk(i));
+    s.reset(); // read it back from disk
+    const kept = (await s.all()).map((e) => e.id);
+    expect(kept).toHaveLength(100);
+    expect(kept[0]).toBe('id-30');
+    expect(kept.at(-1)).toBe('id-129');
+  });
+  it('a log that is already over the limit (older version) shrinks to 100 on the next request', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'mb-logs-'));
+    const big = new LogStore(dir, async () => ({ ...DEFAULT_LOGGING, maxEntries: 100 }));
+    // simulate old data: write 150 lines straight into a segment
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(path.join(dir, 'seg-000001.jsonl'), Array.from({ length: 150 }, (_, i) => JSON.stringify(mk(i))).join('\n') + '\n');
+    expect((await big.all()).length).toBe(150);
+    await big.append(mk(150));
+    const ids = (await big.all()).map((e) => e.id);
+    expect(ids).toHaveLength(100);
+    expect(ids[0]).toBe('id-51');
+  });
+});
 describe('LogStore retention and corruption (unit)', () => {
   const mk = (i: number): LogEntry => ({ id: `id-${i}`, timestamp: new Date(1700000000000 + i * 1000).toISOString(), source: 'send', method: 'GET', rawUrl: 'x', resolvedUrl: `http://h/${i}`, authType: 'none', request: { headers: [] }, durationMs: 1, redacted: false });
   it('prunes oldest first by count and by size, across segments', async () => {
@@ -109,19 +145,19 @@ describe('LogStore retention and corruption (unit)', () => {
     s.reset();
     expect((await s.all()).map((e) => e.id)).toEqual(['id-10']); // on disk too
   });
-  it('rotates segments and skips corrupted lines with a warning', async () => {
+  it('keeps one segment (the cap is below the segment size) and skips corrupted lines with a warning', async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'mb-logs-'));
     const s = new LogStore(dir, async () => ({ ...DEFAULT_LOGGING }));
     for (let i = 0; i < 205; i++) await s.append(mk(i));
-    expect(readdirSync(dir).sort()).toEqual(['seg-000001.jsonl', 'seg-000002.jsonl']);
-    appendFileSync(path.join(dir, 'seg-000002.jsonl'), '{"broken": tru');
+    expect(readdirSync(dir).sort()).toEqual(['seg-000001.jsonl']);
+    appendFileSync(path.join(dir, 'seg-000001.jsonl'), '{"broken": tru');
     s.reset();
     const r = await s.list({});
-    expect(r.total).toBe(205);
+    expect(r.total).toBe(MAX_LOG_ENTRIES); // 205 were written, only the newest 100 are kept
     expect(r.warnings[0]).toMatch(/corrupted line/);
     await s.append(mk(300)); // starts on a fresh line after the torn write
     s.reset();
-    expect((await s.list({})).total).toBe(206);
+    expect((await s.list({})).total).toBe(MAX_LOG_ENTRIES);
   });
   it('disabled logging writes nothing', async () => {
     const dir = path.join(mkdtempSync(path.join(os.tmpdir(), 'mb-logs-')), 'logs');
@@ -151,7 +187,19 @@ describe('/api/logs integration', () => {
     return existsSync(dir) ? readdirSync(dir).map((f) => readFileSync(path.join(dir, f), 'utf8')).join('') : '';
   };
 
-  it('proxy request is logged with correct fields; redacted by default; nothing outside data/logs', async () => {
+  it('real values are stored by default (the Logs panel hides them behind an eye); redaction is opt-in', async () => {
+    const env = (await request(app()).post('/api/environments').send({ name: 'Dev', values: [{ key: 'base', value: mock.url }, { key: 'tok', value: SECRET, type: 'secret' }] })).body;
+    await request(app()).delete('/api/logs');
+    await request(app()).post('/api/proxy').send({ environmentId: env.id, method: 'GET', url: '{{base}}/echo?q={{tok}}', headers: [{ key: 'X-Signature', value: '{{tok}}' }], auth: { type: 'bearer', token: 'bearer-real-1' } });
+    const list = (await request(app()).get('/api/logs')).body;
+    const e = (await request(app()).get(`/api/logs/${list.items[0].id}`)).body;
+    expect(e.redacted).toBe(false);
+    expect(e.resolvedUrl).toBe(`${mock.url}/echo?q=${SECRET}`);
+    expect(JSON.stringify(e.request.headers)).toContain('Bearer bearer-real-1');
+    expect(JSON.stringify(e.request.headers)).toContain(SECRET);
+  });
+  it('proxy request is logged with correct fields; redacted when "store sensitive" is off; nothing outside data/logs', async () => {
+    await request(app()).put('/api/settings').send({ logging: { storeSensitive: false } });
     const env = (await request(app()).post('/api/environments').send({ name: 'Dev', values: [{ key: 'base', value: mock.url }, { key: 'tok', value: SECRET, type: 'secret' }] })).body;
     const before = readdirSync(root).sort();
     const r = await request(app())
@@ -252,7 +300,7 @@ describe('/api/logs integration', () => {
 
   it('logging disabled -> nothing written; settings persisted in settings.json', async () => {
     const s = await request(app()).put('/api/settings').send({ logging: { enabled: false, maxEntries: 7 } });
-    expect(s.body.logging).toMatchObject({ enabled: false, maxEntries: 7, storeSensitive: false });
+    expect(s.body.logging).toMatchObject({ enabled: false, maxEntries: 7, storeSensitive: true });
     expect(JSON.parse(readFileSync(path.join(root, 'settings.json'), 'utf8')).logging.maxEntries).toBe(7);
     await request(app()).post('/api/proxy').send({ url: `${mock.url}/echo` });
     expect((await request(app()).get('/api/logs')).body.total).toBe(0);

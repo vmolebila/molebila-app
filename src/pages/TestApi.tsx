@@ -19,7 +19,7 @@ import { DEFAULT_CURL_PREFS, type CurlPrefs } from '../lib/curl';
 import { draftFromCurl, isCurlCommand } from '../lib/curlImport';
 import { mkKV, paramsFromUrl, withTrailingEmpty } from '../lib/kv';
 import { AutoSaver, LS_KEY, httpTransport, installLifecycleFlush, readLocal, type SaveStatus, type SnapshotData, type StorageLike } from '../lib/autosave';
-import { draftToItem, itemToDraft, newDraft } from '../lib/postman';
+import { defaultHmac, draftToItem, itemToDraft, newDraft } from '../lib/postman';
 import { draftToTab, restoreSession, type RestoredSession } from '../lib/session';
 import { addFolder, addItem, duplicateItem, exportFileName, exportFolder, findItem, removeItem, renameItem, replaceItem } from '../lib/tree';
 import { saveBlob } from '../lib/download';
@@ -85,6 +85,7 @@ function draftFromLog(e: Doc, origin: string): Draft {
     headers: rows(d.headers),
     auth: { type: ['bearer', 'basic', 'apikey'].includes(a.type) ? a.type : 'none', token: a.token ?? '', username: a.username ?? '', password: a.password ?? '', key: a.key ?? '', value: a.value ?? '', in: a.in === 'query' ? 'query' : 'header' },
     body: { mode: ['raw', 'urlencoded', 'formdata'].includes(b.mode) ? b.mode : 'none', rawType: ['json', 'text', 'xml'].includes(b.rawType) ? b.rawType : 'json', raw: b.raw ?? '', urlencoded: rows(b.urlencoded), formdata: rows(b.formdata) },
+    hmac: d.hmac && d.hmac.enabled ? { ...defaultHmac(), enabled: true, clientId: String(d.hmac.clientId ?? ''), secret: String(d.hmac.secret ?? ''), autoTimestamp: d.hmac.autoTimestamp !== false, timestamp: String(d.hmac.timestamp ?? ''), minifyJson: d.hmac.minifyJson !== false } : defaultHmac(),
     dirty: true,
   });
 }

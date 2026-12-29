@@ -1,7 +1,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import zlib from 'node:zlib';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Router } from 'express';
 import { buildVarMap, resolveRequest, secretValues, type Resolution, type Scopes } from '../shared/resolver.js';
@@ -37,7 +37,19 @@ export interface AuthSpec {
   value?: string;
   in?: 'header' | 'query';
 }
+/** HMAC-SHA256 signing of the outgoing request (see `signHmac`). */
+export interface HmacSpec {
+  enabled?: boolean;
+  clientId?: string;
+  secret?: string;
+  /** true (default): the current UTC time at send. false: `timestamp` exactly as given. */
+  autoTimestamp?: boolean;
+  timestamp?: string;
+  /** Minify a JSON raw body before signing and sending. */
+  minifyJson?: boolean;
+}
 export interface ProxyRequest {
+  hmac?: HmacSpec;
   method?: string;
   url?: string;
   headers?: KV[];
@@ -60,8 +72,33 @@ export interface Prepared {
   body?: Buffer;
   /** The normalized request (shared with the cURL builder and the request log). */
   outgoing: OutgoingRequest;
+  /** x-signature value when HMAC signing is on. */
+  hmacSignature?: string;
 }
 
+/**
+ * HMAC-SHA256 as the NONCIS gateway expects it:
+ *   canonical = METHOD \n path+query \n timestamp \n body      (body: UTF-8 text of the bytes sent, CRLF -> LF; empty without a body)
+ *   x-signature = hex(HMAC_SHA256(secret, canonical))
+ * Adds x-client-id, x-timestamp and x-signature (replacing any header with those names).
+ */
+export function signHmac(h: HmacSpec, method: string, url: URL, body: Buffer | undefined, headers: Record<string, string | string[]>, now = new Date()): { canonical: string; timestamp: string; signature: string } {
+  const clientId = String(h.clientId ?? '').trim();
+  const secret = String(h.secret ?? '');
+  const timestamp = h.autoTimestamp === false ? String(h.timestamp ?? '').trim() : now.toISOString();
+  if (!clientId) throw new ProxyError('HMAC_INVALID', 'HMAC needs a Client ID.');
+  if (!secret) throw new ProxyError('HMAC_INVALID', 'HMAC needs a Client Secret.');
+  if (!timestamp) throw new ProxyError('HMAC_INVALID', 'HMAC timestamp is empty. Turn on "Auto" or type a timestamp.');
+  if (/[\r\n]/.test(clientId + timestamp)) throw new ProxyError('HMAC_INVALID', 'HMAC Client ID and timestamp cannot contain line breaks.');
+  const bodyText = body ? body.toString('utf8').replace(/\r\n/g, '\n') : '';
+  const canonical = `${method}\n${url.pathname}${url.search}\n${timestamp}\n${bodyText}`;
+  const signature = createHmac('sha256', secret).update(canonical, 'utf8').digest('hex');
+  for (const k of Object.keys(headers)) if (['x-client-id', 'x-timestamp', 'x-signature'].includes(k.toLowerCase())) delete headers[k];
+  headers['x-client-id'] = clientId;
+  headers['x-timestamp'] = timestamp;
+  headers['x-signature'] = signature;
+  return { canonical, timestamp, signature };
+}
 const has = (h: Record<string, unknown>, name: string) => Object.keys(h).some((k) => k.toLowerCase() === name);
 
 /** Build the final method/url/headers/body from the request spec (auth + body encoding applied). */
@@ -81,7 +118,15 @@ export function prepare(req: ProxyRequest): Prepared {
   let body: Buffer | undefined;
   const b = outgoing.body;
   if (b.mode === 'raw' || b.mode === 'urlencoded') {
-    body = Buffer.from(b.text, 'utf8');
+    let text = b.text;
+    if (req.hmac?.enabled && req.hmac.minifyJson !== false && b.mode === 'raw' && req.body?.rawType === 'json' && text.trim()) {
+      try {
+        text = JSON.stringify(JSON.parse(text));
+      } catch {
+        /* not valid JSON (e.g. an unresolved variable): sign and send it as typed */
+      }
+    }
+    body = Buffer.from(text, 'utf8');
   } else if (b.mode === 'formdata') {
     const boundary = '----molebila' + randomBytes(12).toString('hex');
     const esc = (s: string) => s.replace(/["\r\n]/g, '_');
@@ -98,12 +143,13 @@ export function prepare(req: ProxyRequest): Prepared {
     if (!has(headers, 'content-type')) headers['Content-Type'] = `multipart/form-data; boundary=${boundary}`;
   }
 
+  const hmacSignature = req.hmac?.enabled ? signHmac(req.hmac, method, url, body, headers).signature : undefined;
   if (!has(headers, 'user-agent')) headers['User-Agent'] = 'molebila/1.0';
   if (!has(headers, 'accept')) headers['Accept'] = '*/*';
   if (!has(headers, 'accept-encoding')) headers['Accept-Encoding'] = 'gzip, deflate, br';
   if (body && !has(headers, 'content-length')) headers['Content-Length'] = String(body.length);
   else if (!body && ['POST', 'PUT', 'PATCH'].includes(method) && !has(headers, 'content-length')) headers['Content-Length'] = '0';
-  return { method, url, headers, body, outgoing };
+  return { method, url, headers, body, outgoing, hmacSignature };
 }
 
 export interface RawResult {
@@ -237,6 +283,7 @@ export async function resolvePayload<T extends ProxyRequest>(body: T, loadScopes
   };
   if (a?.type === 'apikey' && a.value) redact.secrets.push(a.value);
   if (a?.type === 'bearer' && a.token) redact.secrets.push(a.token);
+  if (request.hmac?.enabled && request.hmac.secret) redact.secrets.push(request.hmac.secret);
   return { request, resolution, environmentName: scopes.environmentName, redact };
 }
 
@@ -253,6 +300,9 @@ export function logDraft(raw: ProxyRequest): Record<string, unknown> {
     headers: kv(raw.headers),
     auth: { type: a.type ?? 'none', in: a.in, key: a.key ?? '', token: keep(a.token), username: a.username ?? '', password: keep(a.password), value: keep(a.value) },
     body: { mode: raw.body?.mode ?? 'none', rawType: raw.body?.rawType, raw: raw.body?.raw ?? '', urlencoded: kv(raw.body?.urlencoded), formdata: kv(raw.body?.formdata) },
+    ...(raw.hmac?.enabled
+      ? { hmac: { enabled: true, clientId: String(raw.hmac.clientId ?? ''), secret: keep(raw.hmac.secret), autoTimestamp: raw.hmac.autoTimestamp !== false, timestamp: String(raw.hmac.timestamp ?? ''), minifyJson: raw.hmac.minifyJson !== false } }
+      : {}),
   };
 }
 

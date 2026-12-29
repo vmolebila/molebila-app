@@ -104,6 +104,17 @@ export interface ItemRef {
   itemId: string;
 }
 
+/** HMAC-SHA256 request signing (x-client-id, x-timestamp, x-signature). Computed by the server when sending. */
+export interface HmacState {
+  enabled: boolean;
+  clientId: string;
+  secret: string;
+  /** true: the timestamp is the current UTC time at every send. false: `timestamp` is used as typed. */
+  autoTimestamp: boolean;
+  timestamp: string;
+  /** Minify a JSON raw body before signing and sending (what the hmac-tool does). */
+  minifyJson: boolean;
+}
 export interface Draft {
   uid: string;
   name: string;
@@ -113,6 +124,7 @@ export interface Draft {
   headers: KV[];
   auth: AuthState;
   body: BodyState;
+  hmac: HmacState;
   timeoutMs: number;
   ref?: ItemRef;
   dirty: boolean;

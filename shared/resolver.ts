@@ -167,6 +167,7 @@ export interface ResolvableRequest {
   headers?: KVLike[];
   auth?: { token?: string; username?: string; password?: string; key?: string; value?: string };
   body?: { raw?: string; urlencoded?: KVLike[]; formdata?: KVLike[] };
+  hmac?: { clientId?: string; secret?: string; timestamp?: string };
 }
 
 /**
@@ -185,6 +186,11 @@ export function resolveRequest<T extends ResolvableRequest>(req: T, map: VarMap)
     const a = { ...req.auth };
     for (const f of ['token', 'username', 'password', 'key', 'value'] as const) if (typeof a[f] === 'string') a[f] = s(a[f]);
     out.auth = a;
+  }
+  if (req.hmac) {
+    const h = { ...req.hmac };
+    for (const f of ['clientId', 'secret', 'timestamp'] as const) if (typeof h[f] === 'string') h[f] = s(h[f]);
+    out.hmac = h;
   }
   if (req.body) {
     const b = { ...req.body };

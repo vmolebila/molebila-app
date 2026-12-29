@@ -1,7 +1,7 @@
 import type { PersistedKV, PersistedTab, ResponseMeta, WorkspaceSnapshot } from '../../shared/workspace';
 import { normalizeCurlPrefs, type CurlPrefs } from './curl';
 import { emptyKV, uid, withTrailingEmpty } from './kv';
-import { defaultAuth, defaultBody, newDraft } from './postman';
+import { defaultAuth, defaultBody, defaultHmac, newDraft } from './postman';
 import { METHODS, type AuthState, type BodyState, type Draft, type KV, type Method, type ProxyResult } from './types';
 
 export function responseMeta(r: ProxyResult | undefined): ResponseMeta | undefined {
@@ -24,6 +24,7 @@ export function draftToTab(d: Draft): PersistedTab {
     headers: kvOut(d.headers),
     auth: { ...d.auth },
     body: { mode: d.body.mode, rawType: d.body.rawType, raw: d.body.raw, urlencoded: kvOut(d.body.urlencoded), formdata: kvOut(d.body.formdata) },
+    hmac: { ...d.hmac },
     timeoutMs: d.timeoutMs,
     ...(d.ref ? { ref: { ...d.ref } } : {}),
     dirty: d.dirty,
@@ -75,6 +76,8 @@ export function tabToDraft(t: PersistedTab, origin: string): Draft {
   };
   const ref =
     t.ref && typeof t.ref === 'object' && typeof t.ref.collectionId === 'string' && typeof t.ref.itemId === 'string' ? { collectionId: t.ref.collectionId, itemId: t.ref.itemId } : undefined;
+  const h = (t.hmac && typeof t.hmac === 'object' ? t.hmac : {}) as NonNullable<PersistedTab['hmac']>;
+  const hmac = { ...defaultHmac(), enabled: h.enabled === true, clientId: str(h.clientId), secret: str(h.secret), autoTimestamp: h.autoTimestamp !== false, timestamp: str(h.timestamp), minifyJson: h.minifyJson !== false };
   const timeout = Number(t.timeoutMs);
   return newDraft(origin, {
     uid: t.uid,
@@ -85,6 +88,7 @@ export function tabToDraft(t: PersistedTab, origin: string): Draft {
     headers: kvIn(t.headers),
     auth,
     body,
+    hmac,
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? Math.min(timeout, 300000) : 30000,
     ref,
     dirty: t.dirty === true,

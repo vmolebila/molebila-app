@@ -10,20 +10,23 @@ export interface LoggingSettings {
   storeSensitive: boolean;
 }
 export interface AppSettings {
-  version: 1;
+  /** 2: request logs keep real values by default (1 redacted them). */
+  version: 2;
   /** autoRevealActiveRequest: missing = ON. */
   general: { autoSaveToCollection?: boolean; autoRevealActiveRequest?: boolean; [k: string]: unknown };
   logging: LoggingSettings;
   [k: string]: unknown;
 }
 
-export const DEFAULT_LOGGING: LoggingSettings = { enabled: true, maxEntries: 500, maxBytes: 20 * 1024 * 1024, storeSensitive: false };
-export const LIMITS = { maxEntries: [1, 100_000], maxBytes: [64 * 1024, 1024 * 1024 * 1024] } as const;
+/** The request log keeps at most this many entries; the oldest are removed when a new request is logged. */
+export const MAX_LOG_ENTRIES = 100;
+export const DEFAULT_LOGGING: LoggingSettings = { enabled: true, maxEntries: MAX_LOG_ENTRIES, maxBytes: 20 * 1024 * 1024, storeSensitive: true };
+export const LIMITS = { maxEntries: [1, MAX_LOG_ENTRIES], maxBytes: [64 * 1024, 1024 * 1024 * 1024] } as const;
 
 const isObj = (v: unknown): v is Record<string, any> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function defaults(): AppSettings {
-  return { version: 1, general: {}, logging: { ...DEFAULT_LOGGING } };
+  return { version: 2, general: {}, logging: { ...DEFAULT_LOGGING } };
 }
 
 /** Deep merge `patch` into `base` key by key (objects merged, other values replaced). */
@@ -39,8 +42,11 @@ export function mergeSettings(base: Record<string, any>, patch: Record<string, a
 /** Validate + normalize. Unknown keys are preserved; known keys must have the right types. */
 export function normalizeSettings(input: unknown): { ok: true; settings: AppSettings } | { ok: false; error: string } {
   if (!isObj(input)) return { ok: false, error: 'Settings must be a JSON object.' };
+  const legacy = input.version !== 2;
   const s = mergeSettings(defaults(), input) as AppSettings;
-  s.version = 1;
+  // Settings written before version 2 had "Store sensitive values" off by default. Real values are kept now (the Logs panel hides them behind an eye).
+  if (legacy && isObj(s.logging)) s.logging.storeSensitive = true;
+  s.version = 2;
   if (!isObj(s.general)) return { ok: false, error: '"general" must be an object.' };
   for (const k of ['autoSaveToCollection', 'autoRevealActiveRequest'] as const) {
     if (s.general[k] !== undefined && typeof s.general[k] !== 'boolean') return { ok: false, error: `"general.${k}" must be a boolean.` };

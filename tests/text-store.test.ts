@@ -101,13 +101,13 @@ describe('per-app stores keep working on the database', () => {
     expect(await store.get('settings.json')).not.toContain('sk-live-123');
     expect((await new CodeReviewStore(store).getRawSettings()).apiKey).toBe('sk-live-123');
   });
-  it('Logs: append, list, rotate into segments, clear', async () => {
+  it('Logs: append, list, keep only the newest 100, clear', async () => {
     const { store } = await sqliteStore('logs');
     const logs = new LogStore(store, async () => ({ enabled: true, maxEntries: 1000, maxBytes: 50e6, storeSensitive: false }));
     for (let i = 0; i < 205; i++) await logs.append(buildLogEntry({ source: 'send', method: 'GET', rawUrl: `u${i}`, resolvedUrl: `u${i}`, requestHeaders: [], response: { status: 200, statusText: 'OK', headers: [], body: Buffer.from('x') }, durationMs: 1, redact: { secrets: [] } }));
-    expect((await store.list()).map((e) => e.name)).toEqual(['seg-000001.jsonl', 'seg-000002.jsonl']);
+    expect((await store.list()).map((e) => e.name)).toEqual(['seg-000001.jsonl']);
     const again = new LogStore(store, async () => ({ enabled: true, maxEntries: 1000, maxBytes: 50e6, storeSensitive: false }));
-    expect((await again.list({} as never)).total).toBe(205);
+    expect((await again.list({} as never)).total).toBe(100); // 205 written, the newest 100 kept
     await again.clear();
     expect(await store.list()).toEqual([]);
   });

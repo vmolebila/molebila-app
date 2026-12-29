@@ -10,7 +10,7 @@ import KvTable from './KvTable';
 import { btnGhost } from './ui';
 import VarInput from './VarInput';
 
-type SubTab = 'params' | 'auth' | 'headers' | 'body' | 'cors' | 'settings';
+type SubTab = 'params' | 'auth' | 'headers' | 'body' | 'cors' | 'settings' | 'hmac';
 
 interface Props {
   draft: Draft;
@@ -42,6 +42,7 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
     { id: 'body', label: 'Body', badge: draft.body.mode !== 'none' ? '●' : undefined },
     { id: 'cors', label: 'CORS Check' },
     { id: 'settings', label: 'Settings' },
+    { id: 'hmac', label: 'HMAC', badge: draft.hmac.enabled ? '●' : undefined },
   ];
 
   return (
@@ -179,6 +180,7 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
         )}
         {tab === 'body' && <BodyEditor draft={draft} onChange={onChange} />}
         {tab === 'cors' && <CorsPanel draft={draft} curlPrefs={curlPrefs} onOrigin={(v) => onChange({ corsOrigin: v })} onRun={onCors} />}
+        {tab === 'hmac' && <HmacPanel draft={draft} onChange={onChange} />}
         {tab === 'settings' && (
           <div className="max-w-sm space-y-2 text-[13px]">
             <label htmlFor="timeout" className="mb-1 block text-xs text-pm-mute">Request timeout (ms)</label>
@@ -199,6 +201,66 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
   );
 }
 
+function HmacPanel({ draft, onChange }: { draft: Draft; onChange: (p: Partial<Draft>) => void }) {
+  const h = draft.hmac;
+  const set = (patch: Partial<Draft['hmac']>) => onChange({ hmac: { ...h, ...patch } });
+  const off = !h.enabled;
+  return (
+    <div className="max-w-2xl space-y-4 text-[13px]" data-testid="hmac-panel">
+      <label className="flex cursor-pointer items-start gap-2.5">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-pm-orange" data-testid="hmac-enabled" checked={h.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
+        <span>
+          <span className="block font-medium">Sign this request with HMAC-SHA256</span>
+          <span className="block text-xs text-pm-mute">
+            Every send adds the headers <span className="font-mono">x-client-id</span>, <span className="font-mono">x-timestamp</span> and <span className="font-mono">x-signature</span>. Headers with the same names are replaced.
+          </span>
+        </span>
+      </label>
+      <fieldset disabled={off} className={`space-y-4 ${off ? 'opacity-50' : ''}`}>
+        <div>
+          <label htmlFor="hmac-client-id" className="mb-1 block text-xs text-pm-mute">Client ID</label>
+          <VarInput id="hmac-client-id" aria-label="HMAC Client ID" data-testid="hmac-client-id" box={FIELD_BOX} bordered inputClassName={FIELD_INPUT} value={h.clientId} onChange={(v) => set({ clientId: v })} placeholder="e.g. test-client or {{client_id}}" />
+        </div>
+        <Field id="hmac-secret" label="Client Secret (plain text)" secret value={h.secret} onChange={(v) => set({ secret: v })} />
+        <div className="space-y-2">
+          <div className="text-xs text-pm-mute">Timestamp (UTC, ISO-8601)</div>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" className="h-4 w-4 accent-pm-orange" data-testid="hmac-auto-timestamp" checked={h.autoTimestamp} onChange={(e) => set({ autoTimestamp: e.target.checked })} />
+            <span>Auto: use the current time on every request</span>
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              aria-label="HMAC timestamp"
+              data-testid="hmac-timestamp"
+              className="pm-input min-w-0 flex-1 font-mono"
+              disabled={h.autoTimestamp}
+              placeholder={h.autoTimestamp ? 'Set automatically when sending' : 'YYYY-MM-DDTHH:mm:ss.SSSZ'}
+              value={h.autoTimestamp ? '' : h.timestamp}
+              onChange={(e) => set({ timestamp: e.target.value })}
+              spellCheck={false}
+            />
+            <button type="button" className={`${btnGhost} whitespace-nowrap`} disabled={h.autoTimestamp} data-testid="hmac-now" onClick={() => set({ timestamp: new Date().toISOString() })}>
+              Set now
+            </button>
+          </div>
+          <p className="text-[11px] text-pm-mute">Manual: the text above is sent and signed as typed, on every request.</p>
+        </div>
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-pm-orange" data-testid="hmac-minify" checked={h.minifyJson} onChange={(e) => set({ minifyJson: e.target.checked })} />
+          <span>
+            <span className="block">Minify a JSON raw body before signing</span>
+            <span className="block text-[11px] text-pm-mute">The minified text is what is sent, so the signature always matches the body.</span>
+          </span>
+        </label>
+      </fieldset>
+      <div className="rounded-[10px] border border-outline-variant bg-surface-container p-3 text-xs text-pm-mute">
+        <p className="mb-1 font-medium text-pm-text">How the signature is made</p>
+        <pre className="whitespace-pre-wrap font-mono text-[11.5px]">{`x-signature = hex( HMAC-SHA256( secret,\n  METHOD \\n path+query \\n timestamp \\n body ) )`}</pre>
+        <p className="mt-1">The path is taken from the final URL (query string included), the body is the text actually sent (line breaks normalized to LF; empty for GET). Variables such as <span className="font-mono">{'{{secret}}'}</span> work in all three fields. The cURL preview does not include these headers because the signature is made at send time.</p>
+      </div>
+    </div>
+  );
+}
 function Field({ id, label, value, onChange, secret }: { id: string; label: string; value: string; onChange: (v: string) => void; secret?: boolean }) {
   const [show, setShow] = useState(false);
   return (

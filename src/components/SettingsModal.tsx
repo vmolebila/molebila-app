@@ -80,7 +80,7 @@ export default function SettingsModal(p: Props) {
     if (section === 'data') void refresh();
   }, [section, refresh, p.refreshKey]);
 
-  const logging = p.settings?.logging ?? { enabled: true, maxEntries: 500, maxBytes: 20 * 1024 * 1024, storeSensitive: false };
+  const logging = p.settings?.logging ?? { enabled: true, maxEntries: 100, maxBytes: 20 * 1024 * 1024, storeSensitive: true };
   const setLogging = (patch: Doc) => void p.onSettings({ logging: patch });
   const flash = (m: string) => {
     setMsg(m);
@@ -192,17 +192,17 @@ export default function SettingsModal(p: Props) {
                 <Row label="Enable request logging" desc="Every request sent from TEST API (and each CORS check call) is saved to data/logs.">
                   <input type="checkbox" aria-label="Enable request logging" data-testid="log-enabled" className="h-4 w-4 accent-pm-orange" checked={logging.enabled} onChange={(e) => setLogging({ enabled: e.target.checked })} />
                 </Row>
-                <Row label="Retention" desc="Oldest entries are removed first when a limit is reached.">
+                <Row label="Retention" desc="At most 100 requests are kept. When a new request is logged and there are more, the oldest are deleted.">
                   <label className="flex items-center gap-1 text-xs">
                     Max entries
-                    <input type="number" min={1} aria-label="Max log entries" data-testid="log-max-entries" className="pm-input w-24" defaultValue={logging.maxEntries} onBlur={(e) => setLogging({ maxEntries: Number(e.target.value) || 500 })} />
+                    <input type="number" min={1} max={100} aria-label="Max log entries" data-testid="log-max-entries" className="pm-input w-24" defaultValue={logging.maxEntries} onBlur={(e) => setLogging({ maxEntries: Math.min(100, Number(e.target.value) || 100) })} />
                   </label>
                   <label className="flex items-center gap-1 text-xs">
                     Max size (MB)
                     <input type="number" min={1} aria-label="Max log size in MB" data-testid="log-max-mb" className="pm-input w-20" defaultValue={Math.round(logging.maxBytes / 1024 / 1024)} onBlur={(e) => setLogging({ maxBytes: (Number(e.target.value) || 20) * 1024 * 1024 })} />
                   </label>
                 </Row>
-                <Row label="Store sensitive values in log" desc={logging.storeSensitive ? <span className="text-error">On: Authorization, cookies, API keys and secret variable values are stored as plain text in data/logs.</span> : 'Off (default): tokens, passwords, API keys, cookies and secret variable values are replaced with •••••• before saving.'}>
+                <Row label="Store sensitive values in log" desc={logging.storeSensitive ? 'On (default): the real values of Authorization, cookies, API keys, HMAC headers and secret variables are saved, so you can inspect them. The Logs panel hides them behind an eye button.' : <span className="text-warning">Off: tokens, passwords, API keys, cookies and secret variable values are replaced with •••••• before saving. They cannot be shown later.</span>}>
                   <input type="checkbox" aria-label="Store sensitive values in log" data-testid="log-store-sensitive" className="h-4 w-4 accent-pm-orange" checked={logging.storeSensitive} onChange={(e) => setLogging({ storeSensitive: e.target.checked })} />
                 </Row>
                 <Row label="Clear log" desc="Delete every saved request/response entry.">

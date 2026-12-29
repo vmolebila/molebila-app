@@ -115,6 +115,7 @@ export function buildPayload(d: Draft, ctx: SendContext = { environmentId: null 
     headers: kv(d.headers),
     auth: { type: d.auth.type, token: d.auth.token, username: d.auth.username, password: d.auth.password, key: d.auth.key, value: d.auth.value, in: d.auth.in },
     body: { mode: d.body.mode, rawType: d.body.rawType, raw: d.body.raw, urlencoded: kv(d.body.urlencoded), formdata: formKv(d.body.formdata) },
+    hmac: d.hmac.enabled ? { enabled: true, clientId: d.hmac.clientId, secret: d.hmac.secret, autoTimestamp: d.hmac.autoTimestamp, timestamp: d.hmac.timestamp, minifyJson: d.hmac.minifyJson } : undefined,
     timeoutMs: d.timeoutMs,
   };
 }
