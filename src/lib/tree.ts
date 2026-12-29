@@ -123,3 +123,19 @@ export function filterTree(items: Doc[], q: string): Doc[] {
   }
   return out;
 }
+/**
+ * Postman v2.1 collection that contains only one folder (as its single top-level item).
+ * Collection-level variables, auth, scripts and schema are kept, so the folder's requests
+ * inherit exactly what they inherit today. A fresh `_postman_id` avoids clashing with the source.
+ */
+export function exportFolder(doc: Doc, folderId: string): Doc | null {
+  const f = findItem(doc.item ?? [], folderId);
+  if (!f || !isFolder(f.item)) return null;
+  const { item: _items, ...rest } = doc;
+  const info = { ...clone(doc.info), _postman_id: uid(), name: `${doc.info?.name ?? 'Collection'} - ${f.item.name}` };
+  delete info._exporter_id;
+  return { ...clone(rest), info, item: [clone(f.item)] };
+}
+/** Safe download filename, same rule as the server's collection export. */
+export const exportFileName = (name: string): string =>
+  `${String(name).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 80) || 'collection'}.postman_collection.json`;

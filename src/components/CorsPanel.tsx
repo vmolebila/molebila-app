@@ -3,11 +3,11 @@ import { corsActualCurl, corsPreflightCurl, type CurlPrefs } from '../lib/curl';
 import { useVars } from '../lib/varContext';
 import { CopyButton, btnPrimary } from './ui';
 
-const BADGE = { PASS: 'bg-[#0CBB52]/20 text-[#3ddc84]', WARN: 'bg-[#FFB400]/20 text-[#ffc933]', FAIL: 'bg-[#F93E3E]/20 text-[#ff7b7b]' } as const;
+const BADGE = { PASS: 'bg-success/20 text-success', WARN: 'bg-warning/20 text-warning', FAIL: 'bg-error/20 text-error' } as const;
 const OVERALL = {
-  enabled: 'border-[#0CBB52] bg-[#0CBB52]/10 text-[#3ddc84]',
-  partial: 'border-[#FFB400] bg-[#FFB400]/10 text-[#ffc933]',
-  disabled: 'border-[#F93E3E] bg-[#F93E3E]/10 text-[#ff7b7b]',
+  enabled: 'border-success bg-success/10 text-success',
+  partial: 'border-warning bg-warning/10 text-warning',
+  disabled: 'border-error bg-error/10 text-error',
 } as const;
 
 function Side({ title, s }: { title: string; s: CorsSide }) {
@@ -41,7 +41,7 @@ export default function CorsPanel({ draft, onOrigin, onRun, curlPrefs }: { draft
       <p className="text-pm-mute">
         Checks whether the target API allows cross-origin browser requests. Uses the current URL, method, headers and auth.
         {unsafe ? (
-          <b className="text-[#ffc933]"> {draft.method} requests are never sent for real: only the preflight (OPTIONS) is checked to avoid side effects.</b>
+          <b className="text-warning"> {draft.method} requests are never sent for real: only the preflight (OPTIONS) is checked to avoid side effects.</b>
         ) : (
           ' For GET/HEAD/OPTIONS the real request is sent too (with the Origin header).'
         )}
@@ -65,8 +65,8 @@ export default function CorsPanel({ draft, onOrigin, onRun, curlPrefs }: { draft
       </div>
 
       {r && !r.ok && (
-        <div role="alert" data-testid="cors-error" className="rounded border border-[#F93E3E]/50 bg-[#F93E3E]/10 p-3">
-          <div className="font-mono text-xs text-[#ff8080]">{r.error.code}</div>
+        <div role="alert" data-testid="cors-error" className="rounded border border-error/50 bg-error/10 p-3">
+          <div className="font-mono text-xs text-error">{r.error.code}</div>
           {r.error.message}
         </div>
       )}
@@ -78,7 +78,7 @@ export default function CorsPanel({ draft, onOrigin, onRun, curlPrefs }: { draft
             <p className="mt-1 text-pm-text">{ok.explanation}</p>
           </div>
           {ok.actualSkipped && <p className="rounded bg-white/5 p-2 text-pm-mute" data-testid="cors-skipped">{ok.actualSkipped}</p>}
-          {ok.actualError && <p className="rounded bg-white/5 p-2 text-[#ffc933]">The real request failed: {ok.actualError}</p>}
+          {ok.actualError && <p className="rounded bg-white/5 p-2 text-warning">The real request failed: {ok.actualError}</p>}
           <table className="w-full border-collapse" aria-label="CORS checks">
             <thead>
               <tr className="text-left text-xs text-pm-mute">

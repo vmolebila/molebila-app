@@ -128,7 +128,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
                   </div>
                 ))}
               </div>
-              {plan.secretsPresent && <p className="rounded border border-[#FFB400]/40 bg-[#FFB400]/10 px-2 py-1 text-xs text-[#ffc933]" data-testid="import-secrets">This file contains secret values. They will be stored as plain text in data/environments.</p>}
+              {plan.secretsPresent && <p className="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-xs text-warning" data-testid="import-secrets">This file contains secret values. They will be stored as plain text in data/environments.</p>}
               {plan.items.length > 0 && (
                 <table className="w-full border-collapse text-[12px]" aria-label="Items to import">
                   <tbody>
@@ -137,7 +137,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
                         <td className="border border-pm-border p-1.5 text-pm-mute">{it.type}</td>
                         <td className="border border-pm-border p-1.5">{it.name}</td>
                         <td className="border border-pm-border p-1.5">
-                          <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${it.status === 'new' ? 'bg-[#0CBB52]/20 text-[#3ddc84]' : 'bg-[#FFB400]/20 text-[#ffc933]'}`} data-testid="import-item-status">
+                          <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${it.status === 'new' ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'}`} data-testid="import-item-status">
                             {it.status === 'new' ? 'New' : 'Conflict'}
                           </span>
                           {it.conflictBy && <span className="ml-1 text-[11px] text-pm-mute">same {it.conflictBy}</span>}
@@ -148,10 +148,10 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
                   </tbody>
                 </table>
               )}
-              {plan.nothing && <p className="text-[#ff8080]">Nothing importable was found.</p>}
+              {plan.nothing && <p className="text-error">Nothing importable was found.</p>}
               {plan.warnings.length > 0 && (
                 <div data-testid="import-warnings" className="rounded border border-pm-border p-2 text-[12px]">
-                  <h3 className="mb-1 font-semibold text-[#ffc933]">Warnings ({plan.warnings.length})</h3>
+                  <h3 className="mb-1 font-semibold text-warning">Warnings ({plan.warnings.length})</h3>
                   <ul className="list-disc space-y-0.5 pl-5 text-pm-mute">
                     {plan.warnings.map((w: string, i: number) => (
                       <li key={i}>{w}</li>
@@ -171,7 +171,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
                 <legend className="mb-1 font-semibold">Strategy</legend>
                 {STRATS.map((s) => (
                   <label key={s.id} className="flex cursor-pointer items-start gap-2">
-                    <input type="radio" name="import-strategy" value={s.id} data-testid={`strategy-${s.id}`} className="mt-1 accent-[#FF6C37]" checked={strategy === s.id} onChange={() => setStrategy(s.id)} />
+                    <input type="radio" name="import-strategy" value={s.id} data-testid={`strategy-${s.id}`} className="mt-1 accent-pm-orange" checked={strategy === s.id} onChange={() => setStrategy(s.id)} />
                     <span>
                       <span className="block font-medium">{s.label}</span>
                       <span className="block text-xs text-pm-mute">{s.desc}</span>
@@ -180,12 +180,12 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
                 ))}
                 {strategy === 'replace' && (
                   <div className="ml-6">
-                    <label htmlFor="replace-confirm" className="block text-xs text-[#ff8080]">Type REPLACE to confirm</label>
+                    <label htmlFor="replace-confirm" className="block text-xs text-error">Type REPLACE to confirm</label>
                     <input id="replace-confirm" data-testid="replace-confirm" className="pm-input w-48 font-mono" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
                   </div>
                 )}
                 <label className="flex cursor-pointer items-center gap-2 pt-1">
-                  <input type="checkbox" data-testid="replace-workspace" className="accent-[#FF6C37]" checked={replaceWorkspace} onChange={(e) => setReplaceWorkspace(e.target.checked)} disabled={!plan.counts.workspace} />
+                  <input type="checkbox" data-testid="replace-workspace" className="accent-pm-orange" checked={replaceWorkspace} onChange={(e) => setReplaceWorkspace(e.target.checked)} disabled={!plan.counts.workspace} />
                   <span className={plan.counts.workspace ? '' : 'text-pm-mute'}>Replace current workspace drafts{plan.counts.workspace ? '' : ' (none in this file)'}</span>
                 </label>
                 {strategy !== 'merge' && <p className="text-xs text-pm-mute">A snapshot of your current data is saved to Settings › Data › Backups first.</p>}
@@ -195,7 +195,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
 
           {step === 'result' && result && (
             <div className="space-y-2" data-testid="import-result">
-              <p className="text-base font-semibold text-[#3ddc84]">Import complete</p>
+              <p className="text-base font-semibold text-success">Import complete</p>
               <p>
                 Added {result.stats.added}, replaced {result.stats.replaced}, removed {result.stats.removed}
                 {result.stats.unchanged ? `, ${result.stats.unchanged} identical skipped` : ''}.
@@ -205,7 +205,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
             </div>
           )}
           {err && (
-            <p role="alert" data-testid="import-error" className="mt-3 rounded border border-[#F93E3E]/50 bg-[#F93E3E]/10 p-2 text-xs text-[#ff9b9b]">
+            <p role="alert" data-testid="import-error" className="mt-3 rounded border border-error/50 bg-error/10 p-2 text-xs text-error">
               {err}
             </p>
           )}

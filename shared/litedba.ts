@@ -28,6 +28,16 @@ export interface ConnectionFolder {
   sortOrder: number;
 }
 
+/** Where an imported item came from (DBeaver import). */
+export interface DbeaverProjectSource {
+  kind: 'dbeaver';
+  projectName: string;
+  importedAt: number;
+}
+export interface DbeaverConnectionSource {
+  dbeaverId: string;
+  dbeaverProject: string;
+}
 export interface DbConnection {
   id: string;
   projectId: string;
@@ -49,6 +59,9 @@ export interface DbConnection {
   properties?: Record<string, string>;
   disabled?: boolean;
   raw?: Record<string, unknown>;
+  source?: DbeaverConnectionSource;
+  /** Import notes shown in the UI, e.g. "Select the private key again". */
+  notes?: string[];
   createdAt: number;
   updatedAt: number;
 }
@@ -79,11 +92,14 @@ export interface DbConnectionInput {
   properties?: Record<string, string>;
   disabled?: boolean;
   raw?: Record<string, unknown>;
+  source?: DbeaverConnectionSource;
+  notes?: string[];
 }
 
 export interface LiteDbaProject {
   id: string;
   name: string;
+  source?: DbeaverProjectSource;
   settings: {
     defaultRowLimit: number;
     autoRefreshSec: number;
@@ -149,6 +165,8 @@ export interface SavedScript {
   name: string;
   connectionId: string | null;
   sql: string;
+  /** Path relative to the DBeaver project's Scripts/ folder (imported scripts only). */
+  source?: { path: string };
   createdAt: number;
   updatedAt: number;
 }
@@ -178,3 +196,35 @@ export const ENV_TYPE_DEFAULTS: Record<ConnectionEnvType, { label: string; color
   test: { label: 'Test', color: '#f59e0b', confirmBeforeWrite: false },
   prod: { label: 'Prod', color: '#ef4444', confirmBeforeWrite: true },
 };
+
+export const DEFAULT_PROJECT_ID = 'default';
+
+// ---- DBeaver import (preview / commit) ----
+export interface ImportUploadFile {
+  name: string;
+  base64: string;
+}
+export interface ImportPlanItem {
+  name: string;
+  /** Folder path or script path, for display. */
+  detail?: string;
+}
+export interface ImportProjectPlan {
+  dbeaverName: string;
+  target: { kind: 'new'; name: string } | { kind: 'existing'; id: string; name: string };
+  connections: { create: ImportPlanItem[]; update: ImportPlanItem[]; unchanged: ImportPlanItem[]; keptNotInFile: ImportPlanItem[] };
+  folders: { create: string[] };
+  scripts: { create: ImportPlanItem[]; update: ImportPlanItem[]; unchanged: ImportPlanItem[] };
+  warnings: string[];
+}
+export interface ImportPlanResponse {
+  planHash: string;
+  projects: ImportProjectPlan[];
+  ignored: string[];
+}
+export interface ImportCommitResult {
+  dbeaverName: string;
+  projectId?: string;
+  status: 'imported' | 'unchanged' | 'failed' | 'skipped';
+  error?: string;
+}

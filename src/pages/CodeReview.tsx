@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import {
   DEFAULT_SYSTEM_PROMPT,
   type CodeReviewResult,
@@ -8,16 +7,16 @@ import {
   type FileChange,
   type RepoEntry,
 } from '../../shared/codeReview';
-import AccountMenu from '../components/AccountMenu';
 import { btnGhost, btnPrimary, copyText } from '../components/ui';
 import { codeReviewApi } from '../lib/codeReviewApi';
+import { ShellActions, ShellNav, ShellTitle } from '../components/shell/ShellContext';
 
 type SidebarSection = 'review' | 'settings';
 
 const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
-  A: { label: 'A', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
-  M: { label: 'M', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-  D: { label: 'D', cls: 'bg-red-500/20 text-red-300 border-red-500/40' },
+  A: { label: 'A', cls: 'bg-success/20 text-success border-success/40' },
+  M: { label: 'M', cls: 'bg-warning/20 text-warning border-warning/40' },
+  D: { label: 'D', cls: 'bg-error/20 text-error border-error/40' },
   R: { label: 'R', cls: 'bg-neon-cyan/20 text-neon-cyan border-neon-cyan/40' },
 };
 
@@ -194,56 +193,33 @@ export default function CodeReview() {
   const isSplit = showReview && showChanges;
 
   return (
-    <div className="flex min-h-screen flex-col bg-pm-bg text-pm-text">
-      {/* Top Bar */}
-      <header className="flex flex-wrap items-center gap-3 border-b border-pm-border bg-pm-panel px-4 py-2.5">
-        <Link to="/" className="rounded px-2 py-1 font-mono text-xs text-pm-mute hover:bg-white/10 hover:text-white">
-          ← Home
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-neon-violet/15 text-neon-violet">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="18" cy="6" r="3" />
-              <circle cx="6" cy="6" r="3" />
-              <path d="M6 9v9a3 3 0 0 0 3 3h6" />
-              <path d="M18 9v12" />
-            </svg>
-          </span>
-          <h1 className="font-display text-sm font-bold tracking-wider text-white sm:text-base">Code Review</h1>
-          {settings?.model ? (
-            <span className="hidden rounded border border-neon-cyan/30 bg-neon-cyan/10 px-2 py-0.5 font-mono text-[10px] text-neon-cyan sm:inline">
-              {settings.model}
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSection('settings')}
-              className="hidden rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300 hover:bg-amber-500/20 sm:inline"
-            >
-              Configure AI Model →
-            </button>
-          )}
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          <AccountMenu />
-        </div>
-      </header>
+    <div className="flex min-h-full flex-col bg-pm-bg text-pm-text">
+      <ShellTitle title="Review" />
+      <ShellActions>
+        {settings?.model ? (
+          <span className="hidden rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent sm:inline">{settings.model}</span>
+        ) : (
+          <button type="button" onClick={() => setSection('settings')} className="hidden rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 font-mono text-[10px] text-warning hover:bg-warning/20 sm:inline">
+            Configure AI Model →
+          </button>
+        )}
+      </ShellActions>
 
       {/* Body Split: Sidebar + Main */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Left Sidebar */}
-        <aside aria-label="Code Review navigation" className="w-full shrink-0 border-b border-pm-border bg-[#1b1b1b] p-3 md:w-64 md:border-b-0 md:border-r">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-pm-mute">Navigation</div>
+        <ShellNav>
+          <div aria-label="Code Review navigation" role="region" className="p-3">
+          <div className="mb-2 text-[12px] font-medium text-pm-mute">Navigation</div>
           <nav className="space-y-1">
             <button
               type="button"
               onClick={() => setSection('review')}
               data-testid="nav-review"
-              className={`flex w-full items-center gap-2.5 rounded px-3 py-2 text-left text-[13px] font-medium transition ${
+              className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium transition ${
                 section === 'review'
-                  ? 'bg-pm-orange/15 text-white ring-1 ring-pm-orange/50'
-                  : 'text-pm-text hover:bg-white/5'
+                  ? 'bg-secondary-container font-medium text-on-secondary-container'
+                  : 'text-on-surface-variant hover:bg-surface-container'
               }`}
             >
               <span aria-hidden="true">⚡</span>
@@ -256,10 +232,10 @@ export default function CodeReview() {
                 void codeReviewApi.getSettings().then(setSettings).catch((e: unknown) => notify('error', (e as Error).message));
               }}
               data-testid="nav-settings"
-              className={`flex w-full items-center gap-2.5 rounded px-3 py-2 text-left text-[13px] font-medium transition ${
+              className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium transition ${
                 section === 'settings'
-                  ? 'bg-pm-orange/15 text-white ring-1 ring-pm-orange/50'
-                  : 'text-pm-text hover:bg-white/5'
+                  ? 'bg-secondary-container font-medium text-on-secondary-container'
+                  : 'text-on-surface-variant hover:bg-surface-container'
               }`}
             >
               <span aria-hidden="true">⚙</span>
@@ -287,13 +263,14 @@ export default function CodeReview() {
                 <div>
                   <span className="text-pm-mute">Model / Combo:</span>
                   <div className="truncate font-mono text-[11px] text-white">
-                    {settings.model || <span className="text-amber-300">(not set)</span>}
+                    {settings.model || <span className="text-warning">(not set)</span>}
                   </div>
                 </div>
               </div>
             </div>
           )}
-        </aside>
+        </div>
+        </ShellNav>
 
         {/* Main Workspace */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">
@@ -309,7 +286,7 @@ export default function CodeReview() {
           ) : (
             <div className="mx-auto max-w-[1600px] space-y-4">
               {/* Selector & Action Bar */}
-              <section aria-label="Review configuration" className="rounded-lg border border-pm-border bg-pm-panel p-4">
+              <section aria-label="Review configuration" className="rounded-[10px] border border-outline-variant bg-surface-lowest p-4">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                   {/* Repository Picker */}
                   <div className="md:col-span-5">
@@ -467,7 +444,7 @@ export default function CodeReview() {
                     <section
                       aria-label="Code review result"
                       data-testid="review-result-panel"
-                      className="flex min-h-[420px] flex-col rounded-lg border border-pm-border bg-pm-panel"
+                      className="flex min-h-[420px] flex-col rounded-[10px] border border-outline-variant bg-surface-lowest"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pm-border px-4 py-2.5">
                         <div className="flex items-center gap-2">
@@ -513,7 +490,7 @@ export default function CodeReview() {
                         ) : reviewResult ? (
                           <div className="space-y-3">
                             {reviewResult.diffTruncated && (
-                              <div className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                              <div className="rounded border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
                                 Diff cukup besar sehingga sebagian dipotong agar sesuai batas konteks model.
                               </div>
                             )}
@@ -548,8 +525,8 @@ export default function CodeReview() {
           role="status"
           className={`fixed bottom-4 right-4 z-50 rounded-md border px-4 py-2.5 text-xs font-medium shadow-xl ${
             toast.kind === 'ok'
-              ? 'border-emerald-500/40 bg-[#14261c] text-emerald-200'
-              : 'border-red-500/40 bg-[#2a1515] text-red-200'
+              ? 'border-success/40 bg-success/10 text-success'
+              : 'border-error/40 bg-error/10 text-error'
           }`}
         >
           {toast.text}
@@ -585,7 +562,7 @@ function FileChangesPanel({
     <section
       aria-label="File changes"
       data-testid="file-changes-panel"
-      className="flex min-h-[420px] flex-col rounded-lg border border-pm-border bg-pm-panel"
+      className="flex min-h-[420px] flex-col rounded-[10px] border border-outline-variant bg-surface-lowest"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pm-border px-4 py-2.5">
@@ -594,8 +571,8 @@ function FileChangesPanel({
           <span className="font-mono text-pm-mute">
             ({diff.files.length} file{diff.files.length === 1 ? '' : 's'})
           </span>
-          <span className="font-mono text-emerald-400">+{diff.totalAdditions}</span>
-          <span className="font-mono text-red-400">-{diff.totalDeletions}</span>
+          <span className="font-mono text-success">+{diff.totalAdditions}</span>
+          <span className="font-mono text-error">-{diff.totalDeletions}</span>
         </div>
         <input
           type="search"
@@ -615,7 +592,7 @@ function FileChangesPanel({
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-12">
           {/* File List */}
-          <div className="pm-scroll max-h-64 overflow-y-auto border-b border-pm-border bg-[#1e1e1e] md:col-span-4 md:max-h-[600px] md:border-b-0 md:border-r">
+          <div className="pm-scroll max-h-64 overflow-y-auto border-b border-pm-border bg-surface-low md:col-span-4 md:max-h-[600px] md:border-b-0 md:border-r">
             <ul className="divide-y divide-pm-border/40">
               {filteredFiles.map((f) => {
                 const st = STATUS_STYLE[f.status] ?? STATUS_STYLE.M;
@@ -636,8 +613,8 @@ function FileChangesPanel({
                         {f.path}
                       </span>
                       <span className="shrink-0 font-mono text-[10px]">
-                        <span className="text-emerald-400">+{f.additions}</span>{' '}
-                        <span className="text-red-400">-{f.deletions}</span>
+                        <span className="text-success">+{f.additions}</span>{' '}
+                        <span className="text-error">-{f.deletions}</span>
                       </span>
                     </button>
                   </li>
@@ -647,16 +624,16 @@ function FileChangesPanel({
           </div>
 
           {/* Diff Patch Viewer */}
-          <div className="pm-scroll flex min-w-0 flex-col overflow-auto bg-[#171717] md:col-span-8 md:max-h-[600px]">
+          <div className="pm-scroll flex min-w-0 flex-col overflow-auto bg-surface-low md:col-span-8 md:max-h-[600px]">
             {activeFile ? (
               <>
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-pm-border bg-[#202020] px-3 py-2 font-mono text-xs">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-pm-border bg-surface-low px-3 py-2 font-mono text-xs">
                   <span className="truncate text-white">
                     {activeFile.oldPath ? `${activeFile.oldPath} → ${activeFile.path}` : activeFile.path}
                   </span>
                   <span className="ml-2 shrink-0 text-[11px]">
-                    <span className="text-emerald-400">+{activeFile.additions}</span>{' '}
-                    <span className="text-red-400">-{activeFile.deletions}</span>
+                    <span className="text-success">+{activeFile.additions}</span>{' '}
+                    <span className="text-error">-{activeFile.deletions}</span>
                   </span>
                 </div>
                 <pre className="p-2 font-mono text-[11.5px] leading-5">
@@ -667,9 +644,9 @@ function FileChangesPanel({
                     } else if (line.startsWith('@@')) {
                       cls = 'bg-neon-cyan/10 text-neon-cyan';
                     } else if (line.startsWith('+')) {
-                      cls = 'bg-emerald-500/15 text-emerald-200';
+                      cls = 'bg-success/15 text-success';
                     } else if (line.startsWith('-')) {
-                      cls = 'bg-red-500/15 text-red-200';
+                      cls = 'bg-error/15 text-error';
                     }
                     return (
                       <div key={idx} className={`whitespace-pre px-2 ${cls}`}>
@@ -785,6 +762,10 @@ function SettingsView({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5" data-testid="code-review-settings-form">
+      <div>
+        <h2 className="font-display text-[28px] font-semibold leading-9">AI Integration</h2>
+        <p className="text-[14px] text-on-surface-variant">Configure the review repositories, the model provider and its credentials.</p>
+      </div>
       {/* Settings Tabs */}
       <div className="flex gap-2 border-b border-pm-border pb-3" role="tablist" aria-label="Settings sections">
         <button
@@ -795,7 +776,7 @@ function SettingsView({
           onClick={() => setActiveTab('repository')}
           className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
             activeTab === 'repository'
-              ? 'bg-pm-orange text-white'
+              ? 'bg-primary-container text-white'
               : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-white'
           }`}
         >
@@ -809,7 +790,7 @@ function SettingsView({
           onClick={() => setActiveTab('ai')}
           className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
             activeTab === 'ai'
-              ? 'bg-pm-orange text-white'
+              ? 'bg-primary-container text-white'
               : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-white'
           }`}
         >
@@ -819,8 +800,8 @@ function SettingsView({
 
       {activeTab === 'repository' && (
         <form onSubmit={handleSaveRepo} className="space-y-4" data-testid="settings-panel-repository">
-          <div className="rounded-lg border border-pm-border bg-pm-panel p-5">
-            <h2 className="text-base font-bold text-white">Repository Settings</h2>
+          <div className="rounded-[10px] border border-outline-variant bg-surface-lowest p-5">
+            <h2 className="font-display text-[18px] font-semibold">Repository Settings</h2>
             <p className="mt-1 text-xs text-pm-mute">
               Tentukan folder default tempat repository Git berada. Halaman Code Review akan otomatis memuat daftar repository dari folder ini.
             </p>
@@ -861,8 +842,8 @@ function SettingsView({
 
       {activeTab === 'ai' && (
         <form onSubmit={handleSaveAi} className="space-y-4" data-testid="settings-panel-ai">
-          <div className="rounded-lg border border-pm-border bg-pm-panel p-5">
-            <h2 className="text-base font-bold text-white">AI Provider Connection (9router / OpenAI-Compatible)</h2>
+          <div className="rounded-[10px] border border-outline-variant bg-surface-lowest p-5">
+            <h2 className="font-display text-[18px] font-semibold">AI Provider Connection (9router / OpenAI-Compatible)</h2>
             <p className="mt-1 text-xs text-pm-mute">
               Hubungkan ke 9router (<span className="font-mono">http://localhost:20128/v1</span>) atau endpoint OpenAI-compatible lainnya. API key disimpan terenkripsi AES-256-GCM di server.
             </p>
@@ -888,7 +869,7 @@ function SettingsView({
                   <label htmlFor="cfg-apikey" className="text-xs text-pm-mute">
                     API Key{' '}
                     {settings?.hasApiKey && (
-                      <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 font-mono text-[10px] text-success">
                         Saved: {settings.apiKeyMasked}
                       </span>
                     )}
@@ -905,7 +886,7 @@ function SettingsView({
                           await onSaved(updated);
                           notify('ok', 'API key cleared');
                         }}
-                        className="text-[#ff8080] hover:underline"
+                        className="text-error hover:underline"
                       >
                         Clear Key
                       </button>
@@ -954,7 +935,7 @@ function SettingsView({
                           type="button"
                           onClick={() => setModel(m)}
                           className={`rounded px-2 py-0.5 font-mono text-[11px] transition ${
-                            model === m ? 'bg-pm-orange text-white' : 'bg-pm-panel text-pm-text hover:bg-white/10'
+                            model === m ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-text hover:bg-white/10'
                           }`}
                         >
                           {m}
@@ -1018,7 +999,7 @@ function MarkdownBlock({ text }: { text: string }) {
         }
         i++; // skip closing ```
         out.push(
-          <pre key={`code-${i}`} className="overflow-x-auto rounded border border-pm-border bg-[#161616] p-3 font-mono text-[12px] text-emerald-200">
+          <pre key={`code-${i}`} className="overflow-x-auto rounded border border-pm-border bg-surface-low p-3 font-mono text-[12px] text-success">
             {lang && <div className="mb-1 text-[10px] uppercase text-pm-mute">{lang}</div>}
             <code>{codeLines.join('\n')}</code>
           </pre>,

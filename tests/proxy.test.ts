@@ -60,6 +60,27 @@ describe('proxy: request fidelity', () => {
     expect(got.body).toContain('v1');
   });
 
+  it('sends file and json form-data parts', async () => {
+    const data = Buffer.from('hello file').toString('base64');
+    await send({
+      method: 'POST',
+      url: `${mock.url}/echo`,
+      body: {
+        mode: 'formdata',
+        formdata: [
+          { key: 'meta', value: '{"a":1}', type: 'json' },
+          { key: 'doc', value: 'a.pdf', type: 'file', fileMime: 'application/pdf', fileData: data },
+        ],
+      },
+    });
+    const got = mock.requests.at(-1)!;
+    expect(got.body).toContain('name="meta"\r\nContent-Type: application/json\r\n\r\n{"a":1}');
+    expect(got.body).toContain('name="doc"; filename="a.pdf"\r\nContent-Type: application/pdf\r\n\r\nhello file');
+  });
+  it('rejects a file field without content', async () => {
+    const r = await send({ method: 'POST', url: `${mock.url}/echo`, body: { mode: 'formdata', formdata: [{ key: 'doc', value: 'a.pdf', type: 'file' }] } });
+    expect(r.body).toMatchObject({ ok: false, error: { code: 'FILE_MISSING' } });
+  });
   it('does not send a body for GET even if configured', async () => {
     await send({ method: 'GET', url: `${mock.url}/echo`, body: { mode: 'raw', raw: 'nope' } });
     expect(mock.requests.at(-1)!.body).toBe('');

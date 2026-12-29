@@ -12,8 +12,13 @@ import { LogStore, logsRouter, makeLogger } from './logs.js';
 import { dataRouter, type ApplyHooks } from './data.js';
 import { SecretStore, secretsRouter } from './secrets.js';
 import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
-import { LiteDbaStore } from './litedba/storage/sqliteStore.js';
+import { LiteDbaJsonStore } from './litedba/storage/jsonStore.js';
 import { liteDbaRouter } from './litedba/api/router.js';
+import { TaskStore } from './task/store.js';
+import { taskRouter } from './task/router.js';
+import { taskDeps } from './task/deps.js';
+import { InspectorStore } from './inspector/store.js';
+import { inspectorRouter } from './inspector/router.js';
 
 export interface AppOptions {
   /** Collections folder. */
@@ -96,7 +101,9 @@ export function createApp(opts: AppOptions) {
   const backupsDir = path.resolve(opts.backupsDir ?? path.join(parent, 'backups'));
   const secretStore = new SecretStore(path.join(parent, 'secrets'));
   const codeReviewStore = new CodeReviewStore(path.join(parent, 'code-review'));
-  const liteDbaStore = new LiteDbaStore(path.join(parent, 'litedba'));
+  const liteDbaStore = new LiteDbaJsonStore(path.join(parent, 'litedba'));
+  const taskStore = new TaskStore(path.join(parent, 'task'));
+  const inspectorStore = new InspectorStore(path.join(parent, 'inspector'));
 
   // Variables: active environment > collection > globals (resolved server-side by shared/resolver).
   const loadScopes: ScopeLoader = async (body) => {
@@ -111,6 +118,8 @@ export function createApp(opts: AppOptions) {
   app.get('/api/health', (_req, res) => void res.json({ ok: true, name: 'molebila' }));
   // Data import accepts up to 50 MB of files (base64 in JSON ≈ +34%); parsed before the generic parser.
   app.use('/api/data', localOnly, express.json({ limit: '70mb' }));
+  // DBeaver import: up to 25 MB of files as base64 (+34%).
+  app.use('/api/litedba/import', localOnly, express.json({ limit: '36mb' }));
   app.use('/api', localOnly, express.json({ limit: '25mb' }));
   app.use('/api/proxy', proxyRouter(loadScopes, logger));
   app.use('/api/cors-check', corsRouter(loadScopes, logger));
@@ -124,6 +133,8 @@ export function createApp(opts: AppOptions) {
   app.use('/api/secrets', secretsRouter(secretStore));
   app.use('/api/code-review', codeReviewRouter(codeReviewStore));
   app.use('/api/litedba', liteDbaRouter(liteDbaStore));
+  app.use('/api/task', taskRouter(taskStore, taskDeps(taskStore)));
+  app.use('/api/inspector', inspectorRouter(inspectorStore));
 
   mountTail(app, opts.staticDir);
   return { app, store, envStore, workspace, settings, logs, backupsDir };

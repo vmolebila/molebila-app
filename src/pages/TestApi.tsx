@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { buildVarMap, type VarMap } from '../../shared/resolver';
 import { pickNewest } from '../../shared/workspace';
 import { EnvSelector, EnvironmentManager, QuickLook } from '../components/Environments';
@@ -9,10 +8,12 @@ import ResponsePanel from '../components/ResponsePanel';
 import Sidebar, { type RevealTarget, type SidebarActions } from '../components/Sidebar';
 import { ConfirmModal, MethodBadge, Modal, PromptModal, btn, btnGhost } from '../components/ui';
 import { api, download, envApi, logsApi, runCorsCheck, sendRequest, settingsApi, unresolvedIn, workspaceApi, type SendContext } from '../lib/api';
+import { Dropdown } from '../components/Dropdown';
 import DataImport from '../components/DataImport';
 import LogsPanel from '../components/LogsPanel';
 import SettingsModal from '../components/SettingsModal';
-import AccountMenu from '../components/AccountMenu';
+import { ShellActions, ShellNav, ShellTitle } from '../components/shell/ShellContext';
+import { NavButton, NavSection } from '../components/shell/nav';
 import SettingsMenu from '../components/SettingsMenu';
 import { DEFAULT_CURL_PREFS, type CurlPrefs } from '../lib/curl';
 import { draftFromCurl, isCurlCommand } from '../lib/curlImport';
@@ -20,7 +21,8 @@ import { mkKV, paramsFromUrl, withTrailingEmpty } from '../lib/kv';
 import { AutoSaver, LS_KEY, httpTransport, installLifecycleFlush, readLocal, type SaveStatus, type SnapshotData, type StorageLike } from '../lib/autosave';
 import { draftToItem, itemToDraft, newDraft } from '../lib/postman';
 import { draftToTab, restoreSession, type RestoredSession } from '../lib/session';
-import { addFolder, addItem, duplicateItem, findItem, removeItem, renameItem, replaceItem } from '../lib/tree';
+import { addFolder, addItem, duplicateItem, exportFileName, exportFolder, findItem, removeItem, renameItem, replaceItem } from '../lib/tree';
+import { saveBlob } from '../lib/download';
 import { ancestorIds, buildLocationIndex, expandFor, locate, locateFolder, nodeKey, revealKeyOf, type RequestLocation } from '../lib/location';
 import type { Doc, Draft, Resolution } from '../lib/types';
 import { VarContext } from '../lib/varContext';
@@ -31,8 +33,6 @@ type ModalState =
   | { type: 'import' }
   | { type: 'save'; uid: string }
   | { type: 'vars'; collectionId: string }
-  | { type: 'envs'; initialId?: string | null }
-  | { type: 'settings'; section?: 'general' | 'data' }
   | { type: 'data-import'; backupId?: string };
 
 const cid = (c: Doc): string => c.info._postman_id;
@@ -118,19 +118,35 @@ function Breadcrumb({ loc, onReveal }: { loc: RequestLocation; onReveal: (t: { f
   );
 }
 
-function SaveIndicator({ status }: { status: SaveStatus }) {
+function SaveIndicator({ status, onCloseAll, onCloseSaved, onCloseRight }: { status: SaveStatus; onCloseAll: () => void; onCloseSaved: () => void; onCloseRight: () => void }) {
   const map: Record<SaveStatus['state'], { text: string; cls: string }> = {
     idle: { text: 'Auto-save on', cls: 'text-pm-mute' },
     saving: { text: 'Saving…', cls: 'text-pm-mute' },
-    saved: { text: `All changes saved · ${hhmmss(status.savedAt)}`, cls: 'text-[#3ddc84]' },
-    error: { text: 'Save failed (retrying)', cls: 'text-[#ff6b6b]' },
-    'too-large': { text: 'Save failed: workspace too large', cls: 'text-[#ff6b6b]' },
+    saved: { text: `All changes saved · ${hhmmss(status.savedAt)}`, cls: 'text-success' },
+    error: { text: 'Save failed (retrying)', cls: 'text-error' },
+    'too-large': { text: 'Save failed: workspace too large', cls: 'text-error' },
   };
   const m = map[status.state];
   return (
-    <span role="status" aria-live="polite" data-testid="autosave-status" data-state={status.state} title={status.message} className={`flex shrink-0 items-center whitespace-nowrap px-3 text-[11.5px] ${m.cls}`}>
-      {m.text}
-    </span>
+    <Dropdown
+      label="Close tabs"
+      testId="close-tabs"
+      triggerTestId="close-tabs-trigger"
+      triggerClassName="flex h-full shrink-0 items-center gap-1 whitespace-nowrap px-3 text-[11.5px] hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pm-orange"
+      trigger={
+        <>
+          <span role="status" aria-live="polite" data-testid="autosave-status" data-state={status.state} title={status.message} className={m.cls}>
+            {m.text}
+          </span>
+          <span aria-hidden="true" className="text-[9px] text-pm-mute">▾</span>
+        </>
+      }
+      items={[
+        { id: 'close-all', label: 'Close All', onSelect: onCloseAll },
+        { id: 'close-saved', label: 'Close All Saved', onSelect: onCloseSaved },
+        { id: 'close-right', label: 'Close Right tabs', onSelect: onCloseRight },
+      ]}
+    />
   );
 }
 
@@ -173,10 +189,13 @@ export default function TestApi() {
   const [envsLoaded, setEnvsLoaded] = useState(false);
 
   const [modal, setModal] = useState<ModalState | null>(null);
+  /** What the main area shows. Environments and Settings are pages, not floating dialogs. */
+  const [view, setView] = useState<'requests' | 'environments' | 'settings'>('requests');
+  const [envInitial, setEnvInitial] = useState<string | null>(null);
+  const [settingsSection, setSettingsSection] = useState<'general' | 'data'>('general');
   const [toast, setToast] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
   const [banners, setBanners] = useState<string[]>(() => (boot.local.notice ? [boot.local.notice] : []));
   const [saveStatus, setSaveStatus] = useState<SaveStatus>({ state: 'idle' });
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [focusUid, setFocusUid] = useState<string | null>(null);
   const aborts = useRef<Record<string, AbortController>>({});
 
@@ -412,7 +431,6 @@ export default function TestApi() {
   const revealCrumb = (target: { folderId?: string; request?: boolean }) => {
     const loc = activeLocRef.current;
     if (!loc) return;
-    setSidebarOpen(true); // small screens: the sidebar is a drawer
     if (target.request) return revealLocation(loc);
     if (!target.folderId) return revealNode(loc.collectionId, [], undefined);
     const f = locateFolder(locationIndex, loc.collectionId, target.folderId);
@@ -491,6 +509,34 @@ export default function TestApi() {
     setTabs(rest);
     if (uid === state.current.activeUid) setActiveUid(rest[Math.max(0, idx - 1)].uid);
   };
+  /** Closes every tab for which `drop` is true. Keeps at least one tab (a fresh draft when all are closed). */
+  const closeWhere = (drop: (t: Draft, i: number) => boolean) => {
+    const { tabs: ts, activeUid: cur } = state.current;
+    const rest = ts.filter((t, i) => !drop(t, i));
+    if (rest.length === ts.length) return;
+    for (const t of ts) if (!rest.includes(t)) aborts.current[t.uid]?.abort();
+    if (rest.length === 0) {
+      const d = newDraft(origin);
+      setTabs([d]);
+      setActiveUid(d.uid);
+      return;
+    }
+    setTabs(rest);
+    if (!rest.some((t) => t.uid === cur)) {
+      // Nearest surviving tab to the left of the closed active one, else the first.
+      const idx = ts.findIndex((t) => t.uid === cur);
+      const left = ts.slice(0, idx).reverse().find((t) => rest.includes(t));
+      setActiveUid((left ?? rest[0]).uid);
+    }
+  };
+  const closeAll = () => closeWhere(() => true);
+  /** Saved = no unsaved edits (no orange dot). */
+  const closeSaved = () => closeWhere((t) => !t.dirty);
+  /** Tabs to the right of the active tab. */
+  const closeRight = () => {
+    const at = state.current.tabs.findIndex((t) => t.uid === state.current.activeUid);
+    closeWhere((_t, i) => i > at);
+  };
   // ---------- cURL import (URL bar paste + Import dialog) ----------
   /** Adds the parsed command as a new, focused tab. Throws CurlParseError (nothing is created). */
   const importCurl = (text: string) => {
@@ -498,7 +544,6 @@ export default function TestApi() {
     setTabs((ts) => [...ts, draft]);
     setActiveUid(draft.uid);
     setFocusUid(draft.uid);
-    setSidebarOpen(false);
     notify('ok', warnings.length ? `Imported from cURL. ${warnings.join(' ')}` : 'Imported from cURL');
   };
   /** URL bar paste: true = handled as cURL; false = let the browser paste normally. */
@@ -526,7 +571,6 @@ export default function TestApi() {
       setTabs((ts) => [...ts, d]);
       setActiveUid(d.uid);
     }
-    setSidebarOpen(false);
   };
 
   // ---------- send / cors ----------
@@ -684,7 +728,10 @@ export default function TestApi() {
   const latestCol = (c: Doc) => state.current.collections.find((x) => cid(x) === cid(c)) ?? c;
 
   const actions: SidebarActions = {
-    onOpen: openItem,
+    onOpen: (...a: Parameters<typeof openItem>) => {
+      setView('requests');
+      return openItem(...a);
+    },
     onNewCollection: () =>
       prompt({
         title: 'New collection',
@@ -739,6 +786,12 @@ export default function TestApi() {
       }
     },
     onExportCollection: (c) => download(api.exportUrl(cid(c))),
+    onExportFolder: (c, folder) => {
+      const doc = exportFolder(latestCol(c), folder.id);
+      if (!doc) return notify('error', `Folder "${folder.name}" was not found.`);
+      saveBlob(JSON.stringify(doc, null, 2), exportFileName(doc.info.name), 'application/json');
+      notify('ok', `Exported folder "${folder.name}"`);
+    },
     onVariables: (c) => setModal({ type: 'vars', collectionId: cid(c) }),
     onAddRequest: (c, folderId) =>
       prompt({
@@ -813,24 +866,32 @@ export default function TestApi() {
     if (t.name !== 'Untitled Request' || !t.url) return t.name;
     return t.url.replace(/^https?:\/\//, '').slice(0, 28);
   };
+  /** Full, untruncated label for the tab tooltip. */
+  const tabFullLabel = (t: Draft) => `${t.method} ${t.name !== 'Untitled Request' || !t.url ? t.name : t.url}`;
+  // Keep the active tab visible in the scrollable tab bar (new tab, cURL import, open from sidebar/log, click on a partly hidden tab).
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tabBarRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }, [activeUid, tabs.length]);
 
   const varsDoc = modal?.type === 'vars' ? collections.find((c) => cid(c) === modal.collectionId) : undefined;
   const saveTab = modal?.type === 'save' ? tabs.find((t) => t.uid === modal.uid) : undefined;
-  const openManager = (initialId?: string | null) => setModal({ type: 'envs', initialId: initialId ?? envId });
+  // Opening or creating a request always brings the request editor back.
+  useEffect(() => setView('requests'), [activeUid]);
+  const openManager = (initialId?: string | null) => {
+    setEnvInitial(initialId ?? envId);
+    setView('environments');
+  };
+  const openSettings = () => setView('settings');
 
   return (
-    <div className="flex h-screen flex-col bg-pm-bg font-sans text-pm-text" data-testid="test-api-page">
-      <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-pm-border bg-pm-panel px-3 py-1.5">
-        <button className="rounded px-2 py-1 text-lg leading-none hover:bg-white/10 md:hidden" aria-label="Toggle collections sidebar" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen((o) => !o)}>
-          ☰
-        </button>
-        <Link to="/" data-testid="back-home" aria-label="Back to molebila home" className="font-display text-sm font-bold lowercase tracking-widest text-neon-cyan hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
-          ← molebila
-        </Link>
-        <span className="text-pm-border" aria-hidden="true">|</span>
-        <h1 className="text-[13px] font-semibold tracking-wide">TEST API</h1>
-        <span className="ml-auto hidden text-[11px] text-pm-mute xl:inline">Ctrl/Cmd + Enter to send · Ctrl/Cmd + S to save</span>
-        <div className="ml-auto flex items-center gap-2 xl:ml-0">
+    <div className="flex h-full flex-col bg-pm-bg font-sans text-pm-text" data-testid="test-api-page">
+      <ShellTitle title={view === 'requests' ? 'Requests' : view === 'environments' ? 'Environments' : 'Settings'} />
+      <ShellActions>
+        <span className="mr-1 hidden text-[11px] text-pm-mute 2xl:inline">Ctrl/Cmd + Enter to send · Ctrl/Cmd + S to save</span>
           <button
             data-testid="logs-btn"
             aria-label={`Request log${newLogs ? ` (${newLogs} new)` : ''}`}
@@ -850,16 +911,14 @@ export default function TestApi() {
           </button>
           <EnvSelector environments={environments} value={envId} onChange={setEnvId} onManage={() => openManager()} />
           <QuickLook env={activeEnv} globals={globals} collection={activeCollection} onManage={() => openManager()} />
-          <SettingsMenu onOpenSettings={() => setModal({ type: 'settings' })} />
-          <AccountMenu />
-        </div>
-      </header>
+          <SettingsMenu onOpenSettings={openSettings} />
+      </ShellActions>
 
 
       {banners.length > 0 && (
-        <div className="shrink-0 space-y-1 border-b border-pm-border bg-[#2a2416] px-3 py-1.5">
+        <div className="shrink-0 space-y-1 border-b border-pm-border bg-warning/10 px-3 py-1.5">
           {banners.map((b) => (
-            <div key={b} role="status" data-testid="workspace-notice" className="flex items-start gap-2 text-xs text-[#ffc933]">
+            <div key={b} role="status" data-testid="workspace-notice" className="flex items-start gap-2 text-xs text-warning">
               <span className="flex-1">{b}</span>
               <button aria-label="Dismiss notice" className="text-pm-mute hover:text-white" onClick={() => setBanners((x) => x.filter((y) => y !== b))}>
                 ×
@@ -870,14 +929,27 @@ export default function TestApi() {
       )}
 
       {toast && (
-        <div role="status" data-testid="notice" className={`fixed right-4 top-14 z-50 max-w-sm rounded px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'bg-[#F93E3E] text-white' : 'bg-[#0CBB52] text-black'}`}>
+        <div role="status" data-testid="notice" className={`fixed right-4 top-16 z-50 max-w-sm rounded px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'bg-[#F93E3E] text-white' : 'bg-success text-black'}`}>
           {toast.text}
         </div>
       )}
 
       <div className="relative flex min-h-0 flex-1">
-        <aside aria-label="Collections" className={`${sidebarOpen ? 'absolute inset-y-0 left-0 z-30 flex' : 'hidden'} w-72 shrink-0 flex-col border-r border-pm-border bg-pm-panel md:static md:flex`}>
-          <Sidebar
+        <ShellNav>
+          <NavSection>
+            <NavButton testId="nav-collections" active={view === 'requests'} onClick={() => setView('requests')} badge={collections.length}>
+              Collections
+            </NavButton>
+            <NavButton testId="nav-environments" active={view === 'environments'} onClick={() => openManager()} badge={environments.length}>
+              Environments
+            </NavButton>
+            <NavButton testId="nav-settings" active={view === 'settings'} onClick={openSettings}>
+              Settings
+            </NavButton>
+          </NavSection>
+          <div className="mx-4 border-t border-outline-variant" />
+          <div aria-label="Collections" role="region" className="flex min-h-0 flex-1 flex-col">
+            <Sidebar
             collections={collections}
             warnings={warnings}
             loading={loading}
@@ -888,38 +960,91 @@ export default function TestApi() {
             collapsedIds={collapsed}
             onToggle={(id) => setCollapsed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))}
           />
-        </aside>
+          </div>
+        </ShellNav>
 
         <main className="flex min-w-0 flex-1 flex-col md:overflow-hidden">
-          <div className="flex shrink-0 items-stretch border-b border-pm-border bg-pm-panel">
-            <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto" role="tablist" aria-label="Open requests">
+          {view === 'environments' && (
+            <div className="min-h-0 flex-1 overflow-y-auto p-6 pm-scroll" data-testid="environments-page">
+              <h2 className="font-display text-[28px] font-semibold leading-9">Environments</h2>
+              <p className="mb-5 text-[14px] text-on-surface-variant">Variables for the {'{{name}}'} placeholders in URLs, headers and bodies. Changes are saved when you press Save or leave this page.</p>
+              <EnvironmentManager
+                embedded
+                environments={environments}
+                globals={globals}
+                initialId={envInitial}
+                onClose={() => setView('requests')}
+                onChanged={reloadEnvs}
+                onDeleted={(id) => setEnvId((cur) => (cur === id ? null : cur))}
+              />
+            </div>
+          )}
+          {view === 'settings' && (
+            <div className="min-h-0 flex-1 overflow-y-auto p-6 pm-scroll" data-testid="settings-page">
+              <h2 className="font-display text-[28px] font-semibold leading-9">Settings</h2>
+              <p className="mb-5 text-[14px] text-on-surface-variant">Workspace behavior, request log and your data.</p>
+              <SettingsModal
+                embedded
+                initialSection={settingsSection}
+                autoSaveToCollection={autoSaveToCollection}
+                onAutoSaveToCollection={changeAutoSaveToCollection}
+                autoReveal={autoReveal}
+                onAutoReveal={changeAutoReveal}
+                onClearWorkspace={() =>
+                  setModal({
+                    type: 'confirm',
+                    title: 'Clear workspace',
+                    message: 'Close all tabs and discard every unsaved draft? Saved collections and environments are kept.',
+                    confirm: 'Clear workspace',
+                    onConfirm: () => void clearWorkspace(),
+                  })
+                }
+                settings={settings}
+                onSettings={updateSettings}
+                onImport={() => {
+                  setSettingsSection('data');
+                  setModal({ type: 'data-import' });
+                }}
+                onRestore={(backupId) => {
+                  setSettingsSection('data');
+                  setModal({ type: 'data-import', backupId });
+                }}
+                onLogCleared={afterRequest}
+                refreshKey={dataTick}
+                onClose={() => setView('requests')}
+              />
+            </div>
+          )}
+          <div className={view === 'requests' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+          <div className="flex shrink-0 items-stretch gap-2 px-6 pt-5">
+            <div ref={tabBarRef} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-2" role="tablist" aria-label="Open requests">
               {tabs.map((t) => (
-                <div key={t.uid} className={`group flex max-w-[14rem] shrink-0 items-center gap-1 border-r border-pm-border pl-3 pr-1 text-[13px] ${t.uid === active.uid ? 'border-t-2 border-t-pm-orange bg-pm-bg text-white' : 'border-t-2 border-t-transparent text-pm-mute hover:bg-white/5'}`}>
-                  <button role="tab" aria-selected={t.uid === active.uid} onClick={() => setActiveUid(t.uid)} className="flex min-w-0 items-center gap-2 py-2" data-testid="request-tab">
+                <div key={t.uid} className={`group flex max-w-[15rem] shrink-0 items-center gap-1 rounded-[10px] border pl-3 pr-1 text-[13px] transition-colors duration-100 ${t.uid === active.uid ? 'border-outline-variant bg-surface-lowest text-on-surface' : 'border-transparent text-on-surface-variant hover:bg-surface-container'}`}>
+                  <button role="tab" aria-selected={t.uid === active.uid} onClick={() => setActiveUid(t.uid)} title={tabFullLabel(t)} className="flex min-w-0 items-center gap-2 py-1.5" data-testid="request-tab">
                     <MethodBadge method={t.method} />
                     <span className="truncate">{tabLabel(t)}</span>
                     {t.detached && (
-                      <span data-testid="detached-badge" title="The saved request was replaced or removed by a data import. This draft is no longer linked; Save creates a new request." className="rounded bg-white/10 px-1 text-[10px] uppercase text-pm-mute">
+                      <span data-testid="detached-badge" title="The saved request was replaced or removed by a data import. This draft is no longer linked; Save creates a new request." className="rounded bg-surface-container px-1 text-[10px] uppercase text-on-surface-variant">
                         detached
                       </span>
                     )}
-                    {t.dirty && <span aria-label="unsaved changes" data-testid="dirty-dot" title="Unsaved changes (auto-saved as a draft)" className="text-pm-orange">●</span>}
+                    {t.dirty && <span aria-label="unsaved changes" data-testid="dirty-dot" title="Unsaved changes (auto-saved as a draft)" className="text-accent">●</span>}
                   </button>
-                  <button aria-label={`Close tab ${tabLabel(t)}`} onClick={() => closeTab(t.uid)} className="rounded px-1.5 text-pm-mute hover:bg-white/10 hover:text-white">
+                  <button aria-label={`Close tab ${tabLabel(t)}`} onClick={() => closeTab(t.uid)} className="rounded px-1.5 text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
                     ×
                   </button>
                 </div>
               ))}
-              <button aria-label="New request tab" onClick={newTab} className="px-3 text-lg text-pm-mute hover:text-white" data-testid="new-tab">
+              <button aria-label="New request tab" onClick={newTab} className="rounded-[10px] px-3 py-1 text-lg leading-none text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-testid="new-tab">
                 +
               </button>
             </div>
-            <SaveIndicator status={saveStatus} />
+            <SaveIndicator status={saveStatus} onCloseAll={closeAll} onCloseSaved={closeSaved} onCloseRight={closeRight} />
           </div>
-
+          <div className="mx-6 shrink-0 border-b border-outline-variant" />
           <VarContext.Provider value={activeVars}>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pm-scroll">
-              <div className="shrink-0 md:max-h-[55%] md:overflow-y-auto pm-scroll">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 pm-scroll">
+              <div className="shrink-0 overflow-hidden rounded-[10px] border border-outline-variant bg-surface-lowest md:max-h-[55%] md:overflow-y-auto pm-scroll">
                 {activeLocation && <Breadcrumb loc={activeLocation} onReveal={revealCrumb} />}
                 <RequestBuilder
                   key={active.uid}
@@ -937,6 +1062,7 @@ export default function TestApi() {
               <ResponsePanel key={`r-${active.uid}`} draft={active} onCancel={() => cancel(active.uid)} />
             </div>
           </VarContext.Provider>
+          </div>
         </main>
       </div>
 
@@ -970,43 +1096,8 @@ export default function TestApi() {
           }}
         />
       )}
-      {modal?.type === 'envs' && (
-        <EnvironmentManager
-          environments={environments}
-          globals={globals}
-          initialId={modal.initialId}
-          onClose={() => setModal(null)}
-          onChanged={reloadEnvs}
-          onDeleted={(id) => setEnvId((cur) => (cur === id ? null : cur))}
-        />
-      )}
-      {modal?.type === 'settings' && (
-        <SettingsModal
-          initialSection={modal.section}
-          autoSaveToCollection={autoSaveToCollection}
-          onAutoSaveToCollection={changeAutoSaveToCollection}
-          autoReveal={autoReveal}
-          onAutoReveal={changeAutoReveal}
-          onClearWorkspace={() =>
-            setModal({
-              type: 'confirm',
-              title: 'Clear workspace',
-              message: 'Close all tabs and discard every unsaved draft? Saved collections and environments are kept.',
-              confirm: 'Clear workspace',
-              onConfirm: () => void clearWorkspace(),
-            })
-          }
-          settings={settings}
-          onSettings={updateSettings}
-          onImport={() => setModal({ type: 'data-import' })}
-          onRestore={(backupId) => setModal({ type: 'data-import', backupId })}
-          onLogCleared={afterRequest}
-          refreshKey={dataTick}
-          onClose={() => setModal(null)}
-        />
-      )}
       {modal?.type === 'data-import' && (
-        <DataImport backupId={modal.backupId} onClose={() => setModal({ type: 'settings', section: 'data' })} onImported={(r) => void onImported(r)} />
+        <DataImport backupId={modal.backupId} onClose={() => setModal(null)} onImported={(r) => void onImported(r)} />
       )}
       {logsOpen && (
         <LogsPanel

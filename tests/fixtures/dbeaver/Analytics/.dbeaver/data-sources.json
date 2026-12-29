@@ -1,0 +1,10 @@
+{
+  "connections": {
+    "postgres-jdbc-warehouse": {
+      "provider": "postgresql",
+      "driver": "postgres-jdbc",
+      "name": "Warehouse",
+      "configuration": { "host": "dwh.internal", "database": "dwh", "type": "dev", "user": "analyst" }
+    }
+  }
+}

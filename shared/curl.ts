@@ -132,9 +132,14 @@ export function buildCurlDetailed(o: OutgoingRequest, options: CurlOptions = {})
     for (const f of b.fields) rest.push(`--data-urlencode ${q(`${encodeURIComponent(f.key)}=${track(f.value, m.scrub(f.value))}`)}`);
   } else if (b.mode === 'formdata') {
     for (const f of b.fields) {
+      if (f.file) {
+        const name = f.file.name.replace(/[\\"]/g, '\\$&');
+        rest.push(`--form ${q(`${f.key}=@"${name}";type=${f.file.mime}`)}`);
+        continue;
+      }
       const v = track(f.value, m.scrub(f.value));
       // Quoted form value: curl never treats it as @file / <file and ignores ;type= inside quotes.
-      rest.push(`--form ${q(`${f.key}="${v.replace(/[\\"]/g, '\\$&')}"`)}`);
+      rest.push(`--form ${q(`${f.key}="${v.replace(/[\\"]/g, '\\$&')}"${f.contentType ? `;type=${f.contentType}` : ''}`)}`);
     }
   }
 

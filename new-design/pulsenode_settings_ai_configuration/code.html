@@ -1,0 +1,681 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseNode — Settings &amp; AI Configuration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#3B82F6',
+        'light-success': '#09704F',
+        'light-warning': '#8C5905',
+        'light-primary': '#003E8E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E56B0',
+        'light-on-primary-container': '#BED0FF',
+        'light-secondary': '#4E5E82',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4D4FE',
+        'light-on-secondary-container': '#4B5B7F',
+        'light-tertiary': '#6F2F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#944100',
+        'light-on-tertiary-container': '#FFC4A5',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FF',
+        'light-on-background': '#191B21',
+        'light-surface': '#FAF9FF',
+        'light-surface-dim': '#D9D9E1',
+        'light-surface-bright': '#FAF9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FB',
+        'light-surface-container': '#EDEDF5',
+        'light-surface-container-high': '#E7E7F0',
+        'light-surface-container-highest': '#E2E2EA',
+        'light-on-surface': '#191B21',
+        'light-surface-variant': '#DFE2F0',
+        'light-on-surface-variant': '#434752',
+        'light-outline': '#737783',
+        'light-outline-variant': '#C3C6D4',
+        'light-inverse-surface': '#2E3036',
+        'light-inverse-on-surface': '#F0F0F8',
+        'light-inverse-primary': '#AEC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-success': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-primary': '#AEC6FF',
+        'dark-on-primary': '#002E6C',
+        'dark-primary-container': '#1E56B0',
+        'dark-on-primary-container': '#BED0FF',
+        'dark-secondary': '#B6C6F0',
+        'dark-on-secondary': '#1F3051',
+        'dark-secondary-container': '#364669',
+        'dark-on-secondary-container': '#A5B5DE',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#542200',
+        'dark-tertiary-container': '#944100',
+        'dark-on-tertiary-container': '#FFC4A5',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111319',
+        'dark-on-background': '#E2E2EA',
+        'dark-surface': '#111319',
+        'dark-surface-dim': '#111319',
+        'dark-surface-bright': '#37393F',
+        'dark-surface-container-lowest': '#0C0E14',
+        'dark-surface-container-low': '#191B21',
+        'dark-surface-container': '#1D1F25',
+        'dark-surface-container-high': '#282A30',
+        'dark-surface-container-highest': '#33353B',
+        'dark-on-surface': '#E2E2EA',
+        'dark-surface-variant': '#434752',
+        'dark-on-surface-variant': '#C3C6D4',
+        'dark-outline': '#8D909D',
+        'dark-outline-variant': '#434752',
+        'dark-inverse-surface': '#E2E2EA',
+        'dark-inverse-on-surface': '#2E3036',
+        'dark-inverse-primary': '#255BB5',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'theme-switch': '200ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'theme-switch': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'theme-switch': 'ease-in-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('pulsenode-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-theme-switch ease-theme-switch">
+
+  <div class="min-h-[1024px] w-full flex bg-light-surface dark:bg-dark-surface transition-colors duration-theme-switch ease-theme-switch" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar: Settings Menu Grouped by Own Apps + Integrations -->
+    <aside id="app-sidebar" class="min-h-[1024px] w-64 shrink-0 hidden lg:flex flex-col justify-between bg-light-surface-container-low border-r border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant transition-colors duration-theme-switch ease-theme-switch" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">PulseNode</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Configuration</span>
+          </div>
+        </div>
+
+        <!-- Settings Navigation Menu -->
+        <nav aria-label="Settings menu" class="flex flex-col gap-gutter-lg">
+          <!-- General -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">General</span>
+            <button id="menu-workspace" type="button" onclick="switchSettingsPanel(&#39;workspace&#39;, &#39;Workspace &amp; Appearance&#39;, &#39;Global theme polarity, density, and telemetry retention.&#39;, this)" class="settings-nav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+              <span data-design-text-token="label-md">Workspace</span>
+            </button>
+          </div>
+
+          <!-- Per-App Settings -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">App Settings</span>
+            <button id="menu-monitor" type="button" onclick="switchSettingsPanel(&#39;monitor&#39;, &#39;Server Monitor Settings&#39;, &#39;Polling cadence, node alert thresholds, and systemd recovery.&#39;, this)" class="settings-nav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+              <span data-design-text-token="label-md">Server Monitor</span>
+            </button>
+
+            <button id="menu-api" type="button" onclick="switchSettingsPanel(&#39;api&#39;, &#39;Test Api Settings&#39;, &#39;Default HTTP timeouts, TLS verification, and active environment.&#39;, this)" class="settings-nav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">api</span>
+              <span data-design-text-token="label-md">Test Api</span>
+            </button>
+
+            <button id="menu-dba" type="button" onclick="switchSettingsPanel(&#39;dba&#39;, &#39;Lite-DBA Settings&#39;, &#39;Query row limits, auto-commit behavior, and destructive SQL guards.&#39;, this)" class="settings-nav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>
+              <span data-design-text-token="label-md">Lite-DBA</span>
+            </button>
+          </div>
+
+          <!-- Integrations -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Integrations</span>
+            <button id="menu-ai" type="button" onclick="switchSettingsPanel(&#39;ai&#39;, &#39;AI Integration&#39;, &#39;Configure model providers, API credentials, and assistant permissions across PulseNode apps.&#39;, this)" class="settings-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md transition-colors duration-state-change">
+              <span class="inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-md">AI Integration</span>
+              </span>
+              <span class="px-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-success dark:bg-dark-surface-container dark:text-dark-success font-mono text-mono-sm" data-design-text-token="mono-sm">ON</span>
+            </button>
+
+            <button id="menu-webhooks" type="button" onclick="switchSettingsPanel(&#39;webhooks&#39;, &#39;Webhooks &amp; Alerts&#39;, &#39;Outbound notification endpoints and retry policies.&#39;, this)" class="settings-nav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">webhook</span>
+              <span data-design-text-token="label-md">Webhooks &amp; Alerts</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Profile -->
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="w-8 h-8 rounded-full bg-light-surface-container-high text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface flex items-center justify-center font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">OP</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-sm">Operator</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">homelab.local</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Utility Bar (Shared App Shell) -->
+      <header class="sticky top-0 z-30 h-14 px-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md transition-colors duration-theme-switch ease-theme-switch">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dock_to_right</span>
+          </button>
+
+          <!-- Apps Dropdown Switcher -->
+          <div class="relative" id="apps-dropdown-wrapper">
+            <button id="apps-dropdown-btn" type="button" onclick="toggleAppsMenu()" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">apps</span>
+              <span id="active-app-label" data-design-text-token="label-md">Settings</span>
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="apps-dropdown-menu" role="menu" aria-labelledby="apps-dropdown-btn" hidden class="absolute left-0 mt-gutter-xs w-64 p-gutter-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-high dark:border-dark-outline-variant shadow-lg z-40 flex flex-col gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Switch app</span>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Server Monitor&#39;, &#39;CPU, memory &amp; node health&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">monitoring</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Server Monitor</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">CPU, memory &amp; node health</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Test Api&#39;, &#39;REST &amp; webhook request runner&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">api</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Test Api</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">REST &amp; webhook request runner</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Lite-DBA&#39;, &#39;SQL editor &amp; schema explorer&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">database</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Lite-DBA</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">SQL editor &amp; schema explorer</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Settings&#39;, &#39;App preferences &amp; AI integration&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">tune</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Settings</span>
+                  <span class="font-body text-body-sm opacity-80 truncate" data-design-text-token="body-sm">App preferences &amp; AI integration</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">/</span>
+          <span id="breadcrumb-section" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">AI Integration</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Dual-Mode Light/Dark Preference Pill -->
+          <div class="inline-flex items-center p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant" role="group" aria-label="Theme preference">
+            <button id="btn-theme-light" type="button" onclick="setTheme(&#39;light&#39;)" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change bg-light-surface-container-lowest text-light-on-surface shadow-sm dark:bg-transparent dark:text-dark-on-surface-variant dark:shadow-none">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">light_mode</span>
+              <span data-design-text-token="label-sm">Light</span>
+            </button>
+            <button id="btn-theme-dark" type="button" onclick="setTheme(&#39;dark&#39;)" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change bg-transparent shadow-none text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface dark:shadow-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">dark_mode</span>
+              <span data-design-text-token="label-sm">Dark</span>
+            </button>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="saveSettings()" aria-label="Sync settings" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sync</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Settings Content -->
+      <main class="flex-1 p-gutter-lg max-w-4xl w-full flex flex-col gap-gutter-lg">
+
+        <!-- Section Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="settings-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">AI Integration</h1>
+            <p id="settings-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Configure model providers, API credentials, and assistant permissions across PulseNode apps.</p>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="testAiConnection()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">bolt</span>
+              <span id="test-conn-label" data-design-text-token="label-md">Test connection</span>
+            </button>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="saveSettings()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change hover:opacity-90">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">check</span>
+              <span id="save-settings-label" data-design-text-token="label-md">Save changes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL: AI Integration (Default) -->
+        <div id="panel-ai" class="settings-panel flex flex-col gap-gutter-lg">
+          <!-- Provider & Credentials Card -->
+          <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Model Provider &amp; Credentials</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Select the active LLM backend used for SQL generation, API payloads, and log triage.</p>
+              </div>
+              <span id="ai-status-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-success dark:text-dark-success">
+                <span data-design-text-token="mono-sm">Connected · 42 ms</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Provider</span>
+                <select id="ai-provider" onchange="updateAiEndpoint()" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:ring-accent focus:border-accent">
+                  <option value="openai" selected>OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="ollama">Local Ollama (Self-hosted)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Default Model</span>
+                <select id="ai-model" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md focus:ring-accent focus:border-accent">
+                  <option value="gpt-4.1-mini" selected>gpt-4.1-mini</option>
+                  <option value="claude-3.7-sonnet">claude-3.7-sonnet</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="llama3.3:70b">llama3.3:70b</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Base URL</span>
+                <input id="ai-endpoint" type="text" value="https://api.openai.com/v1" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm focus:ring-accent focus:border-accent">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">API Key</span>
+                <input type="password" value="sk-pulsenode-demo-key-4f9a" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm focus:ring-accent focus:border-accent">
+              </label>
+            </div>
+          </section>
+
+          <!-- App-Level AI Capabilities -->
+          <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">App-Level AI Permissions</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Control which PulseNode apps can invoke the AI assistant and what guardrails apply.</p>
+            </div>
+
+            <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Server Monitor — Log &amp; Anomaly Triage</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Summarize systemd failures and suggest root-cause fixes in the inspector.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="Toggle Server Monitor AI" onclick="toggleSwitch(this)" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+                  <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </button>
+              </div>
+
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Test Api — Payload &amp; Assertion Generator</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Draft JSON request bodies and status assertions from endpoint descriptions.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="Toggle Test Api AI" onclick="toggleSwitch(this)" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+                  <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </button>
+              </div>
+
+              <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Lite-DBA — Natural Language to SQL</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Translate plain-English questions into PostgreSQL queries using schema metadata.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="Toggle Lite-DBA SQL AI" onclick="toggleSwitch(this)" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+                  <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </button>
+              </div>
+
+              <div class="pt-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Lite-DBA — Read-Only Query Guardrail</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Require manual confirmation before executing AI-generated DML or DDL statements.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" aria-label="Toggle Lite-DBA Guardrail" onclick="toggleSwitch(this)" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+                  <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Token & Safety Limits -->
+          <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Limits &amp; Guardrails</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Max Output Tokens</span>
+                <input type="text" value="2048" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums focus:ring-accent focus:border-accent">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Temperature</span>
+                <input type="text" value="0.2" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums focus:ring-accent focus:border-accent">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Daily Spend Cap (USD)</span>
+                <input type="text" value="5.00" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums focus:ring-accent focus:border-accent">
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL: Server Monitor Settings -->
+        <div id="panel-monitor" hidden class="settings-panel p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Telemetry &amp; Thresholds</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Polling Interval</span>
+              <input type="text" value="5s" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">CPU Warning (%)</span>
+              <input type="text" value="80" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Memory Critical (%)</span>
+              <input type="text" value="90" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">
+            </label>
+          </div>
+        </div>
+
+        <!-- PANEL: Test Api Settings -->
+        <div id="panel-api" hidden class="settings-panel p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">HTTP Client Defaults</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Request Timeout (ms)</span>
+              <input type="text" value="5000" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Default Environment</span>
+              <input type="text" value="Production (homelab.local)" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm">
+            </label>
+          </div>
+        </div>
+
+        <!-- PANEL: Lite-DBA Settings -->
+        <div id="panel-dba" hidden class="settings-panel p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">SQL Editor &amp; Safety</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Default Fetch Limit</span>
+              <input type="text" value="50" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Transaction Mode</span>
+              <input type="text" value="Auto-Commit" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm">
+            </label>
+          </div>
+        </div>
+
+        <!-- PANEL: Workspace Settings -->
+        <div id="panel-workspace" hidden class="settings-panel p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workspace Preferences</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Theme polarity is synchronized across all PulseNode apps using the Light/Dark switcher in the top utility bar.</p>
+        </div>
+
+        <!-- PANEL: Webhooks Settings -->
+        <div id="panel-webhooks" hidden class="settings-panel p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Outbound Webhooks</h2>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Alert Webhook URL</span>
+            <input type="text" value="https://hooks.homelab.local/alerts" class="rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest dark:text-dark-on-surface px-gutter-md py-gutter-sm font-mono text-mono-sm">
+          </label>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      if (btnLight && btnDark) {
+        btnLight.setAttribute('aria-pressed', String(!isDark));
+        btnDark.setAttribute('aria-pressed', String(isDark));
+      }
+    }
+
+    function setTheme(mode) {
+      if (mode === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      try { localStorage.setItem('pulsenode-theme', mode); } catch (e) {}
+      syncThemeButtons();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      if (!sb) return;
+      sb.classList.toggle('lg:flex');
+      sb.classList.toggle('hidden');
+    }
+
+    function switchSettingsPanel(panelId, title, subtitle, btn) {
+      document.querySelectorAll('.settings-panel').forEach((p) => {
+        p.hidden = p.id !== 'panel-' + panelId;
+      });
+      document.querySelectorAll('.settings-nav-btn').forEach((b) => {
+        b.className = 'settings-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change';
+      });
+      if (btn) {
+        btn.className = 'settings-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md transition-colors duration-state-change';
+      }
+      document.getElementById('settings-title').textContent = title;
+      document.getElementById('settings-subtitle').textContent = subtitle;
+      document.getElementById('breadcrumb-section').textContent = title;
+    }
+
+    function toggleSwitch(btn) {
+      const next = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(next));
+      const knob = btn.querySelector('span');
+      if (next) {
+        btn.className = 'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change';
+        if (knob) knob.className = 'inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change';
+      } else {
+        btn.className = 'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-light-outline-variant bg-light-surface-container-high dark:border-transparent dark:bg-dark-surface-container-high transition-colors duration-state-change';
+        if (knob) knob.className = 'inline-block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant transition-transform duration-state-change';
+      }
+    }
+
+    function updateAiEndpoint() {
+      const provider = document.getElementById('ai-provider').value;
+      const endpoint = document.getElementById('ai-endpoint');
+      const map = {
+        openai: 'https://api.openai.com/v1',
+        anthropic: 'https://api.anthropic.com/v1',
+        gemini: 'https://generativelanguage.googleapis.com/v1beta',
+        ollama: 'http://127.0.0.1:11434/v1'
+      };
+      if (endpoint && map[provider]) endpoint.value = map[provider];
+    }
+
+    function testAiConnection() {
+      const badge = document.getElementById('ai-status-badge');
+      const lbl = document.getElementById('test-conn-label');
+      if (lbl) lbl.textContent = 'Testing...';
+      setTimeout(() => {
+        if (lbl) lbl.textContent = 'Test connection';
+        if (badge) badge.querySelector('span').textContent = 'Connected · 38 ms';
+      }, 400);
+    }
+
+    function saveSettings() {
+      const lbl = document.getElementById('save-settings-label');
+      if (!lbl) return;
+      lbl.textContent = 'Saved';
+      setTimeout(() => { lbl.textContent = 'Save changes'; }, 1200);
+    }
+
+    function toggleAppsMenu(forceState) {
+      const menu = document.getElementById('apps-dropdown-menu');
+      const btn = document.getElementById('apps-dropdown-btn');
+      if (!menu || !btn) return;
+      const isOpen = !menu.hidden;
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+      menu.hidden = !nextOpen;
+      btn.setAttribute('aria-expanded', String(nextOpen));
+    }
+
+    function selectApp(name, subtitle, el) {
+      const label = document.getElementById('active-app-label');
+      if (label) label.textContent = name;
+      document.querySelectorAll('.app-menu-item').forEach((item) => {
+        item.className = 'app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change';
+      });
+      if (el) {
+        el.className = 'app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center gap-gutter-sm transition-colors duration-state-change';
+      }
+      toggleAppsMenu(false);
+    }
+
+    document.addEventListener('click', (event) => {
+      const wrapper = document.getElementById('apps-dropdown-wrapper');
+      const menu = document.getElementById('apps-dropdown-menu');
+      if (wrapper && menu && !menu.hidden && !wrapper.contains(event.target)) {
+        toggleAppsMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const menu = document.getElementById('apps-dropdown-menu');
+        const btn = document.getElementById('apps-dropdown-btn');
+        if (menu && !menu.hidden) {
+          toggleAppsMenu(false);
+          if (btn) btn.focus();
+        }
+      }
+    });
+
+    syncThemeButtons();
+  </script>
+
+
+</body></html>

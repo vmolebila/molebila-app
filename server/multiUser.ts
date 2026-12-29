@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { makeLocalOnly, mountTail } from './app.js';
 import { publicAuthRouter, requireAuth, sessionRouter } from './auth/router.js';
@@ -36,8 +38,36 @@ export async function createMultiUserApp(opts: MultiUserOptions) {
 
   let secret = opts.secret ?? config.authSecret;
   if (!secret) {
-    secret = randomBytes(32).toString('hex');
-    if (config.production) console.warn('[molebila] AUTH_SECRET is not set: a random secret is used, so sessions and pending codes reset on restart. Set AUTH_SECRET (32+ chars).');
+    // No AUTH_SECRET: keep a generated one with the data so logins survive a server restart.
+    const store = storage.systemStore();
+    try {
+      const saved = JSON.parse((await store.get('auth-secret.json')) ?? 'null') as { secret?: unknown } | null;
+      if (typeof saved?.secret === 'string' && saved.secret.length >= 32) secret = saved.secret;
+    } catch {
+      /* unreadable: create one below */
+    }
+    if (!secret) {
+      // a secret saved by an older version as a file next to the data
+      const legacyFile = path.join(config.dataDir, '.auth-secret.json');
+      try {
+        const old = JSON.parse(await readFile(legacyFile, 'utf8')) as { secret?: unknown };
+        if (typeof old.secret === 'string' && old.secret.length >= 32) {
+          secret = old.secret;
+          await store.put('auth-secret.json', JSON.stringify({ secret }));
+          await rm(legacyFile, { force: true });
+        }
+      } catch {
+        /* none */
+      }
+    }
+    if (!secret) {
+      secret = randomBytes(32).toString('hex');
+      try {
+        await store.put('auth-secret.json', JSON.stringify({ secret }));
+      } catch {
+        console.warn('[molebila] Could not store the session secret: logins reset on restart. Set AUTH_SECRET (32+ chars).');
+      }
+    }
   }
   const sessionTtlMs = config.sessionTtlHours * 3_600_000;
   const service = new AuthService({
@@ -66,6 +96,7 @@ export async function createMultiUserApp(opts: MultiUserOptions) {
   app.use('/api', localOnly, requireAuth(service));
   app.use('/api/account', accountRouter(storage, limits));
   app.use('/api/data', express.json({ limit: '70mb' }));
+  app.use('/api/litedba/import', express.json({ limit: '36mb' }));
   app.use('/api', express.json({ limit: '25mb' }));
   app.use('/api', (req: Request, res: Response, next: NextFunction) => scopes.get(res.locals.userId).router(req, res, next));
 

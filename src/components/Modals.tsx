@@ -84,7 +84,7 @@ export function ImportModal({ onImport, onImportCurl, onClose }: { onImport: (te
         </>
       )}
       {err && (
-        <p role="alert" data-testid="import-error" className="mt-2 rounded border border-[#F93E3E]/50 bg-[#F93E3E]/10 p-2 text-xs text-[#ff9b9b]">
+        <p role="alert" data-testid="import-error" className="mt-2 rounded border border-error/50 bg-error/10 p-2 text-xs text-error">
           {err}
         </p>
       )}

@@ -78,9 +78,9 @@ export function loadConfig(env: Env = process.env, cwd = process.cwd()): AppConf
     port: int(env, 'PORT', 3000, 0, 65535),
     // Multi-user: DATA_DIR is the data root. DATA_ROOT is accepted for backward compatibility.
     dataDir: path.resolve(cwd, env.DATA_DIR || env.DATA_ROOT || 'data'),
-    storageProvider: env.STORAGE_PROVIDER || 'local',
+    storageProvider: env.STORAGE_PROVIDER || 'sqlite',
     authSecret: secret,
-    sessionTtlHours: int(env, 'SESSION_TTL_HOURS', 12, 1, 24 * 90),
+    sessionTtlHours: int(env, 'SESSION_TTL_HOURS', 168, 1, 24 * 90),
     otpSender,
     smtp,
     phoneRegex,

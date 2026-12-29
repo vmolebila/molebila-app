@@ -27,7 +27,7 @@ interface Props {
 }
 
 const FIELD_BOX = 'px-2 py-[5px] font-mono text-[13px] leading-5';
-const FIELD_INPUT = 'rounded border border-pm-border bg-pm-bg focus:border-pm-orange';
+const FIELD_INPUT = 'rounded-[10px] border border-pm-border bg-surface-lowest focus:border-pm-orange';
 
 export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors, curlPrefs, onCurlPrefs, onUrlPaste, focusUrl }: Props) {
   const [tab, setTab] = useState<SubTab>('params');
@@ -46,13 +46,13 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
 
   return (
     <section aria-label="Request builder" className="flex flex-col">
-      <div className="flex flex-wrap items-stretch gap-2 p-3">
-        <div className="flex min-w-0 flex-1 basis-72 items-stretch rounded border border-pm-border bg-pm-bg focus-within:border-pm-orange">
+      <div className="flex flex-wrap items-stretch gap-2 p-4">
+        <div className="flex min-w-0 flex-1 basis-72 items-stretch rounded-[10px] border border-pm-border bg-surface-container focus-within:border-pm-orange">
           <select
             aria-label="HTTP method"
             value={draft.method}
             onChange={(e) => onChange({ method: e.target.value as Method })}
-            className="rounded-l bg-pm-panel px-2 font-mono text-[13px] font-bold outline-none"
+            className="rounded-l-[10px] border-r border-pm-border bg-transparent px-3 font-mono text-[13px] font-semibold outline-none"
             style={{ color: METHOD_COLORS[draft.method] }}
             data-testid="method-select"
           >
@@ -80,31 +80,37 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
           onClick={onSend}
           disabled={draft.sending}
           data-testid="send-btn"
-          className="rounded bg-[#FF6C37] px-6 text-sm font-semibold text-white transition hover:bg-[#ff7f52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+          className="flex items-center gap-2 rounded-[10px] bg-primary-container px-6 text-[13px] font-medium text-white transition-opacity duration-100 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
         >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 4l14 8-14 8z" />
+          </svg>
           {draft.sending ? 'Sending…' : 'Send'}
         </button>
-        <button onClick={onSave} data-testid="save-btn" className={`${btnGhost} px-4`}>
+        <button onClick={onSave} data-testid="save-btn" className={`${btnGhost} flex items-center gap-2 px-4`}>
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z" />
+          </svg>
           Save
         </button>
       </div>
       {missing.length > 0 && (
-        <p className="px-3 pb-2 text-xs text-[#ff8080]" data-testid="unresolved-vars">
+        <p className="px-4 pb-2 text-xs text-error" data-testid="unresolved-vars">
           Unresolved variable{missing.length > 1 ? 's' : ''}: {missing.map((m) => `{{${m}}}`).join(', ')}. Define {missing.length > 1 ? 'them' : 'it'} in the active environment, the collection's Variables, or Globals. You can still send.
         </p>
       )}
 
-      <div className="flex gap-1 overflow-x-auto border-b border-pm-border px-3" role="tablist" aria-label="Request sections">
+      <div className="mx-4 flex gap-1 overflow-x-auto border-b border-pm-border" role="tablist" aria-label="Request sections">
         {tabs.map((t) => (
           <button
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap border-b-2 px-2.5 py-1.5 text-[13px] ${tab === t.id ? 'border-pm-orange text-white' : 'border-transparent text-pm-mute hover:text-white'}`}
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors duration-100 ${tab === t.id ? 'border-pm-orange text-pm-orange' : 'border-transparent text-pm-mute hover:text-pm-text'}`}
           >
             {t.label}
-            {t.badge !== undefined && <span className="ml-1 text-[10px] text-[#0CBB52]">{t.badge}</span>}
+            {t.badge !== undefined && <span className="tnum ml-1 font-mono text-[10px] text-success">{t.badge}</span>}
           </button>
         ))}
         <button
@@ -114,14 +120,14 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
           aria-label="Show cURL"
           title="Show this request as cURL"
           onClick={() => onCurlPrefs({ ...curlPrefs, open: !curlPrefs.open })}
-          className={`ml-auto shrink-0 whitespace-nowrap rounded px-2 py-1 font-mono text-[12px] ${curlPrefs.open ? 'bg-white/10 text-white' : 'text-pm-mute hover:text-white'}`}
+          className={`my-1 ml-auto shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1 font-mono text-[12px] ${curlPrefs.open ? 'bg-secondary-container text-on-secondary-container' : 'text-pm-mute hover:text-pm-text'}`}
         >
           &lt;/&gt; cURL
         </button>
       </div>
 
       <div className="flex min-w-0 flex-col lg:flex-row">
-      <div className="min-w-0 flex-1 p-3" role="tabpanel">
+      <div className="min-w-0 flex-1 p-4" role="tabpanel">
         {tab === 'params' && (
           <>
             <h3 className="mb-2 text-xs text-pm-mute">Query Params</h3>
@@ -147,7 +153,7 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
               </select>
             </div>
             {draft.keepAuth !== undefined && draft.auth.type === 'none' && (
-              <p className="text-xs text-[#ffc933]">This request uses an auth type molebila cannot edit. It is preserved when you save and ignored when sending.</p>
+              <p className="text-xs text-warning">This request uses an auth type molebila cannot edit. It is preserved when you save and ignored when sending.</p>
             )}
             {draft.auth.type === 'bearer' && <Field id="auth-token" label="Token" value={draft.auth.token} onChange={(v) => onChange({ auth: { ...draft.auth, token: v } })} />}
             {draft.auth.type === 'basic' && (
@@ -236,7 +242,7 @@ function BodyEditor({ draft, onChange }: { draft: Draft; onChange: (p: Partial<D
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2" role="radiogroup" aria-label="Body type">
         {modes.map((m) => (
           <label key={m.id} className="flex cursor-pointer items-center gap-1.5">
-            <input type="radio" name="body-mode" className="accent-[#FF6C37]" checked={b.mode === m.id} onChange={() => set({ mode: m.id })} />
+            <input type="radio" name="body-mode" className="accent-pm-orange" checked={b.mode === m.id} onChange={() => set({ mode: m.id })} />
             {m.label}
           </label>
         ))}
@@ -256,10 +262,10 @@ function BodyEditor({ draft, onChange }: { draft: Draft; onChange: (p: Partial<D
         )}
       </div>
       {['GET', 'HEAD'].includes(draft.method) && b.mode !== 'none' && (
-        <p className="text-xs text-[#ffc933]">{draft.method} requests are sent without a body.</p>
+        <p className="text-xs text-warning">{draft.method} requests are sent without a body.</p>
       )}
       {draft.keepBody !== undefined && b.mode === 'none' && (
-        <p className="text-xs text-[#ffc933]">This request has a body type molebila cannot edit. It is preserved when you save and not sent.</p>
+        <p className="text-xs text-warning">This request has a body type molebila cannot edit. It is preserved when you save and not sent.</p>
       )}
       {b.mode === 'none' && <p className="text-pm-mute">This request does not have a body.</p>}
       {b.mode === 'raw' && (
@@ -277,7 +283,7 @@ function BodyEditor({ draft, onChange }: { draft: Draft; onChange: (p: Partial<D
         />
       )}
       {b.mode === 'urlencoded' && <KvTable label="Form field" vars varKeys rows={b.urlencoded} onChange={(rows) => set({ urlencoded: rows })} />}
-      {b.mode === 'formdata' && <KvTable label="Form-data field" vars varKeys rows={b.formdata} onChange={(rows) => set({ formdata: rows })} />}
+      {b.mode === 'formdata' && <KvTable label="Form-data field" vars varKeys typed rows={b.formdata} onChange={(rows) => set({ formdata: rows })} />}
     </div>
   );
 }

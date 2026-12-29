@@ -3,6 +3,10 @@ import type {
   ConnectionTestResult,
   DbConnection,
   DbConnectionInput,
+  ImportCommitResult,
+  ImportPlanResponse,
+  ImportUploadFile,
+  LiteDbaProject,
   NavigatorNode,
   QueryHistoryEntry,
   SavedScript,
@@ -41,14 +45,35 @@ const jsonInit = (method: string, body?: unknown): RequestInit => ({
 });
 
 const enc = encodeURIComponent;
+const pq = (projectId?: string) => (projectId ? `?projectId=${enc(projectId)}` : '');
+
+/** Browser File -> base64 upload (FileReader keeps memory use to one copy per file). */
+export function fileToUpload(file: File): Promise<ImportUploadFile> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(r.error ?? new Error(`Could not read ${file.name}`));
+    r.onload = () => {
+      const url = String(r.result);
+      resolve({ name: file.name, base64: url.slice(url.indexOf(',') + 1) });
+    };
+    r.readAsDataURL(file);
+  });
+}
 
 export const liteDbaApi = {
-  listFolders: () => req<{ folders: ConnectionFolder[] }>('/api/litedba/folders'),
-  createFolder: (name: string, parentId: string | null = null) =>
-    req<{ folder: ConnectionFolder }>('/api/litedba/folders', jsonInit('POST', { name, parentId })),
+  listProjects: () => req<{ projects: LiteDbaProject[]; warning?: string }>('/api/litedba/projects'),
+  createProject: (name: string) => req<{ project: LiteDbaProject }>('/api/litedba/projects', jsonInit('POST', { name })),
+  renameProject: (id: string, name: string) => req<{ project: LiteDbaProject }>(`/api/litedba/projects/${enc(id)}`, jsonInit('PUT', { name })),
+  deleteProject: (id: string) => req<{ ok: boolean }>(`/api/litedba/projects/${enc(id)}`, { method: 'DELETE' }),
+  previewDbeaver: (files: ImportUploadFile[]) => req<ImportPlanResponse>('/api/litedba/import/dbeaver/preview', jsonInit('POST', { files })),
+  commitDbeaver: (files: ImportUploadFile[], planHash: string, include: string[]) =>
+    req<{ results: ImportCommitResult[] }>('/api/litedba/import/dbeaver/commit', jsonInit('POST', { files, planHash, include })),
+  listFolders: (projectId?: string) => req<{ folders: ConnectionFolder[] }>(`/api/litedba/folders${pq(projectId)}`),
+  createFolder: (name: string, parentId: string | null = null, projectId?: string) =>
+    req<{ folder: ConnectionFolder }>('/api/litedba/folders', jsonInit('POST', { name, parentId, projectId })),
   deleteFolder: (id: string) => req<{ ok: boolean }>(`/api/litedba/folders/${enc(id)}`, { method: 'DELETE' }),
 
-  listConnections: () => req<{ connections: DbConnection[] }>('/api/litedba/connections'),
+  listConnections: (projectId?: string) => req<{ connections: DbConnection[] }>(`/api/litedba/connections${pq(projectId)}`),
   createConnection: (input: DbConnectionInput) =>
     req<{ connection: DbConnection }>('/api/litedba/connections', jsonInit('POST', input)),
   updateConnection: (id: string, input: Partial<DbConnectionInput>) =>
@@ -86,10 +111,10 @@ export const liteDbaApi = {
   cancelQuery: (queryId: string) =>
     req<{ ok: boolean }>(`/api/litedba/query/${enc(queryId)}/cancel`, { method: 'POST' }),
 
-  listScripts: () => req<{ scripts: SavedScript[] }>('/api/litedba/scripts'),
-  saveScript: (payload: { id?: string; folderPath?: string; name: string; connectionId?: string | null; sql: string }) =>
+  listScripts: (projectId?: string) => req<{ scripts: SavedScript[] }>(`/api/litedba/scripts${pq(projectId)}`),
+  saveScript: (payload: { id?: string; projectId?: string; folderPath?: string; name: string; connectionId?: string | null; sql: string }) =>
     req<{ script: SavedScript }>('/api/litedba/scripts', jsonInit('POST', payload)),
   deleteScript: (id: string) => req<{ ok: boolean }>(`/api/litedba/scripts/${enc(id)}`, { method: 'DELETE' }),
 
-  listHistory: () => req<{ history: QueryHistoryEntry[] }>('/api/litedba/history'),
+  listHistory: (projectId?: string) => req<{ history: QueryHistoryEntry[] }>(`/api/litedba/history${pq(projectId)}`),
 };

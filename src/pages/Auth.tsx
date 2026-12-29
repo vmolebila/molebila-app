@@ -1,15 +1,15 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import ParticleCanvas from '../components/ParticleCanvas';
+import { ThemeToggle } from '../components/shell/AppShell';
 import { useAuth } from '../lib/auth';
 
 type Mode = 'login' | 'register';
-const inputCls = 'w-full rounded border border-slate-700 bg-black/40 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-neon-cyan focus:outline-none focus:ring-1 focus:ring-neon-cyan';
-const primary = 'w-full rounded bg-neon-cyan/90 px-4 py-2 text-sm font-semibold text-black hover:bg-neon-cyan disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+const inputCls = 'w-full rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm text-on-surface placeholder:text-outline focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent';
+const primary = 'w-full rounded-[10px] bg-primary-container px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 const link = 'text-neon-cyan underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block text-left text-xs font-medium text-slate-300">
+    <label className="block text-left text-xs font-medium text-on-surface">
       <span className="mb-1 block">{label}</span>
       {children}
     </label>
@@ -68,19 +68,21 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#04050b] px-4 text-slate-200" data-testid="auth-page">
-      <ParticleCanvas />
-      <main className="relative z-10 w-full max-w-sm rounded-lg border border-slate-800 bg-[#0b0d18]/90 p-6 shadow-2xl">
-        <h1 className="mb-1 text-center font-display text-3xl font-black lowercase tracking-[0.12em] text-neon-cyan">molebila</h1>
-        <p className="mb-5 text-center text-xs text-slate-400">{mode === 'login' ? 'Sign in with a one-time code' : 'Create your account'}</p>
+    <div className="relative flex min-h-screen items-center justify-center bg-surface px-4 font-sans text-on-surface" data-testid="auth-page">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+      <main className="w-full max-w-sm rounded-[10px] border border-outline-variant bg-surface-lowest p-6">
+        <h1 className="mb-1 text-center font-display text-[28px] font-semibold leading-9">molebila</h1>
+        <p className="mb-5 text-center text-xs text-on-surface-variant">{mode === 'login' ? 'Sign in with a one-time code' : 'Create your account'}</p>
 
         {error && (
-          <p role="alert" data-testid="auth-error" className="mb-3 rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <p role="alert" data-testid="auth-error" className="mb-3 rounded border border-error/40 bg-error/10 px-3 py-2 text-xs text-error">
             {error}
           </p>
         )}
         {info && !error && (
-          <p role="status" data-testid="auth-info" className="mb-3 rounded border border-neon-cyan/30 bg-neon-cyan/5 px-3 py-2 text-xs text-slate-300">
+          <p role="status" data-testid="auth-info" className="mb-3 rounded border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-on-surface">
             {info}
           </p>
         )}
@@ -130,7 +132,7 @@ export default function AuthPage() {
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs text-slate-400">
+        <p className="mt-5 text-center text-xs text-on-surface-variant">
           {mode === 'login' ? (
             <>
               No account?{' '}

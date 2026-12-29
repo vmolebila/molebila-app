@@ -52,4 +52,20 @@ export const menus: MenuItem[] = [
     route: '/lite-dba',
     page: () => import('./pages/LiteDba'),
   },
+  {
+    id: 'task',
+    title: 'Task',
+    description: 'To-do pribadi dengan list dan kanban, filter & pencarian, pengingat, serta ekspor CSV.',
+    icon: ['M9 11l3 3 8-8', 'M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9'],
+    route: '/task',
+    page: () => import('./pages/Task'),
+  },
+  {
+    id: 'server-monitoring',
+    title: 'Server Monitoring',
+    description: 'Monitoring log OpenSearch: dashboard tren error 7 hari per cluster, plus Discover untuk menelusuri log, filter, dan kolom.',
+    icon: ['M3 3v18h18', 'M7 15l4-4 3 3 5-6'],
+    route: '/server-monitoring',
+    page: () => import('./pages/ServerMonitoring'),
+  },
 ];

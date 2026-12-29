@@ -23,9 +23,6 @@ for (const [name, viewport] of Object.entries(sizes)) {
   test(`screenshots (${name})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.getByTestId('greeting')).toContainText('Selamat');
-    await page.screenshot({ path: `${OUT}/landing-${name}.png`, fullPage: true });
 
     await prepareTestApi(page);
     await page.screenshot({ path: `${OUT}/test-api-autosave-${name}.png` });
@@ -38,7 +35,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
     await page.getByTestId('env-item-Local Mock').click();
     await expect(page.getByTestId('env-manager')).toBeVisible();
     await page.screenshot({ path: `${OUT}/environment-manager-${name}.png` });
-    await page.getByTestId('env-close').click();
+    await page.getByTestId('nav-collections').click();
 
     // cURL panel
     await page.getByTestId('url-input').fill('{{base_url}}/echo?token={{token}}&page=2');

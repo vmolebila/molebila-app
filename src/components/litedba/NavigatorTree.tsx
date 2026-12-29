@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ENV_TYPE_DEFAULTS,
   type ConnectionFolder,
   type DbConnection,
   type NavigatorNode,
 } from '../../../shared/litedba';
+import { childFolders } from '../../lib/liteDbaFolders';
 import { liteDbaApi } from '../../lib/liteDbaApi';
 
 interface Props {
@@ -18,7 +19,14 @@ interface Props {
   onDuplicateConnection: (conn: DbConnection) => void;
   onDeleteConnection: (conn: DbConnection) => void;
   onNewQuery: (conn: DbConnection, initialSql?: string, database?: string) => void;
+  /** Opens the DBeaver import dialog. */
+  onImportDbeaver?: () => void;
+  /** "Password needed" hint on imported connections. */
+  onPasswordNeeded?: (conn: DbConnection) => void;
 }
+
+/** Imported (DBeaver) connection that still needs a password typed in Lite DBA. */
+export const needsPassword = (c: DbConnection) => Boolean(c.source) && !c.hasPassword && c.driver !== 'sqlite' && c.driver !== 'unsupported';
 
 const CATEGORIES: Array<{ key: 'tables' | 'views' | 'indexes' | 'functions'; label: string }> = [
   { key: 'tables', label: 'Tables' },
@@ -38,6 +46,8 @@ export default function NavigatorTree({
   onDuplicateConnection,
   onDeleteConnection,
   onNewQuery,
+  onImportDbeaver,
+  onPasswordNeeded,
 }: Props) {
   const [filter, setFilter] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -119,13 +129,44 @@ export default function NavigatorTree({
             <span className={`truncate font-medium ${conn.disabled ? 'text-slate-500 line-through' : ''}`}>
               {conn.name}
             </span>
-            <span className="rounded bg-white/5 px-1 font-mono text-[9px] uppercase text-slate-400">
-              {conn.driver === 'postgresql' ? 'pg' : conn.driver === 'mysql' ? 'my' : conn.driver === 'sqlite' ? 'sq' : '?'}
-            </span>
+            {status === 'connected' && (
+              <span className="shrink-0 text-[10px] text-success" title="Connected" data-testid="litedba-connected">
+                ✓
+              </span>
+            )}
+            {status === 'error' && (
+              <span className="shrink-0 text-[10px] text-error" title="Connection failed">
+                !
+              </span>
+            )}
+            {conn.driver === 'unsupported' ? (
+              <span
+                className="truncate rounded bg-error/15 px-1 font-mono text-[9px] text-error"
+                title={`Unsupported: ${conn.originalDriver ?? 'unknown'}`}
+                data-testid="litedba-unsupported-badge"
+              >
+                Unsupported: {conn.originalDriver ?? '?'}
+              </span>
+            ) : (
+              <span className="rounded bg-white/5 px-1 font-mono text-[9px] uppercase text-slate-400">
+                {conn.driver === 'postgresql' ? 'pg' : conn.driver === 'mysql' ? 'my' : 'sq'}
+              </span>
+            )}
             {conn.readOnly && (
-              <span className="rounded bg-amber-500/20 px-1 font-mono text-[9px] text-amber-300">RO</span>
+              <span className="rounded bg-warning/20 px-1 font-mono text-[9px] text-warning">RO</span>
             )}
           </button>
+          {needsPassword(conn) && (
+            <button
+              type="button"
+              onClick={() => onPasswordNeeded?.(conn)}
+              title="Imported without a password. Click to enter it."
+              className="ml-1 shrink-0 rounded bg-warning/15 px-1 text-[9px] text-warning hover:bg-warning/25"
+              data-testid="litedba-password-needed"
+            >
+              Password needed
+            </button>
+          )}
 
           <div className="hidden shrink-0 items-center gap-1 group-hover:flex">
             {!conn.disabled && (
@@ -158,7 +199,7 @@ export default function NavigatorTree({
               type="button"
               title="Delete"
               onClick={() => onDeleteConnection(conn)}
-              className="rounded px-1 text-[10px] text-red-400 hover:bg-red-500/20"
+              className="rounded px-1 text-[10px] text-error hover:bg-error/20"
             >
               ✕
             </button>
@@ -168,7 +209,7 @@ export default function NavigatorTree({
         {isExpanded && (
           <div className="ml-4 border-l border-white/10 pl-2">
             {loadingMap[connKey] && <p className="py-1 text-[11px] text-slate-500">Loading databases…</p>}
-            {errorMap[connKey] && <p className="py-1 text-[11px] text-red-400">{errorMap[connKey]}</p>}
+            {errorMap[connKey] && <p className="py-1 text-[11px] text-error">{errorMap[connKey]}</p>}
             {dbs.map((db) => {
               const dbKey = `db:${conn.id}:${db.name}`;
               const dbExpanded = Boolean(expanded[dbKey]);
@@ -295,13 +336,52 @@ export default function NavigatorTree({
     );
   };
 
+  /** Folders nest by parentId (DBeaver imports can be several levels deep). */
+  const renderFolder = (folder: ConnectionFolder, depth: number): ReactNode => {
+    const fKey = `folder:${folder.id}`;
+    const fExpanded = expanded[fKey] ?? true;
+    const folderConns = filteredConns.filter((c) => c.folderId === folder.id);
+    const subFolders = childFolders(folders, folder.id);
+    return (
+      <div key={folder.id} data-testid={`litedba-folder-${folder.name}`}>
+        <button
+          type="button"
+          onClick={() => void toggle(fKey)}
+          aria-expanded={fExpanded}
+          className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs font-medium text-slate-400 hover:bg-white/5 hover:text-slate-200"
+        >
+          <span className="text-[10px]">{fExpanded ? '▾' : '▸'}</span>
+          <span className="truncate">📁 {folder.name}</span>
+          <span className="ml-auto font-mono text-[10px] text-slate-600">{folderConns.length}</span>
+        </button>
+        {fExpanded && (
+          <div className="ml-2 space-y-0.5 border-l border-white/5 pl-1">
+            {subFolders.map((sf) => renderFolder(sf, depth + 1))}
+            {folderConns.map(renderConnection)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-r border-white/10 bg-[#080c19]">
+    <div aria-label="Database navigator" role="region" className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2.5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Navigator
+        <span className="text-[12px] font-medium text-on-surface-variant">
+          Database Navigator
         </span>
         <div className="flex gap-1.5">
+          {onImportDbeaver && (
+            <button
+              type="button"
+              onClick={onImportDbeaver}
+              title="Import DBeaver projects"
+              data-testid="litedba-import-open"
+              className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-slate-300 hover:border-neon-cyan/50 hover:text-white"
+            >
+              ⇪ DBeaver
+            </button>
+          )}
           <button
             type="button"
             onClick={onNewFolder}
@@ -331,25 +411,7 @@ export default function NavigatorTree({
       </div>
 
       <div className="flex-1 space-y-1 overflow-y-auto p-2">
-        {folders.map((folder) => {
-          const fKey = `folder:${folder.id}`;
-          const fExpanded = expanded[fKey] ?? true;
-          const folderConns = filteredConns.filter((c) => c.folderId === folder.id);
-          return (
-            <div key={folder.id}>
-              <button
-                type="button"
-                onClick={() => void toggle(fKey)}
-                className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs font-medium text-slate-400 hover:bg-white/5 hover:text-slate-200"
-              >
-                <span className="text-[10px]">{fExpanded ? '▾' : '▸'}</span>
-                <span>📁 {folder.name}</span>
-                <span className="ml-auto font-mono text-[10px] text-slate-600">{folderConns.length}</span>
-              </button>
-              {fExpanded && <div className="ml-2 space-y-0.5">{folderConns.map(renderConnection)}</div>}
-            </div>
-          );
-        })}
+        {childFolders(folders, null).map((f) => renderFolder(f, 0))}
 
         {rootConns.map(renderConnection)}
 
@@ -359,6 +421,6 @@ export default function NavigatorTree({
           </div>
         )}
       </div>
-    </aside>
+    </div>
   );
 }

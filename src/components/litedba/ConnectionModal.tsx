@@ -9,6 +9,7 @@ import {
   type DbDriverType,
   type SslConfig,
 } from '../../../shared/litedba';
+import { folderLabels } from '../../lib/liteDbaFolders';
 import { liteDbaApi } from '../../lib/liteDbaApi';
 
 interface Props {
@@ -16,6 +17,10 @@ interface Props {
   folders: ConnectionFolder[];
   onClose: () => void;
   onSaved: (conn: DbConnection) => void;
+  /** Project for new connections. */
+  projectId?: string;
+  /** Focus the password field on open ("Password needed" hint). */
+  focusPassword?: boolean;
 }
 
 const DEFAULT_PORTS: Record<DbDriverType, number | undefined> = {
@@ -25,9 +30,10 @@ const DEFAULT_PORTS: Record<DbDriverType, number | undefined> = {
   unsupported: undefined,
 };
 
-export default function ConnectionModal({ initial, folders, onClose, onSaved }: Props) {
+export default function ConnectionModal({ initial, folders, onClose, onSaved, projectId, focusPassword }: Props) {
+  const labels = folderLabels(folders);
   const [name, setName] = useState(initial?.name ?? '');
-  const [driver, setDriver] = useState<DbDriverType>(initial?.driver === 'unsupported' ? 'postgresql' : initial?.driver ?? 'postgresql');
+  const [driver, setDriver] = useState<DbDriverType>(initial?.driver ?? 'postgresql');
   const [folderId, setFolderId] = useState<string>(initial?.folderId ?? '');
   const [envType, setEnvType] = useState<ConnectionEnvType>(initial?.envType ?? 'dev');
   const [confirmBeforeWrite, setConfirmBeforeWrite] = useState<boolean>(
@@ -38,7 +44,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
   const [host, setHost] = useState(initial?.host ?? '127.0.0.1');
   const [port, setPort] = useState<string>(initial?.port ? String(initial.port) : '5432');
   const [database, setDatabase] = useState(initial?.database ?? (driver === 'sqlite' ? '' : 'postgres'));
-  const [username, setUsername] = useState(initial?.username ?? 'postgres');
+  const [username, setUsername] = useState(initial ? initial.username ?? '' : 'postgres');
   const [password, setPassword] = useState('');
 
   const [showSsl, setShowSsl] = useState(Boolean(initial?.ssl && initial.ssl.mode !== 'disable'));
@@ -76,7 +82,10 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
     driver,
     folderId: folderId || null,
     envType,
-    color: ENV_TYPE_DEFAULTS[envType].color,
+    // Keep a custom colour (e.g. from DBeaver) unless the environment changes.
+    color: initial?.color && envType === initial.envType ? initial.color : ENV_TYPE_DEFAULTS[envType].color,
+    // Unsupported connections stay disabled; saving any other driver enables the connection.
+    disabled: driver === 'unsupported',
     confirmBeforeWrite,
     readOnly,
     host: driver === 'sqlite' ? undefined : host.trim(),
@@ -125,7 +134,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
       const payload = buildPayload();
       const res = initial
         ? await liteDbaApi.updateConnection(initial.id, payload)
-        : await liteDbaApi.createConnection(payload);
+        : await liteDbaApi.createConnection({ ...payload, projectId });
       onSaved(res.connection);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -138,7 +147,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSave}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-[#0b1020] p-6 text-slate-200 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-surface-low p-6 text-slate-200 shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <h2 className="font-display text-base font-bold text-white">
@@ -150,6 +159,13 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
         </div>
 
         <div className="mt-4 space-y-4 text-xs">
+          {initial?.notes && initial.notes.length > 0 && (
+            <ul className="space-y-1 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-warning" data-testid="litedba-conn-notes">
+              {initial.notes.map((n) => (
+                <li key={n}>• {n}</li>
+              ))}
+            </ul>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1 block text-slate-400">Name *</span>
@@ -171,6 +187,9 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
                 <option value="postgresql">PostgreSQL</option>
                 <option value="mysql">MySQL / MariaDB</option>
                 <option value="sqlite">SQLite</option>
+                {initial?.driver === 'unsupported' && (
+                  <option value="unsupported">Unsupported: {initial.originalDriver ?? 'unknown'} (disabled)</option>
+                )}
               </select>
             </label>
           </div>
@@ -186,7 +205,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
                 <option value="">(Root)</option>
                 {folders.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.name}
+                    {labels.get(f.id) ?? f.name}
                   </option>
                 ))}
               </select>
@@ -271,6 +290,8 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={initial?.hasPassword ? '••••••••' : ''}
+                    autoFocus={focusPassword}
+                    data-testid="litedba-conn-password"
                     className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
                   />
                 </label>
@@ -403,8 +424,8 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
             <div
               className={`rounded-lg border px-3 py-2 font-mono text-[11px] ${
                 testResult.ok
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-red-500/40 bg-red-500/10 text-red-300'
+                  ? 'border-success/40 bg-success/10 text-success'
+                  : 'border-error/40 bg-error/10 text-error'
               }`}
             >
               {testResult.ok
@@ -414,7 +435,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
           )}
 
           {error && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-red-300">
+            <div className="rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-error">
               {error}
             </div>
           )}
@@ -424,7 +445,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved }: 
           <button
             type="button"
             onClick={handleTest}
-            disabled={testing}
+            disabled={testing || driver === 'unsupported'}
             className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:border-neon-cyan/50 disabled:opacity-50"
           >
             {testing ? 'Testing…' : 'Test Connection'}

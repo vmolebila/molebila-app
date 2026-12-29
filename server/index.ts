@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { Express } from 'express';
-import { createApp } from './app.js';
+import { createSingleUserApp } from './singleUser.js';
 import { loadConfig, type AppConfig } from './config.js';
 import { createMultiUserApp } from './multiUser.js';
 
@@ -31,15 +31,19 @@ function listen(makeApp: () => Express, host: string, port: number, attemptsLeft
 }
 
 if (config.authMode === 'off') {
-  // Single-user mode: unchanged behavior. DATA_ROOT is the data root, DATA_DIR overrides the collections folder.
+  // Single-user mode: no login, one implicit local account. DATA_ROOT is the data root (molebila.db lives there).
   const HOST = '127.0.0.1';
   const dataRoot = path.resolve(process.env.DATA_ROOT || path.join(process.cwd(), 'data'));
-  const dataDir = path.resolve(process.env.DATA_DIR || path.join(dataRoot, 'collections'));
-  const envDir = path.join(dataRoot, 'environments');
-  const workspaceFile = path.join(dataRoot, 'workspace.json');
-  listen(() => createApp({ dataDir, envDir, workspaceFile }).app, HOST, config.port || 3000, 50, (p) => {
+  let app: Express;
+  try {
+    app = (await createSingleUserApp({ dataRoot, maxDocBytes: config.maxCollectionBytes })).app;
+  } catch (e) {
+    console.error('Failed to start:', (e as Error).message);
+    process.exit(1);
+  }
+  listen(() => app, HOST, config.port || 3000, 50, (p) => {
     console.log(`molebila running at http://${HOST}:${p} (AUTH_MODE=off, single user)`);
-    console.log(`Data folder: ${dataRoot} (collections: ${dataDir})`);
+    console.log(`Data folder: ${dataRoot} (database: molebila.db)`);
   });
 } else {
   let app: Express;

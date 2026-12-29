@@ -2,7 +2,9 @@
  * Storage contract. Business logic depends only on these interfaces, never on `fs` or paths.
  * To add a backend (S3, SQL, ...) implement `StorageProvider` and register it in `./index.ts`.
  */
+import type { TextStore } from './textStore.js';
 export type Obj = Record<string, any>;
+export type WorkName = 'logs' | 'backups' | 'secrets' | 'code-review' | 'litedba' | 'task' | 'inspector';
 
 export interface UserProfile {
   schemaVersion: number;
@@ -100,9 +102,8 @@ export interface StorageProvider {
   init(): Promise<void>;
   /** Apply all ops for one user or none (stage, then commit, rollback on failure). */
   applyBatch(userId: string, ops: BatchOp[]): Promise<void>;
-  /**
-   * Optional: a writable folder for local working data that is not part of the documents
-   * (request logs, pre-import snapshots). Only providers backed by a file system implement it.
-   */
-  workDir?(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review' | 'litedba'): string;
+  /** Named-text storage for app-wide data that belongs to no user (session secret, migration markers). */
+  systemStore(): TextStore;
+  /** Named-text storage for one app of one user (request logs, import backups, Task, Secrets, ...). */
+  textStore(userId: string, name: WorkName): TextStore;
 }

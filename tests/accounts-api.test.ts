@@ -10,9 +10,11 @@ const col = (name: string) => ({ info: { name, schema: 'https://schema.getpostma
 const binary = (r: any) => new Uint8Array(r.body as Buffer);
 const pb = (req: any) => req.buffer(true).parse((res: any, cb: any) => { const c: Buffer[] = []; res.on('data', (d: Buffer) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); });
 
+/** These tests look at the JSON files on disk, so they run on the file provider. */
+const LOCAL = { STORAGE_PROVIDER: 'local' };
 describe('register', () => {
   it('creates the user, folder and default files; same generic answer for duplicates', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const p = person({ email: 'New.User@Example.com ' });
     const a = await ctx.http.post('/api/auth/register').send(p);
     const b = await ctx.http.post('/api/auth/register').send({ ...p, email: 'new.user@example.com', name: 'Other' });
@@ -33,14 +35,14 @@ describe('register', () => {
     [{ phoneNo: '123' }, /phoneNo/],
     [{ expertise: ' ' }, /expertise/],
   ])('validates %j', async (patch, re) => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const r = await ctx.http.post('/api/auth/register').send({ ...person(), ...patch });
     expect(r.status).toBe(400);
     expect(r.body.error).toMatch(re);
     expect(readdirSync(path.join(ctx.dir, 'users'))).toHaveLength(0);
   });
   it('ignores a client-supplied userId', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     await ctx.http.post('/api/auth/register').send({ ...person(), userId: 'usr_00000000000000000000', id: 'x' });
     expect(readdirSync(path.join(ctx.dir, 'users'))[0]).not.toBe('usr_00000000000000000000');
   });
@@ -72,7 +74,7 @@ describe('passwordless login', () => {
     expect(new Set(bodies.map((b) => JSON.stringify(b))).size).toBe(1);
   });
   it('code is 6 digits, hashed at rest, single use', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const p = person();
     await ctx.http.post('/api/auth/register').send(p);
     await ctx.http.post('/api/auth/login/request').send({ email: p.email });
@@ -164,7 +166,9 @@ describe('sessions', () => {
     const ctx = await makeApp({ clock });
     const u = await signUp(ctx);
     expect((await ctx.http.get('/api/collections').set(bearer(u.token))).status).toBe(200);
-    clock.t += 13 * 3_600_000;
+    clock.t += 6 * 24 * 3_600_000; // still inside the 1 week default
+    expect((await ctx.http.get('/api/collections').set(bearer(u.token))).status).toBe(200);
+    clock.t += 2 * 24 * 3_600_000;
     expect((await ctx.http.get('/api/collections').set(bearer(u.token))).status).toBe(401);
   });
 });
@@ -195,7 +199,7 @@ describe('rate limiting', () => {
 
 describe('user isolation', () => {
   it('user B cannot read, write, delete or list user A data, whatever the request claims', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const a = await signUp(ctx);
     const b = await signUp(ctx);
     const created = (await ctx.http.post('/api/collections').set(bearer(a.token)).send({ name: 'Secret A' })).body;
@@ -225,7 +229,7 @@ describe('user isolation', () => {
     expect(Object.values(zip).map(strFromU8).join('')).not.toContain('Secret A');
   });
   it('path traversal attempts through ids are rejected', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const a = await signUp(ctx);
     for (const bad of ['..%2F..%2F_system%2Fusers-index', '%2e%2e', 'a%2Fb']) {
       const r = await ctx.http.get(`/api/collections/${bad}`).set(bearer(a.token));
@@ -307,7 +311,7 @@ describe('register -> login -> create collection -> export -> import', () => {
   });
 
   it('single collection export and import as standalone JSON', async () => {
-    const ctx = await makeApp();
+    const ctx = await makeApp({ env: LOCAL });
     const a = await signUp(ctx);
     const b = await signUp(ctx);
     const c = (await ctx.http.post('/api/collections').set(bearer(a.token)).send({ name: 'Solo' })).body;

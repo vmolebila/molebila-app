@@ -1,0 +1,6 @@
+{
+  "resources": {
+    "Scripts/reports/daily.sql": { "default-datasource": "postgres-jdbc-shop-main" },
+    "Scripts/hello.sql": { "default-datasource": "does-not-exist" }
+  }
+}

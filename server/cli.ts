@@ -71,13 +71,12 @@ export async function runCli(argv: string[], env: Record<string, string | undefi
       const id = await resolveUser(storage, args[0]);
       const from = path.resolve(flag(args, '--from') ?? config.dataDir);
       const dryRun = args.includes('--dry-run');
-      const marker = path.join(config.dataDir, '_system', 'legacy-migrated.json');
+      const sys = storage.systemStore();
       if (!dryRun && !args.includes('--force')) {
-        const done = await readFile(marker, 'utf8').then(() => true, () => false);
-        if (done) throw new Error('Legacy data was already migrated (_system/legacy-migrated.json). Use --force to run again (idempotent: existing ids are kept).');
+        if ((await sys.get('legacy-migrated.json')) !== undefined) throw new Error('Legacy data was already migrated (legacy-migrated marker). Use --force to run again (idempotent: existing ids are kept).');
       }
       const report = await migrateLegacy(storage, id, from, { dryRun });
-      if (!dryRun) await writeFile(marker, `${JSON.stringify({ schemaVersion: 1, userId: id, migratedAt: new Date().toISOString(), report: { ...report, warnings: report.warnings.length } }, null, 2)}\n`);
+      if (!dryRun) await sys.put('legacy-migrated.json', `${JSON.stringify({ schemaVersion: 1, userId: id, migratedAt: new Date().toISOString(), report: { ...report, warnings: report.warnings.length } }, null, 2)}\n`);
       out(`${dryRun ? '[dry run] ' : ''}${JSON.stringify(report, null, 2)}`);
       return 0;
     }

@@ -5,6 +5,7 @@ import { HttpError } from '../fsutil.js';
 import { atomicWriteFile, toJsonText } from './atomic.js';
 import { assertDocId, assertUserId, docFileName, isUserId, newUserId, parseDocFileName, resolveInside, slugify } from './ids.js';
 import { KeyedMutex } from './lock.js';
+import { FileTextStore, type TextStore } from './textStore.js';
 import { migrateDoc, SCHEMA_VERSION, type DocKind } from './migrations.js';
 import type {
   AuthRepository,
@@ -18,6 +19,7 @@ import type {
   StorageProvider,
   UserProfile,
   UserRepository,
+  WorkName,
   WorkspaceRepository,
 } from './types.js';
 
@@ -93,8 +95,14 @@ export class LocalFileStorageProvider implements StorageProvider {
   userFile(userId: string, name: string): string {
     return resolveInside(this.userDir(userId), name);
   }
-  workDir(userId: string, name: 'logs' | 'backups' | 'secrets' | 'code-review' | 'litedba'): string {
+  workDir(userId: string, name: WorkName): string {
     return this.userFile(userId, name);
+  }
+  systemStore(): TextStore {
+    return new FileTextStore(this.systemDir);
+  }
+  textStore(userId: string, name: WorkName): TextStore {
+    return new FileTextStore(this.workDir(userId, name));
   }
 
   /** Serialize writes for one user. Not re-entrant. */

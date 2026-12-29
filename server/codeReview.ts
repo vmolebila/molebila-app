@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -14,7 +14,8 @@ import {
   type DiffCompareResult,
   type RepoEntry,
 } from '../shared/codeReview.js';
-import { atomicWriteJson, HttpError } from './fsutil.js';
+import { HttpError } from './fsutil.js';
+import { asTextStore, type TextStore } from './storage/textStore.js';
 
 const execFileAsync = promisify(execFile);
 const MAX_GIT_BUFFER = 20 * 1024 * 1024;
@@ -294,7 +295,10 @@ export async function pickFolderDialog(defaultPathInput?: string): Promise<{ can
 export class CodeReviewStore {
   private keyPromise: Promise<Buffer> | null = null;
 
-  constructor(private dir: string) {}
+  private store: TextStore;
+  constructor(dir: string | TextStore) {
+    this.store = asTextStore(dir);
+  }
 
   private async getKey(): Promise<Buffer> {
     if (this.keyPromise) return this.keyPromise;
@@ -303,16 +307,14 @@ export class CodeReviewStore {
       if (envKey && envKey.trim()) {
         return createHash('sha256').update(envKey.trim()).digest();
       }
-      await mkdir(this.dir, { recursive: true });
-      const keyFile = path.join(this.dir, '.master.key');
       try {
-        const hex = (await readFile(keyFile, 'utf8')).trim();
+        const hex = ((await this.store.get('.master.key')) ?? '').trim();
         if (/^[0-9a-f]{64}$/i.test(hex)) return Buffer.from(hex, 'hex');
       } catch {
         /* generate new */
       }
       const key = randomBytes(32);
-      await writeFile(keyFile, key.toString('hex'), { encoding: 'utf8', mode: 0o600 });
+      await this.store.put('.master.key', key.toString('hex'));
       return key;
     })();
     return this.keyPromise;
@@ -329,10 +331,10 @@ export class CodeReviewStore {
   }
 
   async getRawSettings(): Promise<{ reposRoot: string; baseUrl: string; apiKey: string; model: string; systemPrompt: string }> {
-    const file = path.join(this.dir, 'settings.json');
     const defaults = this.defaultSettings();
     try {
-      const raw = await readFile(file, 'utf8');
+      const raw = await this.store.get('settings.json');
+      if (raw === undefined) return { ...defaults, apiKey: '' };
       const parsed = JSON.parse(raw) as Partial<StoredSettings>;
       const key = await this.getKey();
       const apiKey = parsed.apiKey
@@ -395,7 +397,7 @@ export class CodeReviewStore {
           : current.systemPrompt,
     };
 
-    await atomicWriteJson(path.join(this.dir, 'settings.json'), next);
+    await this.store.put('settings.json', JSON.stringify(next, null, 2));
     return this.getPublicSettings();
   }
 }

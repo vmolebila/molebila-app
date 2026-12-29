@@ -43,21 +43,23 @@ test('edits survive clicking Home and coming back (no blocking dialog)', async (
   });
   await openTestApi(page);
   await makeEdits(page);
-  await page.getByTestId('back-home').click(); // immediately, without waiting for the debounce
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId('greeting')).toBeVisible();
-  await page.getByTestId('menu-test-api').click();
+  // leave immediately (no wait for the debounce) through the app switcher
+  await page.getByTestId('app-switcher-trigger').click();
+  await page.getByTestId('switch-task').click();
+  await expect(page).toHaveURL(/\/task$/);
+  await page.getByTestId('app-switcher-trigger').click();
+  await page.getByTestId('switch-test-api').click();
   await expectEditsIntact(page);
   expect(dialogs).toBe(0);
 });
 
 test('edits survive the browser Back button', async ({ page }) => {
-  await page.goto('/');
-  await page.getByTestId('menu-test-api').click();
+  await page.goto('/task');
+  await page.goto('/test-api');
   await expect(page).toHaveURL(/\/test-api$/);
   await makeEdits(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/task$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/test-api$/);
   await expectEditsIntact(page);
@@ -129,7 +131,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   // OFF (default)
   await openSettings(page);
   await expect(page.getByTestId('autosave-collection-toggle')).not.toBeChecked();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await page.getByTestId('url-input').fill(`${MOCK}/v1-off`);
   await waitSaved(page);
   await page.waitForTimeout(1500); // longer than the collection debounce
@@ -139,7 +141,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   // ON
   await openSettings(page);
   await page.getByTestId('autosave-collection-toggle').check();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await expect.poll(() => readJson(col.file).item[0].request.url.raw).toBe(`${MOCK}/v1-off`); // pending draft synced
   await page.getByTestId('url-input').fill(`${MOCK}/v2-on`);
   await expect.poll(() => readJson(col.file).item[0].request.url.raw).toBe(`${MOCK}/v2-on`);
@@ -152,7 +154,7 @@ test('"Auto-save changes into collection": OFF leaves the file untouched, ON wri
   await openSettings(page);
   await expect(page.getByTestId('autosave-collection-toggle')).toBeChecked();
   await page.getByTestId('autosave-collection-toggle').uncheck();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await waitSaved(page);
   const afterOn = readFileSync(col.file, 'utf8');
   await page.getByTestId('url-input').fill(`${MOCK}/v3-off-again`);
@@ -204,7 +206,7 @@ test('corrupted data/workspace.json: fresh start, one-time notice, .bak kept', a
 });
 
 test('corrupted localStorage mirror does not crash the page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/health');
   await page.evaluate(() => localStorage.setItem('molebila.workspace.v1', '{{{not json'));
   await openTestApi(page);
   await expect(page.getByTestId('workspace-notice')).toContainText('could not be restored');

@@ -56,7 +56,18 @@ function bodyOut(b: BodyState): Doc | undefined {
     return { mode: 'raw', raw: b.raw, options: { raw: { language: b.rawType === 'text' ? 'text' : b.rawType } } };
   }
   if (b.mode === 'urlencoded') return { mode: 'urlencoded', urlencoded: kvOut(b.urlencoded) };
-  if (b.mode === 'formdata') return { mode: 'formdata', formdata: kvOut(b.formdata, { type: 'text' }) };
+  if (b.mode === 'formdata') {
+    return {
+      mode: 'formdata',
+      formdata: b.formdata
+        .filter((r) => r.key !== '' || r.value !== '')
+        .map((r) => ({
+          key: r.key,
+          ...(r.type === 'file' ? { type: 'file', src: r.value } : { value: r.value, type: 'text', ...(r.type === 'json' ? { contentType: 'application/json' } : {}) }),
+          ...(r.enabled ? {} : { disabled: true }),
+        })),
+    };
+  }
   return undefined;
 }
 
@@ -152,8 +163,18 @@ export function itemToDraft(item: Doc, ref: { collectionId: string; itemId: stri
       body.urlencoded = toKV(b.urlencoded);
     } else if (b.mode === 'formdata') {
       body.mode = 'formdata';
-      body.formdata = toKV(b.formdata);
-      if (Array.isArray(b.formdata) && b.formdata.some((x: Doc) => x.type === 'file')) keepBody = b;
+      body.formdata = Array.isArray(b.formdata)
+        ? b.formdata
+            .filter((x: Doc) => x && typeof x === 'object')
+            .map((x: Doc) => {
+              if (x.type === 'file') {
+                const src = Array.isArray(x.src) ? String(x.src[0] ?? '') : String(x.src ?? '');
+                return { ...mkKV(String(x.key ?? ''), src.split(/[\\/]/).pop() ?? '', !x.disabled), type: 'file' as const };
+              }
+              const kv = mkKV(String(x.key ?? ''), x.value == null ? '' : String(x.value), !x.disabled);
+              return /json/i.test(String(x.contentType ?? '')) ? { ...kv, type: 'json' as const } : kv;
+            })
+        : [];
     } else {
       keepBody = b; // graphql, file, ...
     }

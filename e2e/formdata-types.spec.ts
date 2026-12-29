@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { MOCK, lastMock, openTestApi, reqTab, resetData, sendAndWait } from './helpers';
+test.beforeEach(async ({ request }) => {
+  await resetData(request);
+});
+test('form-data rows: text, json (beautify) and file types are sent as multipart parts', async ({ page }) => {
+  await openTestApi(page);
+  await page.getByTestId('url-input').fill(`${MOCK}/echo`);
+  await page.getByLabel('HTTP method').selectOption('POST');
+  await reqTab(page, 'Body').click();
+  await page.getByLabel('form-data', { exact: true }).check();
+  await page.getByLabel('Form-data field key 1', { exact: true }).fill('meta');
+  await page.getByLabel('Form-data field type 1').selectOption('json');
+  await page.getByLabel('Form-data field value 1', { exact: true }).fill('{"a":1,"b":[2]}');
+  await page.getByLabel('Expand Form-data field 1').click();
+  const editor = page.getByLabel('Form-data field value editor');
+  await page.getByRole('button', { name: 'Beautify' }).click();
+  await expect(editor).toHaveValue('{\n  "a": 1,\n  "b": [\n    2\n  ]\n}');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByLabel('Form-data field key 2', { exact: true }).fill('doc');
+  await page.getByLabel('Form-data field type 2').selectOption('file');
+  await page.getByLabel('Form-data field file 2').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('file-body') });
+  await expect(page.getByText('a.txt')).toBeVisible();
+  await page.getByLabel('Form-data field key 3', { exact: true }).fill('note');
+  await page.getByLabel('Form-data field value 3', { exact: true }).fill('plain');
+  await sendAndWait(page);
+  const got = await lastMock();
+  expect(got.method).toBe('POST');
+  expect(got.body).toContain('name="meta"\r\nContent-Type: application/json');
+  expect(got.body).toContain('name="doc"; filename="a.txt"\r\nContent-Type: text/plain\r\n\r\nfile-body');
+  expect(got.body).toContain('name="note"\r\n\r\nplain');
+});
+test('Environments and Settings open in the main area, not in a floating dialog', async ({ page }) => {
+  await openTestApi(page);
+  await page.getByTestId('nav-environments').click();
+  await expect(page.getByTestId('environments-page')).toBeVisible();
+  await expect(page.getByTestId('env-manager')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByTestId('nav-settings').click();
+  await expect(page.getByTestId('settings-page')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('environments-page')).toHaveCount(0);
+  await page.getByTestId('nav-collections').click();
+  await expect(page.getByTestId('url-input')).toBeVisible();
+});

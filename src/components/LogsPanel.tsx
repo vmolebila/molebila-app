@@ -160,7 +160,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
   const sel = 'pm-input !py-0.5 text-[12px]';
 
   return (
-    <section aria-label="Request log" data-testid="logs-panel" className="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t-2 border-pm-orange/60 bg-[#1b1b1b] text-pm-text shadow-[0_-10px_30px_rgba(0,0,0,0.5)]" style={{ height }}>
+    <section aria-label="Request log" data-testid="logs-panel" className="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t-2 border-pm-orange/60 bg-surface-low text-pm-text shadow-[0_-10px_30px_rgba(0,0,0,0.5)]" style={{ height }}>
       <div
         role="separator"
         aria-orientation="horizontal"
@@ -212,12 +212,12 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
               <button className={`${btnGhost} !py-0.5 text-[12px]`} onClick={() => setConfirmClear(false)}>No</button>
             </span>
           ) : (
-            <button className={`${btnGhost} !py-0.5 text-[12px] text-[#ff6b6b]`} onClick={() => setConfirmClear(true)} data-testid="logs-clear">Clear all</button>
+            <button className={`${btnGhost} !py-0.5 text-[12px] text-error`} onClick={() => setConfirmClear(true)} data-testid="logs-clear">Clear all</button>
           )}
           <button aria-label="Close request log" onClick={onClose} className="rounded px-2 text-lg leading-none text-pm-mute hover:bg-white/10 hover:text-white" data-testid="logs-close">×</button>
         </div>
       </div>
-      {(error || warnings.length > 0) && <p className="px-3 py-1 text-[11px] text-[#ffc933]">{error || warnings.join(' ')}</p>}
+      {(error || warnings.length > 0) && <p className="px-3 py-1 text-[11px] text-warning">{error || warnings.join(' ')}</p>}
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className="pm-scroll min-h-0 overflow-y-auto border-pm-border md:w-[52%] md:border-r" data-testid="logs-list">
@@ -271,18 +271,18 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
               </p>
               {detail.rawUrl && detail.rawUrl !== detail.resolvedUrl && <p className="break-all font-mono text-[11px] text-pm-mute">raw: {detail.rawUrl}</p>}
               {detail.redacted && (
-                <p role="note" data-testid="log-redacted" className="rounded border border-[#FFB400]/40 bg-[#FFB400]/10 px-2 py-1 text-[11px] text-[#ffc933]">
+                <p role="note" data-testid="log-redacted" className="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[11px] text-warning">
                   Sensitive values were redacted (••••••) before this entry was saved.
                 </p>
               )}
-              {detail.error && <p className="rounded border border-[#F93E3E]/50 bg-[#F93E3E]/10 px-2 py-1 text-[12px]">{detail.error.message}</p>}
+              {detail.error && <p className="rounded border border-error/50 bg-error/10 px-2 py-1 text-[12px]">{detail.error.message}</p>}
               <div className="flex flex-wrap gap-2">
                 <CopyButton text={detail.resolvedUrl} label="Copy URL" testId="log-copy-url" />
                 <CopyButton text={() => JSON.stringify({ method: detail.method, url: detail.resolvedUrl, headers: detail.request?.headers, body: detail.request?.body }, null, 2)} label="Copy request" testId="log-copy-request" />
                 <CopyButton text={detail.response?.body ?? ''} label="Copy response body" testId="log-copy-response" />
                 <button className={`${btnGhost} !py-1 text-xs`} onClick={() => onOpenInTab(detail)} data-testid="log-open-tab">Open in new tab</button>
                 <button className={`${btnGhost} !py-1 text-xs`} onClick={() => onResend(detail)} data-testid="log-resend">Re-send</button>
-                <button className={`${btnGhost} !py-1 text-xs text-[#ff6b6b]`} onClick={() => void remove(detail.id)} data-testid="log-delete">Delete</button>
+                <button className={`${btnGhost} !py-1 text-xs text-error`} onClick={() => void remove(detail.id)} data-testid="log-delete">Delete</button>
               </div>
               <div className="flex gap-1 border-b border-pm-border" role="tablist" aria-label="Log entry sections">
                 {(['request', 'response', 'headers', 'curl'] as const).map((t) => (
@@ -294,7 +294,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
               <div role="tabpanel">
                 {tab === 'request' && (
                   <>
-                    {detail.request?.bodyTruncated && <p className="mb-1 text-[11px] text-[#ffc933]">Body truncated to 256 KB.</p>}
+                    {detail.request?.bodyTruncated && <p className="mb-1 text-[11px] text-warning">Body truncated to 256 KB.</p>}
                     <Body text={detail.request?.body} testId="log-request-body" />
                   </>
                 )}
@@ -303,7 +303,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
                     <p className="text-pm-mute">Binary response ({detail.response.contentType ?? 'unknown type'}, {formatSize(detail.response.size)}). Only metadata is stored.</p>
                   ) : (
                     <>
-                      {detail.response?.truncated && <p className="mb-1 text-[11px] text-[#ffc933]">Body truncated to 256 KB.</p>}
+                      {detail.response?.truncated && <p className="mb-1 text-[11px] text-warning">Body truncated to 256 KB.</p>}
                       <Body text={detail.response?.body} testId="log-response-body" />
                     </>
                   ))}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { format as formatSql } from 'sql-formatter';
 import type { DbConnection, SqlQueryResult } from '../../../shared/litedba';
 import { ApiError, liteDbaApi } from '../../lib/liteDbaApi';
+import { useTheme } from '../../lib/theme';
 
 export interface SqlTab {
   id: string;
@@ -38,6 +39,7 @@ export default function SqlEditorPane({
   onSaveScript,
   onQueryExecuted,
 }: Props) {
+  const dark = useTheme()[0] === 'dark';
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const monacoRef = useRef<Parameters<OnMount>[1] | null>(null);
@@ -187,18 +189,18 @@ export default function SqlEditorPane({
   if (!activeTab) return null;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col bg-[#060813]">
+    <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-surface p-6">
       {/* Tab Bar */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-white/10 bg-[#080c19] px-2 pt-1.5">
+      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-outline-variant pb-2">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab.id;
           return (
             <div
               key={tab.id}
-              className={`group flex items-center gap-2 rounded-t-lg border-t border-x px-3 py-1.5 text-xs transition ${
+              className={`group flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-[13px] transition-colors duration-100 ${
                 isActive
-                  ? 'border-white/15 bg-[#060813] text-white'
-                  : 'border-transparent bg-transparent text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                  ? 'border-outline-variant bg-surface-lowest text-on-surface'
+                  : 'border-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
               }`}
             >
               <button type="button" onClick={() => onSelectTab(tab.id)} className="max-w-[160px] truncate">
@@ -220,19 +222,20 @@ export default function SqlEditorPane({
         <button
           type="button"
           onClick={onAddTab}
-          className="mb-1 rounded px-2 py-1 text-xs text-slate-400 hover:bg-white/5 hover:text-neon-cyan"
+          className="rounded-[10px] px-2.5 py-1 text-sm text-on-surface-variant hover:bg-surface-container hover:text-accent"
           title="New SQL Tab"
         >
           +
         </button>
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-white/[0.02] px-3 py-2 text-xs">
+      {/* Editor card: toolbar + Monaco */}
+      <div className="shrink-0 overflow-hidden rounded-[10px] border border-outline-variant bg-surface-lowest">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 text-xs">
         <select
           value={activeTab.connectionId ?? ''}
           onChange={(e) => onUpdateTab(activeTab.id, { connectionId: e.target.value || null })}
-          className="rounded-lg border border-white/15 bg-black/40 px-2.5 py-1 text-xs text-white outline-none focus:border-neon-cyan"
+          className="rounded-[10px] border border-outline-variant bg-surface-lowest px-2.5 py-1.5 text-xs text-on-surface outline-none focus:border-accent"
         >
           <option value="">-- Select Connection --</option>
           {connections
@@ -243,12 +246,15 @@ export default function SqlEditorPane({
               </option>
             ))}
         </select>
+        {activeTab.connectionId && !activeConn && (
+          <span className="text-warning" data-testid="litedba-tab-foreign-conn">Connection not in this project</span>
+        )}
 
         {runningQueryId ? (
           <button
             type="button"
             onClick={handleCancel}
-            className="rounded-lg bg-red-500/80 px-3 py-1 font-medium text-white hover:bg-red-500"
+            className="rounded-[10px] bg-error px-3.5 py-1.5 font-medium text-on-primary hover:opacity-90"
           >
             ■ Cancel
           </button>
@@ -256,10 +262,10 @@ export default function SqlEditorPane({
           <button
             type="button"
             onClick={() => void runQuery(false, false)}
-            className="rounded-lg bg-neon-cyan px-3 py-1 font-semibold text-slate-950 hover:bg-cyan-300"
+            className="rounded-[10px] bg-primary-container px-3.5 py-1.5 font-medium text-white hover:opacity-90"
             title="Run SQL or Selection (Cmd/Ctrl + Enter)"
           >
-            ▶ Run
+            ▶ Execute SQL
           </button>
         )}
 
@@ -267,45 +273,45 @@ export default function SqlEditorPane({
           type="button"
           onClick={() => void runQuery(true, false)}
           disabled={Boolean(runningQueryId)}
-          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:border-neon-cyan/50 disabled:opacity-50"
+          className="rounded-[10px] border border-outline-variant bg-surface-container px-3 py-1.5 text-on-surface hover:border-accent/60 disabled:opacity-50"
         >
           Explain
         </button>
         <button
           type="button"
           onClick={handleFormat}
-          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:border-neon-cyan/50"
+          className="rounded-[10px] border border-outline-variant bg-transparent px-3 py-1.5 text-on-surface hover:border-accent/60"
         >
           Format
         </button>
         <button
           type="button"
           onClick={() => onSaveScript(activeTab)}
-          className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:border-neon-cyan/50"
+          className="rounded-[10px] border border-outline-variant bg-transparent px-3 py-1.5 text-on-surface hover:border-accent/60"
         >
           Save Script
         </button>
 
         {activeConn?.readOnly && (
-          <span className="ml-auto rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+          <span className="ml-auto rounded border border-warning/40 bg-warning/10 px-2 py-0.5 font-mono text-[10px] text-warning">
             READ-ONLY
           </span>
         )}
       </div>
 
       {/* Monaco Editor */}
-      <div className="h-64 min-h-[180px] border-b border-white/10">
+      <div className="h-64 min-h-[180px] border-t border-outline-variant">
         <Editor
           height="100%"
           defaultLanguage="sql"
-          theme="vs-dark"
+          theme={dark ? 'vs-dark' : 'light'}
           value={activeTab.sql}
           onChange={(val) => onUpdateTab(activeTab.id, { sql: val ?? '', dirty: true })}
           onMount={handleMount}
           options={{
             minimap: { enabled: false },
             fontSize: 13,
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: '"Source Code Pro", monospace',
             automaticLayout: true,
             scrollBeyondLastLine: false,
             tabSize: 2,
@@ -313,9 +319,10 @@ export default function SqlEditorPane({
         />
       </div>
 
+      </div>
       {/* Results / Explain / Error */}
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#080c19] px-3 py-1.5 font-mono text-[11px] text-slate-400">
+      <div className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-[10px] border border-outline-variant bg-surface-lowest">
+        <div className="flex items-center justify-between border-b border-outline-variant px-4 py-2.5 font-mono text-[12px] text-on-surface-variant">
           <span>
             {runningQueryId
               ? 'Executing query…'
@@ -326,17 +333,17 @@ export default function SqlEditorPane({
         </div>
 
         {error && (
-          <div className="m-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 font-mono text-xs text-red-300">
+          <div className="m-3 rounded-lg border border-error/40 bg-error/10 px-3 py-2 font-mono text-xs text-error">
             {error}
           </div>
         )}
 
         {result?.explainPlan ? (
-          <pre className="flex-1 overflow-auto p-3 font-mono text-xs text-cyan-200">{result.explainPlan}</pre>
+          <pre className="flex-1 overflow-auto p-3 font-mono text-xs text-accent">{result.explainPlan}</pre>
         ) : result && result.columns.length > 0 ? (
           <div className="flex-1 overflow-auto">
             <table className="w-full border-collapse text-left font-mono text-xs">
-              <thead className="sticky top-0 bg-[#0d1326] text-slate-300">
+              <thead className="sticky top-0 bg-surface-container text-on-surface-variant">
                 <tr>
                   <th className="border-b border-r border-white/10 px-2.5 py-1.5 text-[10px] text-slate-500">#</th>
                   {result.columns.map((c) => (
@@ -370,7 +377,7 @@ export default function SqlEditorPane({
             </table>
           </div>
         ) : result ? (
-          <div className="p-4 font-mono text-xs text-emerald-300">
+          <div className="p-4 font-mono text-xs text-success">
             Query executed successfully ({result.affectedRows ?? 0} rows affected, {result.durationMs} ms).
           </div>
         ) : (
@@ -383,12 +390,12 @@ export default function SqlEditorPane({
       {/* Prod Write Guard Modal */}
       {pendingProdSql && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-red-500/40 bg-[#0b1020] p-5 text-slate-200 shadow-2xl">
-            <h3 className="font-display text-sm font-bold text-red-400">Confirm Write on Production Connection</h3>
+          <div className="w-full max-w-md rounded-2xl border border-error/40 bg-surface-low p-5 text-slate-200 shadow-2xl">
+            <h3 className="font-display text-sm font-bold text-error">Confirm Write on Production Connection</h3>
             <p className="mt-2 text-xs text-slate-300">
               You are about to execute a write/DDL statement on <strong className="text-white">{activeConn?.name}</strong>:
             </p>
-            <pre className="mt-2 max-h-32 overflow-auto rounded-lg border border-white/10 bg-black/50 p-2 font-mono text-[11px] text-amber-200">
+            <pre className="mt-2 max-h-32 overflow-auto rounded-lg border border-white/10 bg-black/50 p-2 font-mono text-[11px] text-warning">
               {pendingProdSql.sql}
             </pre>
             <div className="mt-4 flex justify-end gap-2">

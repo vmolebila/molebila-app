@@ -18,7 +18,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[90vh] w-full overflow-auto rounded-md border border-pm-border bg-pm-panel p-5 text-pm-text shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[90vh] w-full overflow-auto rounded-[10px] border border-outline-variant bg-surface-lowest p-5 text-pm-text shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
         <h2 className="mb-4 text-base font-semibold">{title}</h2>
         {children}
       </div>
@@ -27,9 +27,9 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
 }
 
 export const btn =
-  'rounded px-3 py-1.5 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange disabled:opacity-50';
-export const btnPrimary = `${btn} bg-pm-orange text-white hover:bg-[#ff7f52]`;
-export const btnGhost = `${btn} border border-pm-border text-pm-text hover:bg-white/5`;
+  'rounded-[10px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange disabled:opacity-50';
+export const btnPrimary = `${btn} bg-primary-container text-white hover:opacity-90`;
+export const btnGhost = `${btn} border border-pm-border bg-surface-lowest text-pm-text hover:bg-surface-container`;
 
 export function PromptModal(props: { title: string; label: string; initial?: string; confirm: string; onSubmit: (v: string) => void; onClose: () => void }) {
   const [v, setV] = useState(props.initial ?? '');
@@ -110,7 +110,7 @@ export function ActionMenu({ label, items }: { label: string; items: MenuEntry[]
         <span aria-hidden="true">⋯</span>
       </button>
       {open && (
-        <div role="menu" aria-label={label} className="absolute right-0 top-full z-40 mt-1 min-w-[10rem] rounded border border-pm-border bg-[#1a1a1a] py-1 shadow-xl">
+        <div role="menu" aria-label={label} className="absolute right-0 top-full z-40 mt-1 min-w-[10rem] rounded border border-pm-border bg-surface-low py-1 shadow-xl">
           {items.map((it) => (
             <button
               key={it.label}
@@ -120,7 +120,7 @@ export function ActionMenu({ label, items }: { label: string; items: MenuEntry[]
                 setOpen(false);
                 it.onClick();
               }}
-              className={`block w-full px-3 py-1.5 text-left text-[13px] hover:bg-white/10 ${it.danger ? 'text-[#ff6b6b]' : 'text-pm-text'}`}
+              className={`block w-full px-3 py-1.5 text-left text-[13px] hover:bg-white/10 ${it.danger ? 'text-error' : 'text-pm-text'}`}
             >
               {it.label}
             </button>

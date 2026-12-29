@@ -18,7 +18,7 @@ export default function CurlPanel({ draft, prefs, onPrefs, onClose }: Props) {
   const set = (patch: Partial<CurlPrefs>) => onPrefs({ ...prefs, ...patch });
 
   return (
-    <section aria-label="cURL" data-testid="curl-panel" className="flex min-w-0 flex-col border-t border-pm-border bg-[#1c1c1c] lg:w-[44%] lg:shrink-0 lg:border-l lg:border-t-0">
+    <section aria-label="cURL" data-testid="curl-panel" className="flex min-w-0 flex-col border-t border-pm-border bg-surface-low lg:w-[44%] lg:shrink-0 lg:border-l lg:border-t-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-pm-border px-3 py-2 text-[12px]">
         <h3 className="mr-auto font-mono text-[12px] font-semibold text-white">&lt;/&gt; cURL</h3>
         <CopyButton text={result.command} label="Copy" primary testId="curl-copy" />
@@ -43,21 +43,21 @@ export default function CurlPanel({ draft, prefs, onPrefs, onClose }: Props) {
           </select>
         </label>
         <label className="flex cursor-pointer items-center gap-1.5">
-          <input type="checkbox" data-testid="curl-mask" className="accent-[#FF6C37]" checked={prefs.mask} onChange={(e) => set({ mask: e.target.checked })} />
+          <input type="checkbox" data-testid="curl-mask" className="accent-pm-orange" checked={prefs.mask} onChange={(e) => set({ mask: e.target.checked })} />
           Mask secrets
         </label>
         <label className="flex cursor-pointer items-center gap-1.5">
-          <input type="checkbox" data-testid="curl-multiline" className="accent-[#FF6C37]" checked={prefs.multiline} onChange={(e) => set({ multiline: e.target.checked })} />
+          <input type="checkbox" data-testid="curl-multiline" className="accent-pm-orange" checked={prefs.multiline} onChange={(e) => set({ multiline: e.target.checked })} />
           Multi-line
         </label>
       </div>
       {prefs.mask && result.masked && (
-        <p className="px-3 pt-2 text-[11px] text-[#ffc933]" data-testid="curl-masked-hint">
+        <p className="px-3 pt-2 text-[11px] text-warning" data-testid="curl-masked-hint">
           Secrets are shown as &lt;REDACTED&gt;, so this command will not run as-is. Untick “Mask secrets” for a runnable command.
         </p>
       )}
       {!prefs.mask && (
-        <p className="px-3 pt-2 text-[11px] text-[#ff8080]" data-testid="curl-unmasked-warning">
+        <p className="px-3 pt-2 text-[11px] text-error" data-testid="curl-unmasked-warning">
           This command contains real credentials and secret values. Be careful where you paste or share it.
         </p>
       )}

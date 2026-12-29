@@ -71,7 +71,7 @@ export function QuickLook({ env, globals, collection, onManage }: { env: Doc | n
         </svg>
       </button>
       {open && (
-        <div role="dialog" aria-label="Variables quick look" data-testid="quicklook-panel" className="pm-scroll absolute right-0 top-full z-50 mt-1 max-h-[70vh] w-[22rem] max-w-[92vw] overflow-y-auto rounded border border-pm-border bg-[#1a1a1a] p-3 text-[12.5px] shadow-2xl">
+        <div role="dialog" aria-label="Variables quick look" data-testid="quicklook-panel" className="pm-scroll absolute right-0 top-full z-50 mt-1 max-h-[70vh] w-[22rem] max-w-[92vw] overflow-y-auto rounded border border-pm-border bg-surface-low p-3 text-[12.5px] shadow-2xl">
           {sections.map((s) => (
             <section key={s.title} className="mb-3">
               <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-pm-mute">{s.title}</h3>
@@ -85,7 +85,7 @@ export function QuickLook({ env, globals, collection, onManage }: { env: Doc | n
                       const overridden = !off && map.get(v.key)?.scope !== s.scope;
                       return (
                         <tr key={`${v.key}-${i}`} className={off ? 'opacity-40' : ''}>
-                          <td className="w-2/5 truncate py-0.5 pr-2 font-mono text-[#FF8F5E]">{v.key}</td>
+                          <td className="w-2/5 truncate py-0.5 pr-2 font-mono text-warning">{v.key}</td>
                           <td className="break-all py-0.5 font-mono">
                             {v.type === 'secret' ? maskValue(String(v.value ?? '')) : String(v.value ?? '')}
                             {off && <span className="ml-1 text-[10px] text-pm-mute">(disabled)</span>}
@@ -148,9 +148,11 @@ interface ManagerProps {
   /** Called after any change on disk so the page reloads environments/globals. */
   onChanged: () => Promise<void>;
   onDeleted: (id: string) => void;
+  /** Render in the page instead of a floating dialog. */
+  embedded?: boolean;
 }
 
-export function EnvironmentManager({ environments, globals, initialId, onClose, onChanged, onDeleted }: ManagerProps) {
+export function EnvironmentManager({ environments, globals, initialId, onClose, onChanged, onDeleted, embedded }: ManagerProps) {
   const [sel, setSel] = useState<string>(initialId ?? environments[0]?.id ?? 'globals');
   const [name, setName] = useState('');
   const [rows, setRows] = useState<Row[]>([empty()]);
@@ -283,22 +285,31 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
         onClick={() => void select(id)}
         data-testid={testid}
         aria-current={sel === id && !importing}
-        className={`block w-full truncate rounded px-2 py-1.5 text-left text-[13px] ${sel === id && !importing ? 'bg-white/10 text-white' : 'text-pm-text hover:bg-white/5'}`}
+        className={`block w-full truncate rounded-[10px] px-2.5 py-1.5 text-left text-[13px] ${sel === id && !importing ? 'bg-secondary-container font-medium text-on-secondary-container' : 'text-pm-text hover:bg-surface-container'}`}
       >
         {label}
       </button>
     </li>
   );
 
+  // In the page there is no Close button: leaving the section saves pending edits.
+  const latest = useRef({ dirty, save });
+  latest.current = { dirty, save };
+  useEffect(() => {
+    if (!embedded) return;
+    return () => {
+      if (latest.current.dirty) void latest.current.save();
+    };
+  }, [embedded]);
   // Closing never loses edits: pending changes are saved first.
   const close = async () => {
     if (dirty && !(await save())) return;
     onClose();
   };
 
-  return (
-    <Modal title="Manage environments" onClose={() => void close()} wide>
-      <div className="-mx-1 flex max-h-[75vh] min-h-[22rem] flex-col gap-3 sm:flex-row" data-testid="env-manager">
+  const content = (
+    <>
+      <div className={embedded ? 'flex min-h-[26rem] flex-col gap-4 sm:flex-row' : '-mx-1 flex max-h-[75vh] min-h-[22rem] flex-col gap-3 sm:flex-row'} data-testid="env-manager">
         <nav aria-label="Environments" className="flex shrink-0 flex-col sm:w-48">
           <div className="mb-2 flex gap-2">
             <button className={`${btnGhost} flex-1 !py-1 text-xs`} onClick={() => void create()} data-testid="env-new">New</button>
@@ -346,7 +357,7 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                       <button className={`${btnGhost} !py-1 text-xs`} onClick={() => setConfirmDelete(false)}>No</button>
                     </span>
                   ) : (
-                    <button className={`${btnGhost} !py-1 text-xs text-[#ff6b6b]`} onClick={() => setConfirmDelete(true)} data-testid="env-delete">Delete</button>
+                    <button className={`${btnGhost} !py-1 text-xs text-error`} onClick={() => setConfirmDelete(true)} data-testid="env-delete">Delete</button>
                   ))}
               </div>
 
@@ -367,7 +378,7 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                     return (
                       <tr key={r.id} className={r.enabled ? '' : 'opacity-50'}>
                         <td className="border border-pm-border text-center">
-                          {!last && <input type="checkbox" aria-label={`Variable ${n} enabled`} checked={r.enabled} onChange={(e) => update(r.id, { enabled: e.target.checked })} className="accent-[#FF6C37]" />}
+                          {!last && <input type="checkbox" aria-label={`Variable ${n} enabled`} checked={r.enabled} onChange={(e) => update(r.id, { enabled: e.target.checked })} className="accent-pm-orange" />}
                         </td>
                         <td className="border border-pm-border p-0">
                           <input aria-label={`Variable ${n} name`} className="w-full bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:bg-white/5" placeholder="Add variable" value={r.key} onChange={(e) => update(r.id, { key: e.target.value })} spellCheck={false} />
@@ -404,22 +415,28 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                   })}
                 </tbody>
               </table>
-              <p className="text-[11px] text-[#ffc933]" data-testid="secret-note">{SECRET_NOTE}</p>
+              <p className="text-[11px] text-warning" data-testid="secret-note">{SECRET_NOTE}</p>
             </div>
           ) : null}
-          {err && <p role="alert" data-testid="env-error" className="mt-2 rounded border border-[#F93E3E]/50 bg-[#F93E3E]/10 p-2 text-xs text-[#ff9b9b]">{err}</p>}
+          {err && <p role="alert" data-testid="env-error" className="mt-2 rounded border border-error/50 bg-error/10 p-2 text-xs text-error">{err}</p>}
         </div>
       </div>
       <div className="mt-4 flex items-center justify-end gap-2">
-        {msg && <span role="status" className="mr-auto text-xs text-[#3ddc84]">{msg}</span>}
+        {msg && <span role="status" className="mr-auto text-xs text-success">{msg}</span>}
         {dirty && !msg && <span className="mr-auto text-xs text-pm-orange">Unsaved changes</span>}
-        <button className={btnGhost} onClick={() => void close()} data-testid="env-close">Close</button>
+        {!embedded && <button className={btnGhost} onClick={() => void close()} data-testid="env-close">Close</button>}
         {!importing && current && (
           <button className={btnPrimary} onClick={() => void save()} disabled={busy || !dirty} data-testid="env-save">
             {busy ? 'Saving…' : 'Save'}
           </button>
         )}
       </div>
+    </>
+  );
+  if (embedded) return <section aria-label="Manage environments" className="rounded-[10px] border border-outline-variant bg-surface-lowest p-5">{content}</section>;
+  return (
+    <Modal title="Manage environments" onClose={() => void close()} wide>
+      {content}
     </Modal>
   );
 }

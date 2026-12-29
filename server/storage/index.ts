@@ -1,4 +1,5 @@
 import { LocalFileStorageProvider } from './localProvider.js';
+import { SqliteStorageProvider } from './sqliteProvider.js';
 import type { StorageProvider } from './types.js';
 
 export interface StorageConfig {
@@ -9,6 +10,7 @@ export interface StorageConfig {
 
 /** Registry of backends. Add `s3: (c) => new S3StorageProvider(c)` here to support another one. */
 const PROVIDERS: Record<string, (c: StorageConfig) => StorageProvider> = {
+  sqlite: (c) => new SqliteStorageProvider({ dataDir: c.dataDir, maxDocBytes: c.maxDocBytes }),
   local: (c) => new LocalFileStorageProvider({ dataDir: c.dataDir, maxDocBytes: c.maxDocBytes }),
 };
 
@@ -22,3 +24,4 @@ export function createStorageProvider(c: StorageConfig): StorageProvider {
 
 export * from './types.js';
 export { LocalFileStorageProvider } from './localProvider.js';
+export { SqliteStorageProvider } from './sqliteProvider.js';

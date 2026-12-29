@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   formatDotEnv,
   normalizeFolderPath,
@@ -10,9 +9,9 @@ import {
   type SecretProject,
   type SecretProjectSummary,
 } from '../../shared/secrets';
-import AccountMenu from '../components/AccountMenu';
 import { ConfirmModal, Modal, PromptModal, btnGhost, btnPrimary, copyText } from '../components/ui';
 import { secretsApi } from '../lib/secretsApi';
+import { ShellActions, ShellNav, ShellTitle } from '../components/shell/ShellContext';
 
 type ViewTab = 'secrets' | 'compare' | 'audit';
 
@@ -185,39 +184,22 @@ export default function SecretManager() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-pm-bg text-pm-text">
-      {/* Top Bar */}
-      <header className="flex flex-wrap items-center gap-3 border-b border-pm-border bg-pm-panel px-4 py-2.5">
-        <Link to="/" className="rounded px-2 py-1 font-mono text-xs text-pm-mute hover:bg-white/10 hover:text-white">
-          ← Home
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-neon-cyan/15 text-neon-cyan">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </span>
-          <h1 className="font-display text-sm font-bold tracking-wider text-white sm:text-base">Secret Manager</h1>
-          <span className="hidden rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline">
-            AES-256-GCM at rest
-          </span>
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          <button type="button" className={btnPrimary} data-testid="new-project-btn" onClick={() => setModal({ type: 'new-project' })}>
-            + New Project
-          </button>
-          <AccountMenu />
-        </div>
-      </header>
+    <div className="flex min-h-full flex-col bg-pm-bg text-pm-text">
+      <ShellTitle title="Secrets" />
+      <ShellActions>
+        <span className="hidden rounded-full border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[10px] text-success sm:inline">AES-256-GCM at rest</span>
+        <button type="button" className={btnPrimary} data-testid="new-project-btn" onClick={() => setModal({ type: 'new-project' })}>
+          + New Project
+        </button>
+      </ShellActions>
 
       {/* Main Split Layout */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Left Sidebar: Projects */}
-        <aside aria-label="Secret projects" className="w-full shrink-0 border-b border-pm-border bg-[#1b1b1b] p-3 md:w-64 md:border-b-0 md:border-r">
+        <ShellNav>
+          <div aria-label="Secret projects" role="region" className="p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-pm-mute">Projects ({projects.length})</span>
+            <span className="text-[12px] font-medium text-pm-mute">Projects ({projects.length})</span>
           </div>
           {loading ? (
             <p className="py-4 text-xs text-pm-mute">Loading projects…</p>
@@ -232,8 +214,8 @@ export default function SecretManager() {
                     <button
                       type="button"
                       onClick={() => void loadProject(p.id)}
-                      className={`flex w-full items-center justify-between rounded px-2.5 py-2 text-left text-[13px] transition ${
-                        active ? 'bg-pm-orange/15 text-white ring-1 ring-pm-orange/50' : 'text-pm-text hover:bg-white/5'
+                      className={`flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-left text-[13px] transition ${
+                        active ? 'bg-secondary-container font-medium text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container'
                       }`}
                     >
                       <span className="truncate font-medium">{p.name}</span>
@@ -246,7 +228,8 @@ export default function SecretManager() {
               })}
             </ul>
           )}
-        </aside>
+        </div>
+        </ShellNav>
 
         {/* Main Content */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">
@@ -263,7 +246,7 @@ export default function SecretManager() {
           ) : (
             <div className="mx-auto max-w-6xl space-y-4">
               {/* Project Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-pm-border bg-pm-panel p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-[10px] border border-outline-variant bg-surface-lowest p-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-bold text-white" data-testid="active-project-name">
@@ -279,7 +262,7 @@ export default function SecretManager() {
                     <button
                       type="button"
                       onClick={() => setModal({ type: 'delete-project' })}
-                      className="rounded px-1.5 py-0.5 text-xs text-[#ff8080] hover:bg-red-500/10"
+                      className="rounded px-1.5 py-0.5 text-xs text-error hover:bg-error/10"
                     >
                       Delete
                     </button>
@@ -302,7 +285,7 @@ export default function SecretManager() {
                       aria-selected={viewTab === id}
                       onClick={() => setViewTab(id)}
                       className={`rounded px-3 py-1.5 font-medium transition ${
-                        viewTab === id ? 'bg-pm-orange text-white' : 'text-pm-mute hover:text-white'
+                        viewTab === id ? 'bg-primary-container text-white' : 'text-pm-mute hover:text-white'
                       }`}
                     >
                       {label}
@@ -340,7 +323,7 @@ export default function SecretManager() {
                               type="button"
                               title={`Delete ${env.slug}`}
                               onClick={() => setModal({ type: 'delete-env', slug: env.slug })}
-                              className="ml-1 rounded px-1.5 py-1 text-xs text-pm-mute hover:bg-red-500/15 hover:text-[#ff8080]"
+                              className="ml-1 rounded px-1.5 py-1 text-xs text-pm-mute hover:bg-error/15 hover:text-error"
                             >
                               ×
                             </button>
@@ -355,7 +338,7 @@ export default function SecretManager() {
 
                   {/* Breadcrumbs & Actions Toolbar */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <nav aria-label="Folder breadcrumbs" className="flex flex-wrap items-center gap-1 rounded border border-pm-border bg-pm-panel px-2.5 py-1.5 font-mono text-xs">
+                    <nav aria-label="Folder breadcrumbs" className="flex flex-wrap items-center gap-1 rounded-[10px] border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-mono text-xs">
                       {breadcrumbs.map((b, i) => (
                         <span key={b.path} className="flex items-center gap-1">
                           {i > 0 && <span className="text-pm-mute">/</span>}
@@ -410,7 +393,7 @@ export default function SecretManager() {
                       <button
                         type="button"
                         onClick={() => setTagFilter(null)}
-                        className={`rounded-full px-2.5 py-0.5 ${!tagFilter ? 'bg-pm-orange text-white' : 'bg-pm-panel text-pm-mute hover:text-white'}`}
+                        className={`rounded-full px-2.5 py-0.5 ${!tagFilter ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-mute hover:text-white'}`}
                       >
                         All
                       </button>
@@ -433,7 +416,7 @@ export default function SecretManager() {
                       {childFolders.map((f) => (
                         <div
                           key={f.id}
-                          className="flex items-center justify-between rounded border border-pm-border bg-pm-panel px-3 py-2 hover:border-neon-cyan/50"
+                          className="flex items-center justify-between rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 hover:border-neon-cyan/50"
                         >
                           <button
                             type="button"
@@ -447,7 +430,7 @@ export default function SecretManager() {
                             type="button"
                             title="Delete folder"
                             onClick={() => setModal({ type: 'delete-folder', folder: f })}
-                            className="ml-2 rounded px-1.5 py-0.5 text-xs text-pm-mute hover:bg-red-500/15 hover:text-[#ff8080]"
+                            className="ml-2 rounded px-1.5 py-0.5 text-xs text-pm-mute hover:bg-error/15 hover:text-error"
                           >
                             ×
                           </button>
@@ -457,10 +440,10 @@ export default function SecretManager() {
                   )}
 
                   {/* Secrets Spreadsheet Table */}
-                  <div className="overflow-x-auto rounded-lg border border-pm-border bg-pm-panel">
+                  <div className="overflow-x-auto rounded-[10px] border border-outline-variant bg-surface-lowest">
                     <table className="w-full border-collapse text-left text-[13px]">
                       <thead>
-                        <tr className="border-b border-pm-border bg-[#242424] font-mono text-[11px] uppercase tracking-wider text-pm-mute">
+                        <tr className="border-b border-pm-border bg-surface-container font-mono text-[11px] uppercase tracking-wider text-pm-mute">
                           <th className="px-3 py-2.5">Key</th>
                           <th className="px-3 py-2.5">Value</th>
                           <th className="px-3 py-2.5">Tags & Comment</th>
@@ -485,7 +468,7 @@ export default function SecretManager() {
                                 <td className="px-3 py-2.5 align-top font-mono font-medium text-white">{s.key}</td>
                                 <td className="px-3 py-2.5 align-top font-mono">
                                   <div className="flex items-center gap-2">
-                                    <span className={`max-w-xs break-all ${visible ? 'text-emerald-300' : 'text-pm-mute'}`}>
+                                    <span className={`max-w-xs break-all ${visible ? 'text-success' : 'text-pm-mute'}`}>
                                       {visible ? s.value || '(empty)' : '••••••••••••'}
                                     </span>
                                     {refResult.hasRefs && (
@@ -497,7 +480,7 @@ export default function SecretManager() {
                                         }
                                         className={`rounded px-1.5 py-0.5 text-[10px] ${
                                           refResult.unresolved.length
-                                            ? 'bg-red-500/20 text-[#ff8080]'
+                                            ? 'bg-error/20 text-error'
                                             : 'bg-neon-cyan/15 text-neon-cyan'
                                         }`}
                                       >
@@ -559,7 +542,7 @@ export default function SecretManager() {
                                     <button
                                       type="button"
                                       onClick={() => setModal({ type: 'delete-secret', secret: s })}
-                                      className="rounded px-2 py-1 text-xs text-[#ff8080] hover:bg-red-500/15"
+                                      className="rounded px-2 py-1 text-xs text-error hover:bg-error/15"
                                     >
                                       Delete
                                     </button>
@@ -814,8 +797,8 @@ export default function SecretManager() {
           role="status"
           className={`fixed bottom-4 right-4 z-50 rounded-md border px-4 py-2.5 text-xs font-medium shadow-xl ${
             toast.kind === 'ok'
-              ? 'border-emerald-500/40 bg-[#14261c] text-emerald-200'
-              : 'border-red-500/40 bg-[#2a1515] text-red-200'
+              ? 'border-success/40 bg-success/10 text-success'
+              : 'border-error/40 bg-error/10 text-error'
           }`}
         >
           {toast.text}
@@ -913,7 +896,7 @@ function SecretEditorModal({
             />
           )}
           {preview.hasRefs && (
-            <p className={`mt-1 font-mono text-[11px] ${preview.unresolved.length ? 'text-[#ff8080]' : 'text-neon-cyan'}`}>
+            <p className={`mt-1 font-mono text-[11px] ${preview.unresolved.length ? 'text-error' : 'text-neon-cyan'}`}>
               {preview.unresolved.length
                 ? `Unresolved ref: ${preview.unresolved.join(', ')}`
                 : `Resolved preview: ${preview.resolved}`}
@@ -988,7 +971,7 @@ function HistoryModal({
                 <span className="text-pm-mute">{formatTime(h.updatedAt)}</span>
                 <span className="text-pm-mute">by {h.actor}</span>
               </div>
-              <p className="mt-1.5 break-all font-mono text-emerald-300">{showAll ? h.value || '(empty)' : '••••••••••••'}</p>
+              <p className="mt-1.5 break-all font-mono text-success">{showAll ? h.value || '(empty)' : '••••••••••••'}</p>
               {h.comment && <p className="mt-1 text-pm-mute">{h.comment}</p>}
             </div>
             {h.version !== secret.version && (
@@ -1035,7 +1018,7 @@ function ImportEnvModal({
         />
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <label className="flex cursor-pointer items-center gap-2 text-pm-mute">
-            <input type="checkbox" className="accent-[#FF6C37]" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />
+            <input type="checkbox" className="accent-pm-orange" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />
             Overwrite existing keys
           </label>
           <span className="font-mono text-pm-mute">Detected {parsed.length} valid key(s)</span>
@@ -1078,13 +1061,13 @@ function CompareEnvironmentsView({
   }, [project.secrets, folderPath]);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-pm-border bg-pm-panel">
+    <div className="overflow-x-auto rounded-[10px] border border-outline-variant bg-surface-lowest">
       <div className="border-b border-pm-border px-4 py-2.5 text-xs text-pm-mute">
         Comparing folder <span className="font-mono text-white">{folderPath}</span> across {project.environments.length} environment(s)
       </div>
       <table className="w-full border-collapse text-left text-xs">
         <thead>
-          <tr className="border-b border-pm-border bg-[#242424] font-mono text-[11px] uppercase text-pm-mute">
+          <tr className="border-b border-pm-border bg-surface-container font-mono text-[11px] uppercase text-pm-mute">
             <th className="px-3 py-2.5">Secret Key</th>
             {project.environments.map((e) => (
               <th key={e.slug} className="px-3 py-2.5">
@@ -1112,7 +1095,7 @@ function CompareEnvironmentsView({
                         <button
                           type="button"
                           onClick={() => onEditSecret(found)}
-                          className="inline-flex items-center gap-1.5 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300 hover:bg-emerald-500/25"
+                          className="inline-flex items-center gap-1.5 rounded bg-success/15 px-2 py-0.5 font-mono text-[11px] text-success hover:bg-success/25"
                         >
                           <span>Set (v{found.version})</span>
                         </button>
@@ -1120,7 +1103,7 @@ function CompareEnvironmentsView({
                         <button
                           type="button"
                           onClick={() => onAddMissing(env.slug, key)}
-                          className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] text-amber-300 hover:bg-amber-500/25"
+                          className="inline-flex items-center gap-1 rounded bg-warning/15 px-2 py-0.5 font-mono text-[11px] text-warning hover:bg-warning/25"
                         >
                           Missing · + Add
                         </button>
@@ -1163,10 +1146,10 @@ function AuditLogsView({ project }: { project: SecretProject }) {
           className="pm-input w-56 text-xs"
         />
       </div>
-      <div className="overflow-x-auto rounded-lg border border-pm-border bg-pm-panel">
+      <div className="overflow-x-auto rounded-[10px] border border-outline-variant bg-surface-lowest">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-pm-border bg-[#242424] font-mono text-[11px] uppercase text-pm-mute">
+            <tr className="border-b border-pm-border bg-surface-container font-mono text-[11px] uppercase text-pm-mute">
               <th className="px-3 py-2">Timestamp</th>
               <th className="px-3 py-2">Action</th>
               <th className="px-3 py-2">Scope</th>

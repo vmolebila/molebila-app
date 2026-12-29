@@ -2,20 +2,27 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPT
 export const METHODS: Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 
 export const METHOD_COLORS: Record<Method, string> = {
-  GET: '#0CBB52',
-  POST: '#FFB400',
-  PUT: '#3B82F6',
-  PATCH: '#A78BFA',
-  DELETE: '#F93E3E',
-  HEAD: '#6BDD9A',
-  OPTIONS: '#F472B6',
+  GET: 'rgb(var(--c-success))',
+  POST: 'rgb(var(--c-warning))',
+  PUT: 'rgb(var(--c-accent))',
+  PATCH: 'rgb(var(--c-primary-container))',
+  DELETE: 'rgb(var(--c-error))',
+  HEAD: 'rgb(var(--c-success))',
+  OPTIONS: 'rgb(var(--c-on-surface-variant))',
 };
 
+/** Form-data value kind (Postman style). Missing = text. */
+export type FieldType = 'text' | 'json' | 'file';
 export interface KV {
   id: string;
   key: string;
   value: string;
   enabled: boolean;
+  /** form-data only. For 'file' rows `value` holds the file name. */
+  type?: FieldType;
+  fileMime?: string;
+  /** base64 content of the chosen file. Kept in memory only, never persisted. */
+  fileData?: string;
 }
 
 export type AuthType = 'none' | 'bearer' | 'basic' | 'apikey';

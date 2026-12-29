@@ -12,6 +12,7 @@ export interface SidebarActions {
   onDeleteCollection: (c: Doc) => void;
   onDuplicateCollection: (c: Doc) => void;
   onExportCollection: (c: Doc) => void;
+  onExportFolder: (c: Doc, folder: Doc) => void;
   onVariables: (c: Doc) => void;
   onAddRequest: (c: Doc, folderId: string | null) => void;
   onAddFolder: (c: Doc, parentId: string | null) => void;
@@ -69,7 +70,7 @@ const CollectionNode = memo(
           const fOpen = searching || !collapsed.has(it.id);
           return (
             <li key={it.id} role="treeitem" aria-expanded={fOpen}>
-              <div className="group flex items-center gap-1 pr-1 hover:bg-white/5" style={pad} data-node={nodeKey(id, it.id)}>
+              <div className="group mx-2 flex items-center gap-1 rounded-[10px] pr-1 hover:bg-surface-container" style={pad} data-node={nodeKey(id, it.id)}>
                 <button onClick={() => toggle(it.id)} className="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-left text-[13px]" data-testid={`folder-${it.name}`}>
                   <span aria-hidden="true" className="w-3 text-[10px] text-pm-mute">{fOpen ? '▾' : '▸'}</span>
                   <span aria-hidden="true">📁</span>
@@ -82,6 +83,7 @@ const CollectionNode = memo(
                     { label: 'Add folder', onClick: () => a.onAddFolder(c, it.id) },
                     { label: 'Rename', onClick: () => a.onRenameItem(c, it) },
                     { label: 'Duplicate', onClick: () => a.onDuplicateItem(c, it) },
+                    { label: 'Export', onClick: () => a.onExportFolder(c, it) },
                     { label: 'Delete', onClick: () => a.onDeleteItem(c, it), danger: true },
                   ]}
                 />
@@ -93,9 +95,9 @@ const CollectionNode = memo(
         const sel = it.id === activeItemId;
         return (
           <li key={it.id} role="treeitem" aria-selected={sel}>
-            <div className={`group flex items-center gap-1 pr-1 hover:bg-white/5 ${sel ? 'bg-white/10' : ''}`} style={pad} data-node={nodeKey(id, it.id)} data-active={sel || undefined}>
+            <div className={`group mx-2 flex items-center gap-1 rounded-[10px] border pr-1 ${sel ? 'border-outline-variant bg-surface-lowest' : 'border-transparent hover:bg-surface-container'}`} style={pad} data-node={nodeKey(id, it.id)} data-active={sel || undefined}>
               <button onClick={() => a.onOpen(c, it)} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left text-[13px]" data-testid={`request-${it.name}`}>
-                <span className="w-9 shrink-0 text-right"><MethodBadge method={String(it.request?.method ?? 'GET').toUpperCase()} /></span>
+                <span className="w-9 shrink-0"><MethodBadge method={String(it.request?.method ?? 'GET').toUpperCase()} /></span>
                 <span className="truncate">{it.name}</span>
               </button>
               <ActionMenu
@@ -113,10 +115,10 @@ const CollectionNode = memo(
 
     return (
       <li role="treeitem" aria-expanded={open} data-testid={`collection-${c.info.name}`} data-active={active || undefined}>
-        <div className={`group flex items-center gap-1 border-l-2 px-1 hover:bg-white/5 ${active ? 'border-pm-orange' : 'border-transparent'}`} data-node={nodeKey(id)}>
+        <div className={`group mx-2 flex items-center gap-1 rounded-[10px] px-1 hover:bg-surface-container ${active ? 'bg-secondary-container/50' : ''}`} data-node={nodeKey(id)}>
           <button onClick={() => toggle(id)} className="flex min-w-0 flex-1 items-center gap-1.5 px-1 py-1.5 text-left text-[13px] font-medium" data-testid={`collection-toggle-${c.info.name}`}>
             <span aria-hidden="true" className="w-3 text-[10px] text-pm-mute">{open ? '▾' : '▸'}</span>
-            <span className={`truncate ${active ? 'text-white' : ''}`}>{c.info.name}</span>
+            <span className={`truncate ${active ? 'text-pm-text' : ''}`}>{c.info.name}</span>
             {active && <span aria-hidden="true" title="Contains the active request" className="ml-1 h-1.5 w-1.5 shrink-0 rounded-full bg-pm-orange" />}
           </button>
           <ActionMenu
@@ -166,6 +168,7 @@ export default function Sidebar({ collections, warnings, loading, activeLocation
       onDeleteCollection: call('onDeleteCollection'),
       onDuplicateCollection: call('onDuplicateCollection'),
       onExportCollection: call('onExportCollection'),
+      onExportFolder: call('onExportFolder'),
       onVariables: call('onVariables'),
       onAddRequest: call('onAddRequest'),
       onAddFolder: call('onAddFolder'),
@@ -237,7 +240,7 @@ export default function Sidebar({ collections, warnings, loading, activeLocation
           </button>
         )}
       </div>
-      <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-pm-mute">Collections</div>
+      <div className="px-4 pb-1 pt-3 text-[12px] font-medium text-pm-mute">Collections</div>
       <div ref={treeRef} className="pm-scroll min-h-0 flex-1 overflow-y-auto pb-4">
         {loading && <p className="p-3 text-xs text-pm-mute">Loading…</p>}
         {!loading && collections.length === 0 && (
@@ -267,7 +270,7 @@ export default function Sidebar({ collections, warnings, loading, activeLocation
           })}
         </ul>
         {warnings.length > 0 && (
-          <div className="m-2 rounded border border-[#FFB400]/40 bg-[#FFB400]/10 p-2 text-[11px] text-[#ffc933]" role="alert" data-testid="load-warnings">
+          <div className="m-2 rounded border border-warning/40 bg-warning/10 p-2 text-[11px] text-warning" role="alert" data-testid="load-warnings">
             {warnings.map((w) => (
               <p key={w}>{w}</p>
             ))}

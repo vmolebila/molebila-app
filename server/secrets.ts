@@ -1,5 +1,4 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import {
@@ -12,7 +11,8 @@ import {
   type SecretProject,
   type SecretProjectSummary,
 } from '../shared/secrets.js';
-import { atomicWriteJson, HttpError, safeJsonFile } from './fsutil.js';
+import { HttpError, isValidId } from './fsutil.js';
+import { asTextStore, type TextStore } from './storage/textStore.js';
 
 interface EncryptedPayload {
   __enc: 1;
@@ -92,7 +92,14 @@ function appendAudit(
 export class SecretStore {
   private keyPromise: Promise<Buffer> | null = null;
 
-  constructor(private dir: string) {}
+  private store: TextStore;
+  constructor(dir: string | TextStore) {
+    this.store = asTextStore(dir);
+  }
+  private nameOf(id: string): string {
+    if (!isValidId(id)) throw new HttpError(400, 'Invalid id.');
+    return `${id}.json`;
+  }
 
   private async getKey(): Promise<Buffer> {
     if (this.keyPromise) return this.keyPromise;
@@ -101,32 +108,22 @@ export class SecretStore {
       if (envKey && envKey.trim()) {
         return createHash('sha256').update(envKey.trim()).digest();
       }
-      await mkdir(this.dir, { recursive: true });
-      const keyFile = path.join(this.dir, '.master.key');
       try {
-        const hex = (await readFile(keyFile, 'utf8')).trim();
+        const hex = ((await this.store.get('.master.key')) ?? '').trim();
         if (/^[0-9a-f]{64}$/i.test(hex)) return Buffer.from(hex, 'hex');
       } catch {
         /* generate new key */
       }
       const key = randomBytes(32);
-      await writeFile(keyFile, key.toString('hex'), { encoding: 'utf8', mode: 0o600 });
+      await this.store.put('.master.key', key.toString('hex'));
       return key;
     })();
     return this.keyPromise;
   }
 
   private async readProject(id: string): Promise<SecretProject> {
-    const file = safeJsonFile(this.dir, id);
-    let raw: string;
-    try {
-      raw = await readFile(file, 'utf8');
-    } catch (e: unknown) {
-      if ((e as NodeJS.ErrnoException)?.code === 'ENOENT') {
-        throw new HttpError(404, 'Secret project not found.');
-      }
-      throw e;
-    }
+    const raw = await this.store.get(this.nameOf(id));
+    if (raw === undefined) throw new HttpError(404, 'Secret project not found.');
     const parsed = JSON.parse(raw);
     const key = await this.getKey();
     const secrets: SecretItem[] = Array.isArray(parsed.secrets)
@@ -158,7 +155,7 @@ export class SecretStore {
   }
 
   private async writeProject(project: SecretProject): Promise<SecretProject> {
-    const file = safeJsonFile(this.dir, project.id);
+    const file = this.nameOf(project.id);
     const key = await this.getKey();
     project.updatedAt = nowIso();
     project.secretCount = project.secrets.length;
@@ -174,18 +171,12 @@ export class SecretStore {
         })),
       })),
     };
-    await atomicWriteJson(file, stored);
+    await this.store.put(file, JSON.stringify(stored, null, 2));
     return project;
   }
 
   async listProjects(): Promise<SecretProjectSummary[]> {
-    let entries: string[];
-    try {
-      entries = await readdir(this.dir);
-    } catch (e: unknown) {
-      if ((e as NodeJS.ErrnoException)?.code === 'ENOENT') return [];
-      throw e;
-    }
+    const entries = (await this.store.list()).map((e) => e.name).filter((n) => !n.includes('/'));
     const summaries: SecretProjectSummary[] = [];
     for (const entry of entries) {
       if (!entry.endsWith('.json')) continue;
@@ -257,16 +248,9 @@ export class SecretStore {
   }
 
   async deleteProject(id: string): Promise<void> {
-    const file = safeJsonFile(this.dir, id);
-    try {
-      await readFile(file, 'utf8');
-    } catch (e: unknown) {
-      if ((e as NodeJS.ErrnoException)?.code === 'ENOENT') {
-        throw new HttpError(404, 'Secret project not found.');
-      }
-      throw e;
-    }
-    await rm(file, { force: true });
+    const name = this.nameOf(id);
+    if ((await this.store.get(name)) === undefined) throw new HttpError(404, 'Secret project not found.');
+    await this.store.remove(name);
   }
 
   async addEnvironment(projectId: string, name: string, rawSlug?: string, actor = 'local-user'): Promise<SecretProject> {

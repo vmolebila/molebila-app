@@ -143,7 +143,7 @@ describe('console OTP sender', () => {
 describe('config', () => {
   it('defaults, DATA_DIR, DATA_ROOT fallback and validation', () => {
     const c = loadConfig({}, '/app');
-    expect(c).toMatchObject({ authMode: 'multi', storageProvider: 'local', dataDir: '/app/data', otpSender: 'console', host: '127.0.0.1' });
+    expect(c).toMatchObject({ authMode: 'multi', storageProvider: 'sqlite', dataDir: '/app/data', otpSender: 'console', host: '127.0.0.1' });
     expect(loadConfig({ DATA_DIR: '/data' }, '/app').dataDir).toBe('/data');
     expect(loadConfig({ DATA_ROOT: 'x' }, '/app').dataDir).toBe('/app/x');
     expect(() => loadConfig({ AUTH_MODE: 'nope' })).toThrow();
@@ -154,7 +154,7 @@ describe('config', () => {
     expect(() => loadConfig({ PORT: 'x' })).toThrow();
   });
   it('unknown storage provider fails with the supported list', () => {
-    expect(() => createStorageProvider({ provider: 's3', dataDir: '/x', maxDocBytes: 1 })).toThrow(/Supported: local/);
+    expect(() => createStorageProvider({ provider: 's3', dataDir: '/x', maxDocBytes: 1 })).toThrow(/Supported: sqlite, local/);
   });
 });
 

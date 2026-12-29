@@ -1,6 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { asTextStore, type TextStore } from '../../storage/textStore.js';
 
 export interface ConnectionSecrets {
   password?: string;
@@ -17,37 +16,27 @@ interface EncryptedBlob {
 }
 
 /**
- * Local encrypted credential vault using AES-256-GCM and a 0600 master key file.
+ * Local encrypted credential vault using AES-256-GCM. The master key is kept next to the data (a 0600 file or a database row).
  * Secrets are never returned to the browser or written to logs.
  */
 export class CredentialVault {
   private key: Buffer;
-
-  constructor(private readonly dir: string) {
-    mkdirSync(dir, { recursive: true });
+  private readonly store: TextStore;
+  constructor(dir: string | TextStore) {
+    this.store = asTextStore(dir);
     this.key = this.loadOrCreateMasterKey();
   }
-
   private loadOrCreateMasterKey(): Buffer {
-    const keyPath = path.join(this.dir, '.master.key');
     const envSecret = process.env.LITEDBA_MASTER_KEY || process.env.MOLEBILA_MASTER_KEY;
     if (envSecret) {
       return createHash('sha256').update(envSecret, 'utf8').digest();
     }
-    if (existsSync(keyPath)) {
-      const raw = readFileSync(keyPath, 'utf8').trim();
-      return Buffer.from(raw, 'hex');
-    }
+    const saved = this.store.getSync('.master.key');
+    if (saved !== undefined) return Buffer.from(saved.trim(), 'hex');
     const generated = randomBytes(32);
-    writeFileSync(keyPath, generated.toString('hex'), { mode: 0o600 });
-    try {
-      chmodSync(keyPath, 0o600);
-    } catch {
-      // Ignore chmod errors on platforms that do not support POSIX modes.
-    }
+    this.store.putSync('.master.key', generated.toString('hex'));
     return generated;
   }
-
   encrypt(secrets: ConnectionSecrets): string {
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', this.key, iv);

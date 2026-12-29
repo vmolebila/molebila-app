@@ -73,27 +73,18 @@ test('register, sign in with a code, work in TEST API, sign out, and stay isolat
   expect(await page.evaluate(async () => (await fetch('/api/collections')).status)).toBe(401);
 });
 
-test('landing greeting shows the signed-in user name (same as the header) and never "Vadli"', async ({ page }) => {
+test('shell shows the signed-in user name in the sidebar and top bar', async ({ page }) => {
   await registerAndSignIn(page, 'Nurvadli');
-  await page.goto(BASE);
-  const g = page.getByTestId('greeting');
-  await expect(g).toHaveAttribute('aria-label', /^Selamat (pagi|siang|sore|malam), Nurvadli\.$/);
-  await expect(g).toContainText('Nurvadli');
-  // The old hardcoded name ("…, Vadli.") is gone; "Nurvadli" only contains it in lower case.
-  expect(await g.getAttribute('aria-label')).not.toMatch(/, Vadli\./);
-  await expect(page.getByTestId('account-name')).toHaveText('Nurvadli');
+  await expect(page.getByTestId('shell-user')).toContainText('Nurvadli');
   await page.goto(`${BASE}/test-api`);
   await expect(page.getByTestId('account-name')).toHaveText('Nurvadli');
 });
-
-test('landing greeting renders markup in a name as plain text', async ({ page }) => {
+test('a name with markup is rendered as plain text', async ({ page }) => {
   await registerAndSignIn(page, '<img src=x onerror="window.__xss=1">');
-  await page.goto(BASE);
-  await expect(page.getByTestId('greeting')).toContainText('<img src=x');
+  await expect(page.getByTestId('shell-user')).toContainText('<img src=x');
   expect(await page.evaluate(() => (window as any).__xss)).toBeUndefined();
-  expect(await page.getByTestId('greeting').locator('img').count()).toBe(0);
+  expect(await page.getByTestId('shell-user').locator('img').count()).toBe(0);
 });
-
 test('TEST API header: gear and username dropdowns (click, keyboard, ARIA, outside click, one at a time)', async ({ page }) => {
   await registerAndSignIn(page, 'Nurvadli');
   await page.goto(`${BASE}/test-api`);
@@ -122,7 +113,7 @@ test('TEST API header: gear and username dropdowns (click, keyboard, ARIA, outsi
   await account.click();
   await expect(settingsMenu).toHaveCount(0);
   await expect(gear).toHaveAttribute('aria-expanded', 'false');
-  await expect(accountMenu.getByRole('menuitem')).toHaveText(['Sign out']);
+  await expect(accountMenu.getByRole('menuitem')).toHaveText(['Account Settings', 'Sign Out']);
 
   // Click outside closes.
   await page.getByTestId('test-api-page').click({ position: { x: 300, y: 400 } });
@@ -154,7 +145,7 @@ test('TEST API header: gear and username dropdowns (click, keyboard, ARIA, outsi
   await page.getByTestId('settings-open').click();
   await expect(page.getByTestId('settings-dialog')).toBeVisible();
   await expect(settingsMenu).toHaveCount(0);
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
 
   // "Download my data" downloads the same zip as before; the menu closes after selecting.
   await gear.click();

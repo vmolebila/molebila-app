@@ -4,6 +4,8 @@ export interface DropdownItem {
   id: string;
   label: string;
   onSelect: () => void;
+  /** Optional leading icon. */
+  icon?: ReactNode;
 }
 
 /** Fired when a dropdown opens, so every other dropdown closes (only one open at a time). */
@@ -22,6 +24,9 @@ export function Dropdown({
   testId,
   triggerTestId,
   align = 'right',
+  placement = 'bottom',
+  className = '',
+  menuClassName = '',
 }: {
   /** Accessible name of the trigger button. */
   label: string;
@@ -32,6 +37,12 @@ export function Dropdown({
   /** Defaults to `${testId}-trigger`. */
   triggerTestId?: string;
   align?: 'left' | 'right';
+  /** Open below (default) or above the trigger. */
+  placement?: 'bottom' | 'top';
+  /** Extra classes for the wrapper (e.g. `w-full`). */
+  className?: string;
+  /** Extra classes for the floating menu (e.g. `min-w-full`). */
+  menuClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -95,7 +106,7 @@ export function Dropdown({
   };
 
   return (
-    <div ref={rootRef} className="relative" data-testid={testId}>
+    <div ref={rootRef} className={`relative ${className}`} data-testid={testId}>
       <button
         ref={triggerRef}
         type="button"
@@ -117,7 +128,7 @@ export function Dropdown({
           aria-label={label}
           onKeyDown={onMenuKey}
           data-testid={`${testId}-menu`}
-          className={`absolute top-full z-50 mt-1 min-w-[12rem] max-w-[calc(100vw-1rem)] rounded border border-pm-border bg-pm-panel py-1 text-[12px] text-pm-text shadow-2xl ${align === 'right' ? 'right-0' : 'left-0'}`}
+          className={`absolute ${placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'} z-50 min-w-[12rem] max-w-[calc(100vw-1rem)] rounded-[10px] border border-outline-variant bg-surface-lowest py-1 text-[12px] text-pm-text shadow-2xl ${align === 'right' ? 'right-0' : 'left-0'} ${menuClassName}`}
         >
           {items.map((it, i) => (
             <button
@@ -133,9 +144,10 @@ export function Dropdown({
                 close(true);
                 it.onSelect();
               }}
-              className="block w-full truncate px-3 py-1.5 text-left hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pm-orange"
+              className="flex w-full items-center gap-3 truncate px-3 py-1.5 text-left hover:bg-surface-container focus:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pm-orange"
             >
-              {it.label}
+              {it.icon}
+              <span className="truncate">{it.label}</span>
             </button>
           ))}
         </div>

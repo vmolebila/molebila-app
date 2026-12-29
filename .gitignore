@@ -9,3 +9,4 @@ playwright-report
 .tmp-*.log
 .tmp-e2e-accounts
 .tmp-smoke
+.tmp-tests

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "e40f35a2-bee6-4c8d-86d3-2b366c995e24",
+    "name": "Analytics",
+    "source": {
+      "kind": "dbeaver",
+      "projectName": "Analytics",
+      "importedAt": 1798276784812
+    },
+    "settings": {
+      "defaultRowLimit": 500,
+      "autoRefreshSec": 5
+    },
+    "createdAt": 1798276784812,
+    "updatedAt": 1798276784812
+  },
+  "folders": [],
+  "connections": [
+    {
+      "id": "3a62e670-0843-4016-bbb8-68594b502d29",
+      "projectId": "e40f35a2-bee6-4c8d-86d3-2b366c995e24",
+      "folderId": null,
+      "name": "Warehouse",
+      "driver": "postgresql",
+      "envType": "dev",
+      "color": "#22d3ee",
+      "confirmBeforeWrite": false,
+      "readOnly": false,
+      "disabled": false,
+      "secretsEnc": null,
+      "createdAt": 1798276784812,
+      "updatedAt": 1798276784812,
+      "originalDriver": "postgresql/postgres-jdbc",
+      "host": "dwh.internal",
+      "port": 5432,
+      "database": "dwh",
+      "username": "analyst",
+      "raw": {
+        "provider": "postgresql",
+        "driver": "postgres-jdbc",
+        "name": "Warehouse",
+        "configuration": {
+          "host": "dwh.internal",
+          "database": "dwh",
+          "type": "dev",
+          "user": "analyst"
+        }
+      },
+      "source": {
+        "dbeaverId": "postgres-jdbc-warehouse",
+        "dbeaverProject": "Analytics"
+      }
+    }
+  ],
+  "scripts": []
+}

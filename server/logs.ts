@@ -1,8 +1,7 @@
-import { appendFile, mkdir, readdir, readFile, rm } from 'node:fs/promises';
-import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
-import { HttpError, atomicWriteJson, isValidId } from './fsutil.js';
+import { HttpError, isValidId } from './fsutil.js';
+import { asTextStore, type TextStore } from './storage/textStore.js';
 import { redactEntry, type RedactContext } from './redact.js';
 import type { LoggingSettings } from './settings.js';
 
@@ -180,13 +179,13 @@ interface Stored {
  * All operations are serialized through a queue.
  */
 export class LogStore {
-  readonly dir: string;
+  private store: TextStore;
   private items: Stored[] | null = null;
   private queue: Promise<unknown> = Promise.resolve();
   warnings: string[] = [];
 
-  constructor(dir: string, private settings: () => Promise<LoggingSettings>) {
-    this.dir = path.resolve(dir);
+  constructor(dir: string | TextStore, private settings: () => Promise<LoggingSettings>) {
+    this.store = asTextStore(dir);
   }
 
   private run<T>(fn: () => Promise<T>): Promise<T> {
@@ -196,11 +195,7 @@ export class LogStore {
   }
 
   private async segments(): Promise<string[]> {
-    try {
-      return (await readdir(this.dir)).filter((n) => SEG_RE.test(n)).sort();
-    } catch {
-      return [];
-    }
+    return (await this.store.list()).map((e) => e.name).filter((n) => SEG_RE.test(n)).sort();
   }
 
   private async load(): Promise<Stored[]> {
@@ -208,8 +203,7 @@ export class LogStore {
     const items: Stored[] = [];
     this.warnings = [];
     for (const seg of await this.segments()) {
-      const file = path.join(this.dir, seg);
-      const text = await readFile(file, 'utf8');
+      const text = (await this.store.get(seg)) ?? '';
       const lines = text.split('\n');
       let bad = 0;
       for (const line of lines) {
@@ -228,7 +222,7 @@ export class LogStore {
         this.warnings.push(w);
       }
       // Make sure the next append starts on a fresh line even after a torn write.
-      if (text.length && !text.endsWith('\n')) await appendFile(file, '\n');
+      if (text.length && !text.endsWith('\n')) await this.store.append(seg, '\n');
     }
     items.sort((a, b) => a.entry.timestamp.localeCompare(b.entry.timestamp));
     this.items = items;
@@ -251,9 +245,8 @@ export class LogStore {
   private async rewrite(segs: Set<string>, items: Stored[]) {
     for (const seg of segs) {
       const lines = items.filter((i) => i.seg === seg).map((i) => JSON.stringify(i.entry));
-      const file = path.join(this.dir, seg);
-      if (lines.length === 0) await rm(file, { force: true });
-      else await atomicWriteJson(file, lines.join('\n') + '\n');
+      if (lines.length === 0) await this.store.remove(seg);
+      else await this.store.put(seg, lines.join('\n') + '\n');
     }
   }
 
@@ -274,10 +267,9 @@ export class LogStore {
       const s = await this.settings();
       if (!s.enabled) return false;
       const items = await this.load();
-      await mkdir(this.dir, { recursive: true });
       const seg = await this.currentSegment(items);
       const line = JSON.stringify(entry);
-      await appendFile(path.join(this.dir, seg), line + '\n', 'utf8');
+      await this.store.append(seg, line + '\n');
       items.push({ entry, seg, bytes: Buffer.byteLength(line) + 1 });
       await this.prune(items, s);
       return true;
@@ -319,7 +311,7 @@ export class LogStore {
 
   clear(): Promise<void> {
     return this.run(async () => {
-      for (const seg of await this.segments()) await rm(path.join(this.dir, seg), { force: true });
+      for (const seg of await this.segments()) await this.store.remove(seg);
       this.items = [];
     });
   }
@@ -327,15 +319,14 @@ export class LogStore {
   /** Replace the whole log (import "replace" / rollback). Entries are rewritten into fresh segments. */
   replaceAll(entries: LogEntry[]): Promise<void> {
     return this.run(async () => {
-      for (const seg of await this.segments()) await rm(path.join(this.dir, seg), { force: true });
+      for (const seg of await this.segments()) await this.store.remove(seg);
       const sorted = [...entries].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
       const items: Stored[] = [];
-      if (sorted.length) await mkdir(this.dir, { recursive: true });
       for (let i = 0; i < sorted.length; i += SEGMENT_LINES) {
         const seg = this.segName(i / SEGMENT_LINES + 1);
         const chunk = sorted.slice(i, i + SEGMENT_LINES);
         const lines = chunk.map((e) => JSON.stringify(e));
-        await atomicWriteJson(path.join(this.dir, seg), lines.join('\n') + '\n');
+        await this.store.put(seg, lines.join('\n') + '\n');
         chunk.forEach((e, j) => items.push({ entry: e, seg, bytes: Buffer.byteLength(lines[j]) + 1 }));
       }
       this.items = items;

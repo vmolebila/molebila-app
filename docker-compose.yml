@@ -6,7 +6,7 @@ services:
       - "3000:3000"
     environment:
       DATA_DIR: /data
-      STORAGE_PROVIDER: local
+      STORAGE_PROVIDER: sqlite
       AUTH_MODE: multi
       # Required in production: 32+ random characters (for example: openssl rand -hex 32).
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}

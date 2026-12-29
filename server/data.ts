@@ -1,11 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
-import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import type { CollectionPort } from './collections.js';
 import { GLOBALS_ID, validateEnvironment, type EnvironmentPort } from './environments.js';
-import { HttpError, atomicWriteJson, isValidId } from './fsutil.js';
+import { HttpError, isValidId } from './fsutil.js';
+import { asTextStore, type TextStore } from './storage/textStore.js';
 import { LogStore, isLogEntry, type LogEntry } from './logs.js';
 import { validateCollection } from './postman.js';
 import { scrubSecrets } from './redact.js';
@@ -34,7 +33,8 @@ export interface DataStores {
   settings: SettingsPort;
   workspace: WorkspacePort;
   logs: LogStore;
-  backupsDir: string;
+  /** Pre-import snapshots: a folder path (single-user files) or a text store (database). */
+  backupsDir: string | TextStore;
 }
 
 export interface DataState {
@@ -538,33 +538,24 @@ async function writeState(s: DataStores, from: DataState, to: DataState, tick: (
   }
 }
 
-export async function listBackups(dir: string) {
-  let names: string[] = [];
-  try {
-    names = await readdir(dir);
-  } catch {
-    return [];
-  }
+export async function listBackups(dir: string | TextStore) {
   const out = [];
-  for (const n of names) {
-    if (!n.endsWith('.json')) continue;
-    const id = n.slice(0, -5);
+  for (const e of await asTextStore(dir).list()) {
+    if (!e.name.endsWith('.json') || e.name.includes('/')) continue;
+    const id = e.name.slice(0, -5);
     if (!BACKUP_ID_RE.test(id)) continue;
-    const st = await stat(path.join(dir, n));
-    out.push({ id, name: n, createdAt: st.mtime.toISOString(), size: st.size });
+    out.push({ id, name: e.name, createdAt: new Date(e.mtimeMs).toISOString(), size: e.size });
   }
   return out.sort((a, b) => b.name.localeCompare(a.name));
 }
-
 export async function writeSnapshot(s: DataStores, state: DataState, now = new Date()): Promise<string> {
-  await mkdir(s.backupsDir, { recursive: true });
+  const store = asTextStore(s.backupsDir);
   const id = `pre-import-${stamp(now)}-${String(now.getMilliseconds()).padStart(3, '0')}`;
-  await atomicWriteJson(path.join(s.backupsDir, `${id}.json`), JSON.stringify(makeBundle(state, [...DATA_TYPES], true, now), null, 2));
-  const all = (await listBackups(s.backupsDir)).filter((b) => b.id.startsWith('pre-import-'));
-  for (const old of all.slice(KEEP_BACKUPS)) await rm(path.join(s.backupsDir, old.name), { force: true });
+  await store.put(`${id}.json`, JSON.stringify(makeBundle(state, [...DATA_TYPES], true, now), null, 2));
+  const all = (await listBackups(store)).filter((b) => b.id.startsWith('pre-import-'));
+  for (const old of all.slice(KEEP_BACKUPS)) await store.remove(old.name);
   return id;
 }
-
 export async function applyImport(s: DataStores, parsed: Parsed, opts: ApplyOptions, hooks: ApplyHooks = {}) {
   if (!STRATEGIES.includes(opts.strategy)) throw new HttpError(400, 'Unknown import strategy.');
   if (opts.strategy === 'replace' && opts.confirm !== 'REPLACE') throw new HttpError(400, 'Type REPLACE to confirm replacing everything included in the file.');
@@ -613,13 +604,9 @@ function decodeFiles(body: Obj): ImportFile[] {
 async function parsedFromRequest(s: DataStores, body: Obj): Promise<Parsed> {
   if (typeof body.backupId === 'string') {
     if (!BACKUP_ID_RE.test(body.backupId)) throw new HttpError(400, 'Invalid backup id.');
-    let data: Buffer;
-    try {
-      data = await readFile(path.join(s.backupsDir, `${body.backupId}.json`));
-    } catch {
-      throw new HttpError(404, 'Backup not found.');
-    }
-    return parseImport([{ name: `${body.backupId}.json`, data }]);
+    const text = await asTextStore(s.backupsDir).get(`${body.backupId}.json`);
+    if (text === undefined) throw new HttpError(404, 'Backup not found.');
+    return parseImport([{ name: `${body.backupId}.json`, data: Buffer.from(text, 'utf8') }]);
   }
   const files = decodeFiles(body);
   const text = typeof body.text === 'string' ? body.text : undefined;
@@ -666,30 +653,23 @@ export function dataRouter(s: DataStores, hooks: ApplyHooks = {}): Router {
   }));
 
   r.get('/backups', h(async (_req, res) => void res.json({ backups: await listBackups(s.backupsDir) })));
-  const backupFile = (id: string) => {
+  const backupName = (id: string) => {
     if (!BACKUP_ID_RE.test(id)) throw new HttpError(400, 'Invalid backup id.');
-    return path.join(s.backupsDir, `${id}.json`);
+    return `${id}.json`;
   };
   r.get('/backups/:id/download', h(async (req, res) => {
-    const file = backupFile(String(req.params.id));
-    let data: Buffer;
-    try {
-      data = await readFile(file);
-    } catch {
-      throw new HttpError(404, 'Backup not found.');
-    }
+    const name = backupName(String(req.params.id));
+    const data = await asTextStore(s.backupsDir).get(name);
+    if (data === undefined) throw new HttpError(404, 'Backup not found.');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(file)}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
     res.send(data);
   }));
   r.delete('/backups/:id', h(async (req, res) => {
-    const file = backupFile(String(req.params.id));
-    try {
-      await stat(file);
-    } catch {
-      throw new HttpError(404, 'Backup not found.');
-    }
-    await rm(file, { force: true });
+    const name = backupName(String(req.params.id));
+    const store = asTextStore(s.backupsDir);
+    if ((await store.get(name)) === undefined) throw new HttpError(404, 'Backup not found.');
+    await store.remove(name);
     res.status(204).end();
   }));
   r.post('/backups/:id/restore', h(async (req, res) => {

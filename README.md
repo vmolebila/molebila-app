@@ -1,6 +1,6 @@
 # molebila
 
-Local, futuristic dashboard for Vadli. The first (and currently only) menu is **TEST API**, a Postman-style playground running on your machine.
+Local, futuristic dashboard for Vadli. Menus: **TEST API** (a Postman-style playground), **Secret Manager**, **Code Review**, **Lite DBA** and **Task** (to-do, kanban, Jira and Bitbucket). Everything runs on your machine.
 
 ## Run
 
@@ -85,6 +85,49 @@ The server binds to `127.0.0.1` by default. It is a local HTTP proxy, so don't e
   - Uploads are capped at 50 MB.
   - Ids are sanitized.
 
+## Lite DBA: projects and DBeaver import
+
+Lite DBA (`/lite-dba`) groups connections, folders, saved scripts and query history into **projects**. Use the project switcher in the header to pick, add, rename or delete a project. `Default Workspace` always exists. Deleting a project keeps a backup in `data/litedba/backups/`.
+
+**Import DBeaver** (header, or `⇪ DBeaver` in the navigator) imports DBeaver Community projects:
+
+- Accepted inputs: `data-sources.json` (plus the optional `data-sources-*.json` and `project-metadata.json`), a zip of a project folder or of a whole workspace (`workspace6/`), or a `.dbp` export (File → Export → DBeaver → Project). Several files can be selected at once.
+- Where DBeaver keeps projects: `~/Library/DBeaverData/workspace6/<Project>/.dbeaver/` (macOS), `%APPDATA%\DBeaverData\workspace6\` (Windows), `~/.local/share/DBeaverData/workspace6/` (Linux).
+- Each DBeaver project becomes one Lite DBA project. You see a preview (counts, warnings, ignored files) before anything is written.
+- Imported: connections (PostgreSQL, MySQL/MariaDB, SQLite), folders (nested), connection type (dev/test/prod and custom types) with colour and confirm-before-write, read-only flag, SSH tunnel settings, SSL mode, driver properties, and `Scripts/**/*.sql` with their default connection.
+- Other drivers (Oracle, SQL Server, …) are imported **disabled** with an `Unsupported: <driver>` badge.
+- **Passwords are not imported.** `credentials-config.json` is never read. Recent DBeaver versions also keep the username there, so it may be missing too. Connections show **Password needed**, and a click opens the edit dialog.
+- Re-import: matched by DBeaver project name and connection id. Matched connections are updated, and they keep their Lite DBA id and any password you entered. Connections that are no longer in the file are kept. Importing the same file twice changes nothing.
+- Limits: 25 MB upload, 100 MB unpacked, 10,000 archive entries, 10 MB per file.
+
+## Task: to-do, kanban, Jira and Bitbucket
+Task (`/task`) is a personal to-do and a tracker for dev work. Spec: `.kiro/specs/task/`.
+- **Tasks:** title, description, status, priority, due date, labels, subtasks (one level), checklist and comments. Tasks live in **Project → Folder → List** (the sidebar). `Pribadi / Inbox` always exists. Deleting a project, folder or list moves its tasks to Inbox.
+- **Status:** To Do, Doing and Done by default, plus your own statuses (Settings → Status). Every status has a category (To Do, Doing, Done) and the category decides what counts as finished (overdue checks, reminders, counts). Jira statuses are used as they are.
+- **Views:** list (group-by, windowed above 300 rows), kanban (drag and drop, or Space / arrows / Enter on a focused card) and a month calendar (drag a local task to a day to change its due date). Search (`/`), filters (status, category, priority, assignee, label, source, due date, archive), sort and group-by run in the browser. `N` adds a task. View, filters and sort are remembered per user.
+- **Date and period filter:** the *Periode* button picks a date, a range or a period, and only **Terapkan** applies it. Quick choices: Hari ini, 7 / 30 hari terakhir, Periode ini / lalu / depan, Bulan ini / lalu. A period starts on a day of the month you set in Settings → Umum (*Periode dimulai tanggal*, 1 to 28): with 14, "Periode ini" runs from the 14th of this month to the 13th of the next one (start day 1 = the calendar month). Relative choices follow the date, so "Periode ini" is right again tomorrow.
+- **What counts as a task's activity in the period:** created, changed (by you, or in Jira), comment, commit and pull request (the ones linked from Bitbucket), and optionally the due date (off by default, because it is a plan, not work done). Each task lists *why* it is shown (for example "Diubah · 16 Des", "Commit ×2 · 6 Okt"). The period filter works with the other filters, the board, the calendar and *Ekspor CSV*.
+- **Bell:** a bell on the Task page and on the landing page shows reminders (due soon, overdue) and sync events (new Jira task, status change, new or merged pull request). Reminders are checked while one of those pages is open (on load, every minute, when the tab becomes visible). There is no background process and no email.
+- **CSV:** *Ekspor CSV* exports the current filter or all tasks. It is built in the browser (UTF-8 with BOM, RFC 4180, a leading `=`, `+`, `-`, `@` is prefixed with `'`). Comments and tokens are never exported.
+### Jira (read-only, one way)
+Settings → Jira: site URL (`https://<site>.atlassian.net`), account email, an API token, a JQL (default `assignee = currentUser() AND resolution = Unresolved ORDER BY updated DESC`), and auto sync with an interval (5 to 120 min, default 15).
+- The app only sends `GET` requests to Jira. Tasks are matched by issue key. Title, description, status, priority, due date, assignee, Jira labels, Jira subtasks and Jira comments are read-only. Local labels, checklist, local subtasks, local comments, a local note, list and rank stay yours. A Jira card cannot change column.
+- *Sync* runs Jira, then Bitbucket. Auto sync runs in the browser while the Task page is open and the tab is visible. A failed run changes nothing and shows the error. Issues that leave the JQL result are archived and marked "Tidak lagi di Jira", never deleted, and come back when they return. Deleting a Jira task locally does not stop it from coming back: archive it instead.
+- Limits: 2,000 issues per run, 15 s per request, 5 MB per response. A search that hits the cap does not archive anything.
+- Jira comments load when you open a task (at most every 5 minutes).
+### Bitbucket (read-only)
+Settings → Bitbucket: workspace slug, account email, an API token, and the repositories to watch ("Muat repository" lists them). Use a Bitbucket **API token** (Basic auth with your Atlassian email) with the scopes `read:user:bitbucket`, `read:repository:bitbucket` and `read:pullrequest:bitbucket`. App passwords are deprecated by Atlassian.
+- Pull requests and branches whose title or branch name contains a Jira key of one of your Jira tasks are linked to that task: state, author, reviewers (✓ = approved), branches, and commits (only of linked pull requests). Local tasks get no links.
+- Runs read only what changed since the last run, except that a **full** run happens on the first run, after 24 hours, when a new Jira task appears, and when the workspace or repository choice changes.
+### Tokens and safety
+- Tokens are typed in Task's own Settings (Jira and Bitbucket each have one). They are **not** read from Secret Manager. A token is stored encrypted (AES-256-GCM) in `data/task/credentials.json`; the key is `TASK_MASTER_KEY` when that environment variable is set, otherwise a random key in `data/task/.master.key` (mode 0600). A key file next to the data protects against casual reading, not against someone who can read the whole folder, and a backup of the folder contains both. Set `TASK_MASTER_KEY` to keep the key elsewhere (if the key is lost or changed, type the token again).
+- The token is never shown again, never returned by any API (settings only say `hasToken`), never logged and never exported. The field in Settings stays empty: leave it blank to keep the stored token, type a new one to replace it, or use *Hapus token* (this also switches that sync off). A token cannot contain spaces.
+- Older settings that pointed at a Secret Manager entry lose that link: type the token once in Settings.
+- The server only calls `https://<site>.atlassian.net` (Jira), `https://api.bitbucket.org` (Bitbucket) and, for local mock servers in tests, `127.0.0.1` / `localhost`. Redirects to another host are blocked. Remote text is converted to plain text, never HTML.
+### Files
+`data/task/` (per user in multi-user mode): `tasks.json`, `structure.json`, `settings.json` (settings and local statuses), `credentials.json` (encrypted tokens) and `.master.key`, `notifications.json` (newest 200), `jira-state.json` (last sync, Jira statuses), `bitbucket-state.json`. Written atomically (mode 0600). A file that cannot be read is copied to `*.corrupt.bak` and left alone, and a file from a newer version is never overwritten.
+### API
+All routes are under `/api/task` and local-only: `GET /bootstrap`, `/tasks`, `/tasks/:id`, `/tasks/:id/move`, `/tasks/:id/comments`, `/structure/:kind`, `PUT /statuses`, `/settings`, `/notifications`, `POST /reminders/check`, `POST /sync`, `/jira/test`, `/jira/sync`, `GET /jira/tasks/:id/comments`, `POST /bitbucket/test`, `GET /bitbucket/repos`.
 ## Accounts, login and per-user storage
 By default (`AUTH_MODE=multi`) the app asks you to sign in. Anyone can register with name, email, phone (E.164, e.g. `+628123456789`) and expertise. There is no password: you enter your email, receive a 6-digit code (valid 10 minutes, single use, 5 attempts) and get a session. Each user has a private folder with their own collections, environments, globals, settings, workspace and request log. Set `AUTH_MODE=off` to run the old single-user app (no login, old folder layout, `DATA_ROOT`/`DATA_DIR` as before).
 
@@ -95,10 +138,10 @@ In development the code is printed in the server console (`OTP_SENDER=console`).
 |---|---|---|
 | `AUTH_MODE` | `multi` | `multi` = accounts, `off` = single user, as before |
 | `DATA_DIR` | `./data` | Data root (`DATA_ROOT` is accepted as a fallback). Use `/data` in Docker |
-| `STORAGE_PROVIDER` | `local` | Only `local` exists; others are listed in an error if you try them |
+| `STORAGE_PROVIDER` | `sqlite` | `sqlite` keeps users, collections, environments, globals, settings and workspaces in `DATA_DIR/molebila.db` (built-in `node:sqlite`, Node 22.13+). `local` is the old JSON-file layout. On the first start with `sqlite`, existing JSON files are copied in, verified and deleted. Logs, secrets, Task, Code Review, Lite DBA and Inspector data still live in files under `DATA_DIR/users/<id>/` |
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | Bind address and first port (`AUTH_MODE=off` always binds 127.0.0.1) |
 | `AUTH_SECRET` | random per start | 32+ chars. Signs sessions and hashes codes. **Set it in production**, otherwise sessions reset on restart |
-| `SESSION_TTL_HOURS` | `12` | Session lifetime |
+| `SESSION_TTL_HOURS` | `168` (1 week) | Session lifetime. The session cookie survives browser restarts. |
 | `OTP_SENDER` | `console` | `console` or `smtp` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | | For `smtp`. Port defaults to 587 (465 when `SMTP_SECURE=true`). Credentials are only sent over TLS |
 | `PHONE_REGEX` | E.164 | Replaces the phone rule, e.g. `^08\d{8,11}$` |
@@ -110,40 +153,25 @@ In development the code is printed in the server console (`OTP_SENDER=console`).
 
 If `DATA_DIR` does not exist it is created. If it is not writable the server stops with a message saying so.
 
-### Folder structure
-```
-${DATA_DIR}/
-  _system/
-    users-index.json       email -> userId (rebuildable)
-    schema-version.json
-  users/<userId>/          usr_<20 hex>; never the email
-    profile.json           name, email, phoneNo, expertise, createdAt, updatedAt
-    auth.json              hashed one-time code state, session revocation (sensitive, never exported)
-    preferences.json       per-user settings
-    globals.json           global variables
-    workspace.json         auto-saved tabs
-    collections/<slug>--<id>.json
-    environments/<slug>--<id>.json
-    logs/, backups/        local working data (not exported)
-```
-Every JSON file has `schemaVersion`, is pretty-printed, and is written atomically. The `<id>` is the source of truth; the `<slug>` is only a label. Details: `.kiro/specs/user-accounts/design.md`.
-
+### Where the data is
+Everything is in one SQLite file, `${DATA_DIR}/molebila.db` (built-in `node:sqlite`, so Node 22.13+; no extra install). Tables: `users`, `user_docs` (login state, preferences, workspace, globals), `docs` (collections and environments, one JSON document each) and `kv` (named documents of the apps: request logs, import backups, Task, Secret Manager, Code Review, Lite DBA, Inspector, and their encryption keys). Documents keep their old JSON shape and `schemaVersion`.
+**First start after upgrading:** old JSON files (`users/<id>/profile.json`, `collections/`, `environments/`, `logs/`, `task/`, `secrets/`, ...) are copied into the database, read back and compared, and only then deleted. Anything that could not be copied (a corrupt file, a binary file such as an old `litedba.sqlite*.migrated.bak`) stays on disk and is listed in a warning. In `AUTH_MODE=off` the old single-user folders (`data/collections`, `data/environments`, `data/settings.json`, `data/workspace.json`, `data/logs`, `data/task`, ...) are moved into the local account the same way.
+`STORAGE_PROVIDER=local` still selects the old file layout (used by the test-suite and as a fallback); it is not migrated back.
 ### Backup and restore
-- **Everything:** copy the `DATA_DIR` folder (for a perfectly consistent copy, stop the app first). Restore by putting it back. If `users-index.json` is lost or stale it is rebuilt at start, or run `npm run cli -- rebuild-index`.
+- **Everything:** stop the app and copy `DATA_DIR/molebila.db` (with `molebila.db-wal` and `molebila.db-shm` if they exist), or the whole folder. Restore by putting it back.
 - **One user, in the app:** **Download my data** (top right) gives a `.zip` with `manifest.json` (app version, schema version, time, SHA-256 of every file), profile, preferences, globals, collections and environments. `auth.json` is never included.
 - **One user, import:** `POST /api/account/import?strategy=skip|overwrite|duplicate` with the zip as the request body (signed in), or `npm run cli -- import-user <userId|email> file.zip --strategy skip`. The archive is fully validated first and applied all-or-nothing. `skip` keeps existing ids, `overwrite` replaces same ids and preferences, `duplicate` imports everything under new ids. Identity (userId, email) is never imported.
 - **One collection:** the sidebar export/import (standalone Postman JSON) still works per user.
 
 CLI (run `npm run build:server` first; uses the same env vars):
 ```bash
-npm run cli -- rebuild-index
 npm run cli -- export-user you@example.com --out you.zip
 npm run cli -- import-user you@example.com you.zip --strategy overwrite
 npm run cli -- migrate-legacy you@example.com [--from ./data] [--dry-run]
 ```
 
 ### Upgrading from the single-user layout
-Old data in `data/collections`, `data/environments`, `data/settings.json`, `data/workspace.json` has no owner. Start the app, register your account, then run `npm run cli -- migrate-legacy you@example.com`. It copies the data into your folder (nothing is deleted or overwritten; running it again is harmless) and writes `_system/legacy-migrated.json`. If you had set `DATA_DIR` to the old collections folder, change it to the data root first.
+Old data in `data/collections`, `data/environments`, `data/settings.json`, `data/workspace.json` has no owner. Start the app, register your account, then run `npm run cli -- migrate-legacy you@example.com`. It copies the data into your account (nothing is deleted or overwritten; running it again is harmless) and records that in the database. If you had set `DATA_DIR` to the old collections folder, change it to the data root first.
 
 ### Docker
 ```bash
@@ -153,20 +181,9 @@ docker compose up --build        # http://localhost:3000, data in the "molebila-
 The image runs as the non-root `node` user with `DATA_DIR=/data` (a volume). For a bind mount (`./data:/data`) the folder must be writable by uid 1000. Serve it under another host name with `ALLOWED_HOSTS`, and behind HTTPS keep `COOKIE_SECURE=true` and set `TRUST_PROXY=true`. `.dockerignore` keeps your local `data/` out of the image.
 **Warning:** the TEST API proxy can call any address the server can reach. Do not expose a multi-user instance on a network where that matters.
 
-## Data folders (single-user mode, `AUTH_MODE=off`)
+## Single-user mode (`AUTH_MODE=off`)
+No login. One implicit local account stores everything in `${DATA_ROOT:-./data}/molebila.db`, exactly like one user of the multi-user app. Old single-user files in that folder (`collections/`, `environments/`, `settings.json`, `workspace.json`, `logs/`, `backups/`, `secrets/`, `code-review/`, `litedba/`, `task/`, `inspector/`) are moved into the database on the first start (see "Where the data is").
 
-```
-data/
-  collections/<id>.json      Postman Collection v2.1
-  environments/<id>.json     Postman Environment (_postman_variable_scope: environment)
-  environments/globals.json  Postman Globals (_postman_variable_scope: globals)
-  workspace.json             auto-saved TEST API session (+ workspace.json.bak if a corrupted file was found)
-  settings.json              app settings (auto-save into collection, request-log settings)
-  logs/seg-NNNNNN.jsonl      request log, JSON Lines, rotating 200-line segments
-  backups/pre-import-*.json  snapshots taken before Overwrite/Replace imports (newest 10)
-```
-
-Files are written atomically (temp file + rename). Ids are sanitized (`[A-Za-z0-9_-]`, no path traversal). No database is used.
 
 ## Test
 
@@ -182,15 +199,17 @@ E2E uses a throwaway data folder at `.tmp-e2e/data`, so your real `data/` is nev
 
 ```
 server/     Express (TypeScript): multiUser.ts, config.ts, cli.ts, auth/, storage/, userScope.ts, transfer.ts, legacyMigration.ts, app.ts, proxy.ts, cors.ts, collections.ts, environments.ts, workspace.ts,
-            settings.ts, logs.ts, redact.ts, data.ts (export/import/backups), fsutil.ts
+            settings.ts, logs.ts, redact.ts, data.ts (export/import/backups), fsutil.ts,
+            task/ (store, router, reminders, sync, net, crypto, jira/, bitbucket/)
 shared/     code used by server AND browser: resolver.ts ({{variables}}), workspace.ts (snapshot schema),
-            outgoing.ts (normalized outgoing request), curl.ts (cURL builder), curlParse.ts (cURL import parser)
+            outgoing.ts (normalized outgoing request), curl.ts (cURL builder), curlParse.ts (cURL import parser),
+            task.ts, taskQuery.ts, taskCsv.ts, taskCalendar.ts, taskNet.ts (Task menu: types, filter/sort, CSV, host rules)
 src/        React + Vite + Tailwind
   menus.ts           menu registry (drives landing grid + router)
-  pages/             Landing.tsx, TestApi.tsx
-  components/        RequestBuilder, ResponsePanel, Sidebar, CorsPanel, VarInput, Environments, Modals, ...
+  pages/             Landing.tsx, TestApi.tsx, Task.tsx (and the other menus)
+  components/        RequestBuilder, ResponsePanel, Sidebar, CorsPanel, VarInput, Environments, Modals, ..., task/ (Task menu)
   lib/               autosave.ts, session.ts, api.ts, postman.ts, kv.ts, tree.ts, ...
-tests/      Vitest suites + fixtures (Postman collection/environment)
+tests/      Vitest suites + fixtures (Postman collection/environment); helpers/ has local mock Jira and Bitbucket servers
 e2e/        Playwright specs, mock-server.mjs, start-app.mjs
 docs/       ASSUMPTIONS.md
 .kiro/      specs (molebila, autosave-environments) and steering

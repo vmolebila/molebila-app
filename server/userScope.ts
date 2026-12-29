@@ -10,8 +10,13 @@ import { isValidId, makeCollection, newId, validateCollection } from './postman.
 import { proxyRouter, type ScopeLoader } from './proxy.js';
 import { SecretStore, secretsRouter } from './secrets.js';
 import { CodeReviewStore, codeReviewRouter } from './codeReview.js';
-import { LiteDbaStore } from './litedba/storage/sqliteStore.js';
+import { LiteDbaJsonStore } from './litedba/storage/jsonStore.js';
 import { liteDbaRouter } from './litedba/api/router.js';
+import { TaskStore } from './task/store.js';
+import { taskRouter } from './task/router.js';
+import { InspectorStore } from './inspector/store.js';
+import { inspectorRouter } from './inspector/router.js';
+import { taskDeps } from './task/deps.js';
 import { defaults, mergeSettings, normalizeSettings, settingsRouter, type AppSettings, type SettingsPort } from './settings.js';
 import type { Obj, StorageProvider } from './storage/types.js';
 import { workspaceRouter, type WorkspacePort } from './workspace.js';
@@ -317,17 +322,18 @@ export interface UserScope {
 
 /** Everything one user can reach through `/api`, bound to that user's repositories. */
 export function createUserScope(storage: StorageProvider, userId: string): UserScope {
-  if (!storage.workDir) throw new Error(`Storage provider "${storage.name}" must implement workDir() for logs and import snapshots.`);
   const collections = new UserCollections(storage, userId);
   const environments = new UserEnvironments(storage, userId);
   const settings = new UserSettings(storage, userId);
   const workspace = new UserWorkspace(storage, userId);
-  const logs = new LogStore(storage.workDir(userId, 'logs'), () => settings.logging());
+  const logs = new LogStore(storage.textStore(userId, 'logs'), () => settings.logging());
   const logger = makeLogger(logs, () => settings.logging());
-  const backupsDir = storage.workDir(userId, 'backups');
-  const secretStore = new SecretStore(storage.workDir(userId, 'secrets'));
-  const codeReviewStore = new CodeReviewStore(storage.workDir(userId, 'code-review'));
-  const liteDbaStore = new LiteDbaStore(storage.workDir(userId, 'litedba'));
+  const backupsDir = storage.textStore(userId, 'backups');
+  const secretStore = new SecretStore(storage.textStore(userId, 'secrets'));
+  const codeReviewStore = new CodeReviewStore(storage.textStore(userId, 'code-review'));
+  const liteDbaStore = new LiteDbaJsonStore(storage.textStore(userId, 'litedba'));
+  const taskStore = new TaskStore(storage.textStore(userId, 'task'));
+  const inspectorStore = new InspectorStore(storage.textStore(userId, 'inspector'));
 
   const loadScopes: ScopeLoader = async (body) => {
     const [env, globals, col] = await Promise.all([
@@ -351,6 +357,8 @@ export function createUserScope(storage: StorageProvider, userId: string): UserS
   router.use('/secrets', secretsRouter(secretStore));
   router.use('/code-review', codeReviewRouter(codeReviewStore));
   router.use('/litedba', liteDbaRouter(liteDbaStore));
+  router.use('/task', taskRouter(taskStore, taskDeps(taskStore)));
+  router.use('/inspector', inspectorRouter(inspectorStore));
   return { userId, router };
 }
 

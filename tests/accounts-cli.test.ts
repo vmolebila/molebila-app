@@ -9,7 +9,7 @@ import { tmpDataDir } from './accountsHelper.js';
 const person = { name: 'Ada', email: 'ada@example.com', phoneNo: '+628123456789', expertise: 'Math' };
 const run = async (dir: string, args: string[]) => {
   const out: string[] = [];
-  const code = await runCli(args, { DATA_DIR: dir }, (s) => out.push(s));
+  const code = await runCli(args, { DATA_DIR: dir, STORAGE_PROVIDER: 'local' }, (s) => out.push(s));
   return { code, out: out.join('\n') };
 };
 

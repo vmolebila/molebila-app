@@ -17,6 +17,9 @@ export interface KV {
   key: string;
   value: string;
   enabled?: boolean;
+  type?: string;
+  fileMime?: string;
+  fileData?: string;
 }
 export interface BodySpec {
   mode?: 'none' | 'raw' | 'urlencoded' | 'formdata';
@@ -81,10 +84,17 @@ export function prepare(req: ProxyRequest): Prepared {
     body = Buffer.from(b.text, 'utf8');
   } else if (b.mode === 'formdata') {
     const boundary = '----molebila' + randomBytes(12).toString('hex');
-    const parts = b.fields.map(
-      (x) => `--${boundary}\r\nContent-Disposition: form-data; name="${x.key.replace(/["\r\n]/g, '_')}"\r\n\r\n${x.value}\r\n`,
-    );
-    body = Buffer.from(parts.join('') + `--${boundary}--\r\n`);
+    const esc = (s: string) => s.replace(/["\r\n]/g, '_');
+    const parts: Buffer[] = [];
+    for (const x of b.fields) {
+      if (x.file) {
+        parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${esc(x.key)}"; filename="${esc(x.file.name)}"\r\nContent-Type: ${x.file.mime.replace(/[\r\n]/g, '')}\r\n\r\n`), Buffer.from(x.file.data, 'base64'), Buffer.from('\r\n'));
+      } else {
+        const ct = x.contentType ? `Content-Type: ${x.contentType}\r\n` : '';
+        parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${esc(x.key)}"\r\n${ct}\r\n${x.value}\r\n`));
+      }
+    }
+    body = Buffer.concat([...parts, Buffer.from(`--${boundary}--\r\n`)]);
     if (!has(headers, 'content-type')) headers['Content-Type'] = `multipart/form-data; boundary=${boundary}`;
   }
 

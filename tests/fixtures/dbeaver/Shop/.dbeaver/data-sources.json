@@ -1,0 +1,72 @@
+{
+  "folders": {
+    "Prod": {},
+    "Prod/EU": { "parent": "Prod", "description": "EU region" },
+    "Local": {}
+  },
+  "connection-types": {
+    "dev": { "name": "Development", "color": "255,255,255", "auto-commit": true, "confirm-execute": false },
+    "prod": { "name": "Production", "color": "247,159,129", "auto-commit": false, "confirm-execute": true },
+    "staging-custom": { "name": "Staging", "color": "120,200,80", "confirm-execute": true }
+  },
+  "connections": {
+    "postgres-jdbc-shop-main": {
+      "provider": "postgresql",
+      "driver": "postgres-jdbc",
+      "name": "Shop PG (EU)",
+      "save-password": true,
+      "read-only": true,
+      "folder": "Prod/EU",
+      "configuration": {
+        "host": "pg.eu.internal",
+        "port": "5433",
+        "database": "shop",
+        "url": "jdbc:postgresql://pg.eu.internal:5433/shop",
+        "configurationType": "MANUAL",
+        "type": "prod",
+        "auth-model": "native",
+        "password": "fake-pass-in-datasources",
+        "provider-properties": { "@dbeaver-show-non-default-db@": "true" },
+        "user-properties": { "ApplicationName": "molebila-test", "secretToken": "fake-pass-prop" },
+        "handlers": {
+          "ssh_tunnel": {
+            "type": "TUNNEL",
+            "enabled": true,
+            "save-password": true,
+            "properties": { "host": "bastion.eu", "port": 2222, "authType": "PUBLIC_KEY", "keyPath": "/Users/test/.ssh/id_ed25519", "passphrase": "fake-pass-ssh" }
+          },
+          "postgre_ssl": {
+            "type": "CONFIG",
+            "enabled": true,
+            "properties": { "sslMode": "verify-full", "ssl.root.cert": "/certs/root.crt" }
+          }
+        }
+      }
+    },
+    "mysql8-orders": {
+      "provider": "mysql",
+      "driver": "mysql8",
+      "name": "Orders MySQL",
+      "folder": "Prod",
+      "configuration": {
+        "url": "jdbc:mysql://orders.db:3307/orders?useSSL=false",
+        "configurationType": "URL",
+        "type": "staging-custom",
+        "user": "orders_ro"
+      }
+    },
+    "sqlite-local": {
+      "provider": "generic",
+      "driver": "sqlite_jdbc",
+      "name": "Local cache",
+      "folder": "Local",
+      "configuration": { "database": "/tmp/cache.sqlite", "url": "jdbc:sqlite:/tmp/cache.sqlite", "type": "dev" }
+    },
+    "oracle-legacy": {
+      "provider": "oracle",
+      "driver": "oracle_thin",
+      "name": "Legacy Oracle",
+      "configuration": { "host": "ora.internal", "port": "1521", "database": "ORCL", "type": "prod" }
+    }
+  }
+}

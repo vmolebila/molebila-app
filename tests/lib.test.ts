@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { dayPart, greetingText, pickSubline, SUBLINES } from '../src/lib/greeting';
 import { displayName } from '../src/lib/user';
 import { mkKV, paramsFromUrl, splitUrl, urlFromParams } from '../src/lib/kv';
 import { draftToItem, itemToDraft, newDraft } from '../src/lib/postman';
@@ -11,36 +10,15 @@ import { menus } from '../src/menus';
 
 const fixture = JSON.parse(readFileSync(path.join(__dirname, 'fixtures', 'sample.postman_collection.json'), 'utf8'));
 
-describe('greeting', () => {
-  it.each([
-    [0, 'malam'], [3, 'malam'], [4, 'pagi'], [10, 'pagi'], [11, 'siang'], [14, 'siang'], [15, 'sore'], [17, 'sore'], [18, 'malam'], [23, 'malam'],
-  ])('hour %i -> %s', (h, w) => {
-    expect(dayPart(h as number)).toBe(w);
-  });
-  it('addresses the signed-in user by name, never a hardcoded one', () => {
-    for (let h = 0; h < 24; h++) expect(greetingText(new Date(2026, 0, 1, h), 'Nurvadli')).toMatch(/^Selamat (pagi|siang|sore|malam), Nurvadli\.$/);
-    expect(greetingText(new Date(2026, 0, 1, 7), '  Nurvadli  ')).toBe('Selamat pagi, Nurvadli.');
-  });
-  it('uses the neutral form without a name', () => {
-    expect(greetingText(new Date(2026, 0, 1, 7), null)).toBe('Selamat pagi.');
-    expect(greetingText(new Date(2026, 0, 1, 21), '   ')).toBe('Selamat malam.');
-  });
-  it('keeps markup as plain text (React renders it as a text node)', () => {
-    expect(greetingText(new Date(2026, 0, 1, 7), '<img src=x onerror=alert(1)>')).toBe('Selamat pagi, <img src=x onerror=alert(1)>.');
-  });
-  it('picks a sub-line from the list', () => {
-    expect(SUBLINES).toContain(pickSubline());
-    expect(pickSubline(() => 0.9999999)).toBe(SUBLINES[SUBLINES.length - 1]);
-  });
-});
-
 describe('menus registry', () => {
-  it('contains TEST API, Secret Manager, Code Review, and Lite DBA menus', () => {
-    expect(menus).toHaveLength(4);
+  it('contains TEST API, Secret Manager, Code Review, Lite DBA, Task, and Server Monitoring menus', () => {
+    expect(menus).toHaveLength(6);
     expect(menus[0]).toMatchObject({ id: 'test-api', title: 'TEST API', route: '/test-api' });
     expect(menus[1]).toMatchObject({ id: 'secret-manager', title: 'Secret Manager', route: '/secret-manager' });
     expect(menus[2]).toMatchObject({ id: 'code-review', title: 'Code Review', route: '/code-review' });
     expect(menus[3]).toMatchObject({ id: 'lite-dba', title: 'Lite DBA', route: '/lite-dba' });
+    expect(menus[4]).toMatchObject({ id: 'task', title: 'Task', route: '/task' });
+    expect(menus[5]).toMatchObject({ id: 'server-monitoring', title: 'Server Monitoring', route: '/server-monitoring' });
   });
 });
 

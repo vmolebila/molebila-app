@@ -33,7 +33,7 @@ test('create an environment in the manager; mock receives resolved URL, query, h
   await expect(page.getByTestId('secret-note')).toContainText('plain text');
   await page.getByTestId('env-save').click();
   await expect(page.getByTestId('env-item-Local Mock')).toBeVisible();
-  await page.getByTestId('env-close').click();
+  await page.getByTestId('nav-collections').click();
 
   // stored in Postman environment format
   const files = readFileSync(path.join(DATA, 'environments', `${(await page.request.get('/api/environments').then((r) => r.json())).environments[0].id}.json`), 'utf8');
@@ -254,7 +254,7 @@ test('quick look, import a Postman environment (paste), export it, duplicate and
   await page.getByTestId('env-delete').click();
   await page.getByTestId('env-delete-confirm').click();
   await expect(page.getByTestId('env-item-Fixture Env copy')).toHaveCount(0);
-  await page.getByTestId('env-close').click();
+  await page.getByTestId('nav-collections').click();
 
   await selectEnv(page, 'Fixture Env');
   await page.getByTestId('env-quicklook').click();

@@ -20,6 +20,10 @@ export interface KVIn {
   key: string;
   value: string;
   enabled?: boolean;
+  /** form-data only */
+  type?: string;
+  fileMime?: string;
+  fileData?: string;
 }
 export interface OutgoingInput {
   method?: string;
@@ -40,7 +44,15 @@ export type OutBody =
   | { mode: 'none' }
   | { mode: 'raw'; text: string }
   | { mode: 'urlencoded'; fields: { key: string; value: string }[]; text: string }
-  | { mode: 'formdata'; fields: { key: string; value: string }[] };
+  | { mode: 'formdata'; fields: OutFormField[] };
+export interface OutFormField {
+  key: string;
+  value: string;
+  /** Part Content-Type (json fields). */
+  contentType?: string;
+  /** Present for file fields; `value` is then the file name. */
+  file?: { name: string; mime: string; data: string };
+}
 
 export interface OutAuth {
   type: 'none' | 'bearer' | 'basic' | 'apikey';
@@ -166,7 +178,17 @@ export function buildOutgoing(req: OutgoingInput, opts: { lenientUrl?: boolean }
       if (!has('content-type')) headers.push({ key: 'Content-Type', value: 'application/x-www-form-urlencoded', source: 'content-type' });
     } else if (b.mode === 'formdata') {
       // Content-Type with the multipart boundary is added by the sender (proxy) or by curl itself.
-      body = { mode: 'formdata', fields: (b.formdata ?? []).filter((x) => x && x.enabled !== false && x.key).map((x) => ({ key: x.key, value: x.value ?? '' })) };
+      const fields: OutFormField[] = [];
+      for (const x of b.formdata ?? []) {
+        if (!x || x.enabled === false || !x.key) continue;
+        const value = x.value ?? '';
+        if (x.type === 'file') {
+          if (!x.fileData && !lenient) throw new OutgoingError('FILE_MISSING', `Form-data field "${x.key}" has no file. Choose the file again.`);
+          fields.push({ key: x.key, value, file: { name: value || 'file', mime: x.fileMime || 'application/octet-stream', data: x.fileData ?? '' } });
+        } else if (x.type === 'json') fields.push({ key: x.key, value, contentType: 'application/json' });
+        else fields.push({ key: x.key, value });
+      }
+      body = { mode: 'formdata', fields };
     }
   }
 

@@ -40,7 +40,7 @@ test('Export all -> delete a collection and an environment -> import -> preview 
   expect(bundle).toMatchObject({ format: 'molebila-backup', version: 1, secretsIncluded: false, includes: ['collections', 'environments', 'globals', 'settings'] });
   expect(bundle.checksum).toMatch(/^sha256:/);
   expect(text).not.toContain(DUMMY_SECRET); // secrets OFF by default
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
 
   // delete the collection and the environment in the UI
   await page.getByRole('button', { name: 'Collection actions: Backup Col' }).click();
@@ -51,7 +51,7 @@ test('Export all -> delete a collection and an environment -> import -> preview 
   await page.getByTestId('env-item-Mock Env').click();
   await page.getByTestId('env-delete').click();
   await page.getByTestId('env-delete-confirm').click();
-  await page.getByTestId('env-close').click();
+  await page.getByTestId('nav-collections').click();
   await expect(page.getByTestId('env-select').locator('option', { hasText: 'Mock Env' })).toHaveCount(0);
 
   // import
@@ -62,7 +62,7 @@ test('Export all -> delete a collection and an environment -> import -> preview 
   await page.getByTestId('import-apply').click();
   await expect(page.getByTestId('import-result')).toContainText('Import complete');
   await page.getByTestId('import-done').click();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
 
   // back without a page reload, and usable through the restored environment
   await expect(page.getByTestId('collection-Backup Col')).toBeVisible();
@@ -103,7 +103,7 @@ test('Replace requires typing REPLACE; linked tab becomes detached; backups list
   // backups list shows the snapshot
   await expect(page.getByTestId('backup-row')).toHaveCount(1);
   await expect(page.getByTestId('backup-row')).toContainText(/pre-import-\d{8}-\d{6}/);
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
 
   // the open tab was linked to a replaced item: detached, draft kept, page still works
   const tab = page.getByTestId('request-tab').filter({ hasText: 'Echo via env' });
@@ -123,7 +123,7 @@ test('Replace requires typing REPLACE; linked tab becomes detached; backups list
   await page.getByTestId('import-apply').click();
   await expect(page.getByTestId('import-result')).toContainText('Import complete');
   await page.getByTestId('import-done').click();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await expect(page.getByTestId('request-Echo via env')).toBeVisible();
   await expect(page.getByTestId('request-Replaced request')).toHaveCount(0);
   const cols = (await (await request.get('/api/collections')).json()).collections;
@@ -157,7 +157,7 @@ test('Postman-compatible ZIP export -> import round trip', async ({ page, reques
   await page.getByTestId('import-apply').click();
   await expect(page.getByTestId('import-result')).toBeVisible();
   await page.getByTestId('import-done').click();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await expect(page.getByTestId('collection-Backup Col')).toBeVisible();
   const envs = (await (await request.get('/api/environments')).json()).environments;
   expect(envs.map((e: any) => e.id)).toEqual([envId]);

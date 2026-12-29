@@ -123,7 +123,7 @@ test('Settings > Data > Request log: disable logging, then clear log with confir
   await page.getByTestId('log-store-sensitive').check();
   await expect(page.getByTestId('settings-dialog')).toContainText('stored as plain text');
   await page.getByTestId('log-store-sensitive').uncheck();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await page.getByTestId('url-input').fill(`${MOCK}/echo?two=2`);
   await sendAndWait(page);
   await page.getByTestId('logs-btn').click();
@@ -135,7 +135,7 @@ test('Settings > Data > Request log: disable logging, then clear log with confir
   await page.getByTestId('log-enabled').check();
   await page.getByTestId('settings-clear-log').click();
   await page.getByTestId('settings-clear-log-confirm').click();
-  await page.getByRole('dialog', { name: 'Workspace settings' }).getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('nav-collections').click();
   await page.getByTestId('logs-btn').click();
   await expect(rows(page)).toHaveCount(0);
 });

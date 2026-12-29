@@ -1,0 +1,871 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseNode — Test Api</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#3B82F6',
+        'light-success': '#09704F',
+        'light-warning': '#8C5905',
+        'light-primary': '#003E8E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E56B0',
+        'light-on-primary-container': '#BED0FF',
+        'light-secondary': '#4E5E82',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4D4FE',
+        'light-on-secondary-container': '#4B5B7F',
+        'light-tertiary': '#6F2F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#944100',
+        'light-on-tertiary-container': '#FFC4A5',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FF',
+        'light-on-background': '#191B21',
+        'light-surface': '#FAF9FF',
+        'light-surface-dim': '#D9D9E1',
+        'light-surface-bright': '#FAF9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FB',
+        'light-surface-container': '#EDEDF5',
+        'light-surface-container-high': '#E7E7F0',
+        'light-surface-container-highest': '#E2E2EA',
+        'light-on-surface': '#191B21',
+        'light-surface-variant': '#DFE2F0',
+        'light-on-surface-variant': '#434752',
+        'light-outline': '#737783',
+        'light-outline-variant': '#C3C6D4',
+        'light-inverse-surface': '#2E3036',
+        'light-inverse-on-surface': '#F0F0F8',
+        'light-inverse-primary': '#AEC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-success': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-primary': '#AEC6FF',
+        'dark-on-primary': '#002E6C',
+        'dark-primary-container': '#1E56B0',
+        'dark-on-primary-container': '#BED0FF',
+        'dark-secondary': '#B6C6F0',
+        'dark-on-secondary': '#1F3051',
+        'dark-secondary-container': '#364669',
+        'dark-on-secondary-container': '#A5B5DE',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#542200',
+        'dark-tertiary-container': '#944100',
+        'dark-on-tertiary-container': '#FFC4A5',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111319',
+        'dark-on-background': '#E2E2EA',
+        'dark-surface': '#111319',
+        'dark-surface-dim': '#111319',
+        'dark-surface-bright': '#37393F',
+        'dark-surface-container-lowest': '#0C0E14',
+        'dark-surface-container-low': '#191B21',
+        'dark-surface-container': '#1D1F25',
+        'dark-surface-container-high': '#282A30',
+        'dark-surface-container-highest': '#33353B',
+        'dark-on-surface': '#E2E2EA',
+        'dark-surface-variant': '#434752',
+        'dark-on-surface-variant': '#C3C6D4',
+        'dark-outline': '#8D909D',
+        'dark-outline-variant': '#434752',
+        'dark-inverse-surface': '#E2E2EA',
+        'dark-inverse-on-surface': '#2E3036',
+        'dark-inverse-primary': '#255BB5',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'theme-switch': '200ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'theme-switch': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'theme-switch': 'ease-in-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('pulsenode-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-theme-switch ease-theme-switch">
+
+  <div class="min-h-[1024px] w-full flex bg-light-surface dark:bg-dark-surface transition-colors duration-theme-switch ease-theme-switch" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Focused exclusively on Test Api: Collections, Environments, Settings) -->
+    <aside id="app-sidebar" class="min-h-[1024px] w-64 shrink-0 hidden lg:flex flex-col justify-between bg-light-surface-container-low border-r border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant transition-colors duration-theme-switch ease-theme-switch" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md p-gutter-md">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">api</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">PulseNode</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Test Api</span>
+          </div>
+        </div>
+
+        <!-- App-Focused Sidebar Menu: Collections, Environments, Settings -->
+        <nav aria-label="Test Api navigation" class="flex flex-col gap-gutter-xs">
+          <button id="nav-collections" type="button" onclick="switchSidebarSection(&#39;collections&#39;)" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-md">Collections</span>
+            </span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+          </button>
+
+          <button id="nav-environments" type="button" onclick="switchSidebarSection(&#39;environments&#39;)" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+              <span data-design-text-token="label-md">Environments</span>
+            </span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </button>
+
+          <button id="nav-settings" type="button" onclick="switchSidebarSection(&#39;settings&#39;)" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-md">Settings</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+          <!-- Collections Panel -->
+          <div id="sidebar-panel-collections" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between px-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">PulseNode Core API</span>
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" onclick="loadRequest(&#39;health&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-success dark:text-dark-success w-9 shrink-0" data-design-text-token="mono-sm">GET</span>
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="body-sm">Node Health</span>
+              </button>
+
+              <button type="button" onclick="loadRequest(&#39;dispatch&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-warning dark:text-dark-warning w-9 shrink-0" data-design-text-token="mono-sm">POST</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Dispatch Task</span>
+              </button>
+
+              <button type="button" onclick="loadRequest(&#39;logs&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-success dark:text-dark-success w-9 shrink-0" data-design-text-token="mono-sm">GET</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Stream Journal</span>
+              </button>
+
+              <button type="button" onclick="loadRequest(&#39;purge&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-error dark:text-dark-error w-9 shrink-0" data-design-text-token="mono-sm">DEL</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Purge Cache</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between px-gutter-xs pt-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Auth &amp; Webhooks</span>
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" onclick="loadRequest(&#39;token&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-warning dark:text-dark-warning w-9 shrink-0" data-design-text-token="mono-sm">POST</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Issue Bearer Token</span>
+              </button>
+
+              <button type="button" onclick="loadRequest(&#39;webhook&#39;, this)" class="collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary w-9 shrink-0" data-design-text-token="mono-sm">PUT</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Update Webhook</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Environments Panel -->
+          <div id="sidebar-panel-environments" hidden class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Active environment</span>
+            <button type="button" onclick="setEnv(&#39;Production · homelab.local&#39;, this)" class="env-item-btn w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Production</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">https://api.homelab.local</span>
+            </button>
+            <button type="button" onclick="setEnv(&#39;Staging · stage.internal&#39;, this)" class="env-item-btn w-full text-left px-gutter-sm py-gutter-sm rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Staging</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">https://stage.internal</span>
+            </button>
+            <button type="button" onclick="setEnv(&#39;Local · 127.0.0.1:8080&#39;, this)" class="env-item-btn w-full text-left px-gutter-sm py-gutter-sm rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Localhost</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">http://127.0.0.1:8080</span>
+            </button>
+          </div>
+
+          <!-- Settings Panel -->
+          <div id="sidebar-panel-settings" hidden class="flex flex-col gap-gutter-sm px-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Request defaults</span>
+            <div class="flex items-center justify-between py-gutter-xs">
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">SSL verification</span>
+              <span class="font-mono text-mono-sm text-light-success dark:text-dark-success" data-design-text-token="mono-sm">ON</span>
+            </div>
+            <div class="flex items-center justify-between py-gutter-xs">
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Follow redirects</span>
+              <span class="font-mono text-mono-sm text-light-success dark:text-dark-success" data-design-text-token="mono-sm">ON</span>
+            </div>
+            <div class="flex items-center justify-between py-gutter-xs">
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Timeout</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5000 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Profile -->
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <div class="w-8 h-8 rounded-full bg-light-surface-container-high text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface flex items-center justify-center font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">OP</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-sm">Operator</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">homelab.local</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Utility Bar (Shared App Shell) -->
+      <header class="sticky top-0 z-30 h-14 px-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md transition-colors duration-theme-switch ease-theme-switch">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dock_to_right</span>
+          </button>
+
+          <!-- Apps Dropdown Switcher -->
+          <div class="relative" id="apps-dropdown-wrapper">
+            <button id="apps-dropdown-btn" type="button" onclick="toggleAppsMenu()" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">apps</span>
+              <span id="active-app-label" data-design-text-token="label-md">Test Api</span>
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="apps-dropdown-menu" role="menu" aria-labelledby="apps-dropdown-btn" hidden class="absolute left-0 mt-gutter-xs w-64 p-gutter-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-high dark:border-dark-outline-variant shadow-lg z-40 flex flex-col gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Switch app</span>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Server Monitor&#39;, &#39;CPU, memory &amp; node health&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">monitoring</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Server Monitor</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">CPU, memory &amp; node health</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Test Api&#39;, &#39;REST &amp; webhook request runner&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">api</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Test Api</span>
+                  <span class="font-body text-body-sm opacity-80 truncate" data-design-text-token="body-sm">REST &amp; webhook request runner</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Lite-DBA&#39;, &#39;SQL editor &amp; schema explorer&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">database</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Lite-DBA</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">SQL editor &amp; schema explorer</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Task Scheduler&#39;, &#39;Cron jobs &amp; daemon queues&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Task Scheduler</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Cron jobs &amp; daemon queues</span>
+                </div>
+              </button>
+
+              <button type="button" role="menuitem" onclick="selectApp(&#39;Log Explorer&#39;, &#39;Live systemd &amp; journal streams&#39;, this)" class="app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">terminal</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Log Explorer</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Live systemd &amp; journal streams</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">/</span>
+          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Requests</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Dual-Mode Light/Dark Preference Pill -->
+          <div class="inline-flex items-center p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant" role="group" aria-label="Theme preference">
+            <button id="btn-theme-light" type="button" onclick="setTheme(&#39;light&#39;)" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change bg-light-surface-container-lowest text-light-on-surface shadow-sm dark:bg-transparent dark:text-dark-on-surface-variant dark:shadow-none">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">light_mode</span>
+              <span data-design-text-token="label-sm">Light</span>
+            </button>
+            <button id="btn-theme-dark" type="button" onclick="setTheme(&#39;dark&#39;)" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change bg-transparent shadow-none text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface dark:shadow-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">dark_mode</span>
+              <span data-design-text-token="label-sm">Dark</span>
+            </button>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="sendRequest()" aria-label="Re-run request" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Postman-style Request Workbench (No Dashboard, Focused on Recent Open Request) -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- Open Request Tabs Strip + Active Environment Pill -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Open requests">
+            <button type="button" role="tab" aria-selected="true" onclick="loadRequest(&#39;health&#39;, null, this)" class="open-req-tab inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface dark:bg-dark-surface-container-high dark:border-dark-outline-variant dark:text-dark-on-surface transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-light-success dark:text-dark-success" data-design-text-token="mono-sm">GET</span>
+              <span class="font-title text-title-sm" data-design-text-token="title-sm">Node Health</span>
+              <span class="material-symbols-outlined text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">close</span>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" onclick="loadRequest(&#39;dispatch&#39;, null, this)" class="open-req-tab inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-transparent text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-light-warning dark:text-dark-warning" data-design-text-token="mono-sm">POST</span>
+              <span class="font-title text-title-sm" data-design-text-token="title-sm">Dispatch Task</span>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" onclick="loadRequest(&#39;logs&#39;, null, this)" class="open-req-tab inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-transparent text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-light-success dark:text-dark-success" data-design-text-token="mono-sm">GET</span>
+              <span class="font-title text-title-sm" data-design-text-token="title-sm">Stream Journal</span>
+            </button>
+
+            <button type="button" onclick="newBlankRequest()" aria-label="New request tab" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-body-sm text-light-success dark:text-dark-success" aria-hidden="true">dns</span>
+            <span id="active-env-label" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Production · homelab.local</span>
+          </div>
+        </div>
+
+        <!-- Request URL & Method Bar -->
+        <section aria-label="Request builder" class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+            <div class="flex-1 flex items-center rounded border border-light-outline-variant bg-light-surface-container-low dark:border-dark-outline-variant dark:bg-dark-surface-container-lowest overflow-hidden focus-within:ring-2 focus-within:ring-accent">
+              <select id="req-method" aria-label="HTTP method" class="bg-transparent border-0 border-r border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-light-success dark:text-dark-success focus:ring-0">
+                <option value="GET" selected>GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DEL</option>
+              </select>
+              <input id="req-url" type="text" aria-label="Request URL" value="https://api.homelab.local/v1/nodes/prod-eu-01/health?verbose=true&amp;window=5m" class="flex-1 min-w-0 bg-transparent border-0 px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+            </div>
+
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="sendRequest()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change hover:opacity-90">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">send</span>
+                <span data-design-text-token="label-md">Send</span>
+              </button>
+
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="saveRequest()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">bookmark</span>
+                <span id="save-btn-label" data-design-text-token="label-md">Save</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Request Config Tabs -->
+          <div class="flex items-center gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" onclick="switchReqTab(&#39;params&#39;, this)" class="req-cfg-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary dark:border-dark-primary dark:text-dark-primary font-label text-label-md">
+              <span data-design-text-token="label-md">Params (2)</span>
+            </button>
+            <button type="button" onclick="switchReqTab(&#39;headers&#39;, this)" class="req-cfg-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Headers (3)</span>
+            </button>
+            <button type="button" onclick="switchReqTab(&#39;body&#39;, this)" class="req-cfg-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Body</span>
+            </button>
+            <button type="button" onclick="switchReqTab(&#39;auth&#39;, this)" class="req-cfg-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Auth</span>
+            </button>
+          </div>
+
+          <!-- Request Panel: Params -->
+          <div id="req-panel-params" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <th class="py-gutter-xs pr-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant w-8"></th>
+                  <th class="py-gutter-xs pr-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Key</span></th>
+                  <th class="py-gutter-xs pr-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Value</span></th>
+                  <th class="py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Description</span></th>
+                </tr>
+              </thead>
+              <tbody id="params-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md"><input type="checkbox" checked aria-label="Enable verbose param" class="rounded border-light-outline-variant bg-light-surface-container-lowest text-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-primary focus:ring-accent"></td>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">verbose</span></td>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-primary dark:text-dark-primary"><span data-design-text-token="mono-sm">true</span></td>
+                  <td class="py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="body-sm">Include kernel and thermal telemetry</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md"><input type="checkbox" checked aria-label="Enable window param" class="rounded border-light-outline-variant bg-light-surface-container-lowest text-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container dark:text-dark-primary focus:ring-accent"></td>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">window</span></td>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-primary dark:text-dark-primary"><span data-design-text-token="mono-sm">5m</span></td>
+                  <td class="py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="body-sm">Rolling aggregation interval</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Request Panel: Headers -->
+          <div id="req-panel-headers" hidden class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <th class="py-gutter-xs pr-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Header</span></th>
+                  <th class="py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Value</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">Accept</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">application/json</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">X-PulseNode-Client</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">workbench/2.4</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">Authorization</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">Bearer {{pn_token}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Request Panel: Body -->
+          <div id="req-panel-body" hidden>
+            <pre id="req-body-preview" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-words" data-design-text-token="mono-sm">// No request body for GET requests</pre>
+          </div>
+
+          <!-- Request Panel: Auth -->
+          <div id="req-panel-auth" hidden class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Bearer Token inherited from Production environment</span>
+            <span class="font-mono text-mono-sm text-light-success dark:text-dark-success" data-design-text-token="mono-sm">Active</span>
+          </div>
+        </section>
+
+        <!-- Response Pane -->
+        <section aria-label="Response viewer" class="flex-1 p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container-low dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Response</h2>
+              <div class="flex items-center gap-gutter-md">
+                <button type="button" onclick="switchResTab(&#39;body&#39;, this)" class="res-cfg-tab font-label text-label-md text-light-primary dark:text-dark-primary">
+                  <span data-design-text-token="label-md">Body</span>
+                </button>
+                <button type="button" onclick="switchResTab(&#39;headers&#39;, this)" class="res-cfg-tab font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface">
+                  <span data-design-text-token="label-md">Headers (5)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Status / Time / Size Strip -->
+            <div class="flex items-center gap-gutter-md">
+              <span id="res-status-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-success dark:text-dark-success">
+                <span data-design-text-token="mono-sm">200 OK</span>
+              </span>
+              <span id="res-time" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">24 ms</span>
+              <span id="res-size" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1.42 KB</span>
+            </div>
+          </div>
+
+          <!-- Response Body -->
+          <div id="res-panel-body" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <div class="inline-flex items-center p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">Pretty · JSON</span>
+              </div>
+              <span id="res-timestamp" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Received 07:18:04 UTC</span>
+            </div>
+
+            <pre id="res-json-body" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-words">{
+  &#34;status&#34;: &#34;healthy&#34;,
+  &#34;node&#34;: &#34;prod-eu-01&#34;,
+  &#34;region&#34;: &#34;eu-central-1&#34;,
+  &#34;kernel&#34;: &#34;6.8.0-45-generic&#34;,
+  &#34;uptime_sec&#34;: 1571040,
+  &#34;telemetry&#34;: {
+    &#34;cpu_pct&#34;: 34.2,
+    &#34;memory_used_gb&#34;: 11.4,
+    &#34;memory_total_gb&#34;: 32.0,
+    &#34;load_avg&#34;: [0.42, 0.38, 0.31]
+  },
+  &#34;active_tasks&#34;: 2,
+  &#34;checked_at&#34;: &#34;2026-12-26T07:18:04Z&#34;
+}</pre>
+          </div>
+
+          <!-- Response Headers -->
+          <div id="res-panel-headers" hidden class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <th class="py-gutter-xs pr-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Header</span></th>
+                  <th class="py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Value</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">content-type</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">application/json; charset=utf-8</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">x-pulsenode-region</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">eu-central-1</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">x-request-id</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">req_98f2a1c04d</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">cache-control</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">no-store</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="mono-sm">server</span></td>
+                  <td class="py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="mono-sm">pulsenode-edge/2.4</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const apiRequests = {
+      health: {
+        method: 'GET',
+        url: 'https://api.homelab.local/v1/nodes/prod-eu-01/health?verbose=true&window=5m',
+        body: '// No request body for GET requests',
+        status: '200 OK',
+        time: '24 ms',
+        size: '1.42 KB',
+        response: '{\n  "status": "healthy",\n  "node": "prod-eu-01",\n  "region": "eu-central-1",\n  "kernel": "6.8.0-45-generic",\n  "uptime_sec": 1571040,\n  "telemetry": {\n    "cpu_pct": 34.2,\n    "memory_used_gb": 11.4,\n    "memory_total_gb": 32.0,\n    "load_avg": [0.42, 0.38, 0.31]\n  },\n  "active_tasks": 2,\n  "checked_at": "2026-12-26T07:18:04Z"\n}'
+      },
+      dispatch: {
+        method: 'POST',
+        url: 'https://api.homelab.local/v1/tasks/dispatch',
+        body: '{\n  "task": "pg_dump_nightly",\n  "target_node": "prod-eu-01",\n  "priority": "high"\n}',
+        status: '202 Accepted',
+        time: '41 ms',
+        size: '384 B',
+        response: '{\n  "queued": true,\n  "job_id": "job_77c4e91b",\n  "task": "pg_dump_nightly",\n  "node": "prod-eu-01",\n  "estimated_start": "immediate"\n}'
+      },
+      logs: {
+        method: 'GET',
+        url: 'https://api.homelab.local/v1/logs/stream?unit=pulsenode&lines=20',
+        body: '// No request body for GET requests',
+        status: '200 OK',
+        time: '19 ms',
+        size: '2.18 KB',
+        response: '{\n  "unit": "pulsenode.service",\n  "lines": [\n    "07:17:41 systemd[1]: Started pg_dump_nightly.",\n    "07:17:58 pulsenode: eth0 rx 124 Mbps steady.",\n    "07:18:04 pulsenode: health check passed (24ms)."\n  ]\n}'
+      },
+      purge: {
+        method: 'DELETE',
+        url: 'https://api.homelab.local/v1/cache/purge?scope=edge',
+        body: '// No request body for DELETE requests',
+        status: '200 OK',
+        time: '33 ms',
+        size: '210 B',
+        response: '{\n  "purged": true,\n  "scope": "edge",\n  "entries_removed": 148\n}'
+      },
+      token: {
+        method: 'POST',
+        url: 'https://api.homelab.local/v1/auth/token',
+        body: '{\n  "client_id": "pulsenode-cli",\n  "scope": "nodes:read tasks:write"\n}',
+        status: '201 Created',
+        time: '52 ms',
+        size: '512 B',
+        response: '{\n  "token_type": "Bearer",\n  "expires_in": 3600,\n  "scope": "nodes:read tasks:write"\n}'
+      },
+      webhook: {
+        method: 'PUT',
+        url: 'https://api.homelab.local/v1/webhooks/alert',
+        body: '{\n  "url": "https://hooks.homelab.local/alerts",\n  "cpu_threshold_pct": 85\n}',
+        status: '200 OK',
+        time: '29 ms',
+        size: '264 B',
+        response: '{\n  "updated": true,\n  "webhook_id": "wh_04a8",\n  "cpu_threshold_pct": 85\n}'
+      }
+    };
+
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      if (btnLight && btnDark) {
+        btnLight.setAttribute('aria-pressed', String(!isDark));
+        btnDark.setAttribute('aria-pressed', String(isDark));
+      }
+    }
+
+    function setTheme(mode) {
+      if (mode === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      try { localStorage.setItem('pulsenode-theme', mode); } catch (e) {}
+      syncThemeButtons();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      if (!sb) return;
+      sb.classList.toggle('lg:flex');
+      sb.classList.toggle('hidden');
+    }
+
+    function switchSidebarSection(section) {
+      ['collections', 'environments', 'settings'].forEach((s) => {
+        const panel = document.getElementById('sidebar-panel-' + s);
+        const btn = document.getElementById('nav-' + s);
+        if (panel) panel.hidden = s !== section;
+        if (btn) {
+          btn.className = s === section
+            ? 'sidebar-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md transition-colors duration-state-change'
+            : 'sidebar-nav-btn w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container font-label text-label-md transition-colors duration-state-change';
+        }
+      });
+    }
+
+    function loadRequest(key, sidebarBtn, tabBtn) {
+      const data = apiRequests[key];
+      if (!data) return;
+      document.getElementById('req-method').value = data.method;
+      document.getElementById('req-url').value = data.url;
+      document.getElementById('req-body-preview').textContent = data.body;
+      document.getElementById('res-status-badge').querySelector('span').textContent = data.status;
+      document.getElementById('res-time').textContent = data.time;
+      document.getElementById('res-size').textContent = data.size;
+      document.getElementById('res-json-body').textContent = data.response;
+
+      if (sidebarBtn) {
+        document.querySelectorAll('.collection-req-btn').forEach((b) => {
+          b.className = 'collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change';
+        });
+        sidebarBtn.className = 'collection-req-btn w-full text-left px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant flex items-center gap-gutter-sm transition-colors duration-state-change';
+      }
+
+      if (tabBtn) {
+        document.querySelectorAll('.open-req-tab').forEach((t) => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'open-req-tab inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-transparent text-light-on-surface-variant hover:bg-light-surface-container dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container transition-colors duration-state-change';
+        });
+        tabBtn.setAttribute('aria-selected', 'true');
+        tabBtn.className = 'open-req-tab inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface dark:bg-dark-surface-container-high dark:border-dark-outline-variant dark:text-dark-on-surface transition-colors duration-state-change';
+      }
+    }
+
+    function newBlankRequest() {
+      document.getElementById('req-method').value = 'GET';
+      document.getElementById('req-url').value = 'https://api.homelab.local/v1/';
+      document.getElementById('req-body-preview').textContent = '// Enter request payload';
+      document.getElementById('req-url').focus();
+    }
+
+    function switchReqTab(panel, btn) {
+      ['params', 'headers', 'body', 'auth'].forEach((p) => {
+        const el = document.getElementById('req-panel-' + p);
+        if (el) el.hidden = p !== panel;
+      });
+      document.querySelectorAll('.req-cfg-tab').forEach((b) => {
+        b.className = 'req-cfg-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface font-label text-label-md';
+      });
+      if (btn) {
+        btn.className = 'req-cfg-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary dark:border-dark-primary dark:text-dark-primary font-label text-label-md';
+      }
+    }
+
+    function switchResTab(panel, btn) {
+      ['body', 'headers'].forEach((p) => {
+        const el = document.getElementById('res-panel-' + p);
+        if (el) el.hidden = p !== panel;
+      });
+      document.querySelectorAll('.res-cfg-tab').forEach((b) => {
+        b.className = 'res-cfg-tab font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface';
+      });
+      if (btn) {
+        btn.className = 'res-cfg-tab font-label text-label-md text-light-primary dark:text-dark-primary';
+      }
+    }
+
+    function sendRequest() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('res-time').textContent = (18 + (now.getSeconds() % 15)) + ' ms';
+      document.getElementById('res-timestamp').textContent = 'Received ' + pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds()) + ' UTC';
+    }
+
+    function saveRequest() {
+      const lbl = document.getElementById('save-btn-label');
+      if (!lbl) return;
+      lbl.textContent = 'Saved';
+      setTimeout(() => { lbl.textContent = 'Save'; }, 1200);
+    }
+
+    function setEnv(label, el) {
+      document.getElementById('active-env-label').textContent = label;
+      document.querySelectorAll('.env-item-btn').forEach((b) => {
+        b.className = 'env-item-btn w-full text-left px-gutter-sm py-gutter-sm rounded border border-transparent hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex flex-col gap-gutter-xs';
+      });
+      if (el) {
+        el.className = 'env-item-btn w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant dark:bg-dark-surface-container dark:border-dark-outline-variant flex flex-col gap-gutter-xs';
+      }
+    }
+
+    function toggleAppsMenu(forceState) {
+      const menu = document.getElementById('apps-dropdown-menu');
+      const btn = document.getElementById('apps-dropdown-btn');
+      if (!menu || !btn) return;
+      const isOpen = !menu.hidden;
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+      menu.hidden = !nextOpen;
+      btn.setAttribute('aria-expanded', String(nextOpen));
+    }
+
+    function selectApp(name, subtitle, el) {
+      const label = document.getElementById('active-app-label');
+      if (label) label.textContent = name;
+      document.querySelectorAll('.app-menu-item').forEach((item) => {
+        item.className = 'app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container flex items-center gap-gutter-sm transition-colors duration-state-change';
+      });
+      if (el) {
+        el.className = 'app-menu-item w-full text-left px-gutter-sm py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container flex items-center gap-gutter-sm transition-colors duration-state-change';
+      }
+      toggleAppsMenu(false);
+    }
+
+    document.addEventListener('click', (event) => {
+      const wrapper = document.getElementById('apps-dropdown-wrapper');
+      const menu = document.getElementById('apps-dropdown-menu');
+      if (wrapper && menu && !menu.hidden && !wrapper.contains(event.target)) {
+        toggleAppsMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const menu = document.getElementById('apps-dropdown-menu');
+        const btn = document.getElementById('apps-dropdown-btn');
+        if (menu && !menu.hidden) {
+          toggleAppsMenu(false);
+          if (btn) btn.focus();
+        }
+      }
+    });
+
+    syncThemeButtons();
+  </script>
+
+
+</body></html>

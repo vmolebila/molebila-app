@@ -1,0 +1,10 @@
+{
+  "connections": {
+    "mariaDB-bad-url": {
+      "provider": "mysql",
+      "driver": "mariaDB",
+      "name": "Broken URL",
+      "configuration": { "url": "jdbc:mariadb:sequential://h1,h2/db", "configurationType": "URL" }
+    }
+  }
+}

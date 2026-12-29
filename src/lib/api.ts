@@ -101,6 +101,10 @@ export interface SendContext {
  */
 export function buildPayload(d: Draft, ctx: SendContext = { environmentId: null }) {
   const kv = (rows: Draft['headers']) => rows.filter((r) => r.key !== '').map((r) => ({ key: r.key, value: r.value, enabled: r.enabled }));
+  const formKv = (rows: Draft['headers']) =>
+    rows
+      .filter((r) => r.key !== '')
+      .map((r) => ({ key: r.key, value: r.value, enabled: r.enabled, ...(r.type && r.type !== 'text' ? { type: r.type } : {}), ...(r.type === 'file' ? { fileMime: r.fileMime, fileData: r.fileData } : {}) }));
   return {
     environmentId: ctx.environmentId ?? undefined,
     collectionId: ctx.collectionId,
@@ -110,7 +114,7 @@ export function buildPayload(d: Draft, ctx: SendContext = { environmentId: null 
     url: d.url.trim(),
     headers: kv(d.headers),
     auth: { type: d.auth.type, token: d.auth.token, username: d.auth.username, password: d.auth.password, key: d.auth.key, value: d.auth.value, in: d.auth.in },
-    body: { mode: d.body.mode, rawType: d.body.rawType, raw: d.body.raw, urlencoded: kv(d.body.urlencoded), formdata: kv(d.body.formdata) },
+    body: { mode: d.body.mode, rawType: d.body.rawType, raw: d.body.raw, urlencoded: kv(d.body.urlencoded), formdata: formKv(d.body.formdata) },
     timeoutMs: d.timeoutMs,
   };
 }

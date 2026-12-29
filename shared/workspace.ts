@@ -9,6 +9,8 @@ export interface PersistedKV {
   key: string;
   value: string;
   enabled: boolean;
+  type?: 'text' | 'json' | 'file';
+  fileMime?: string;
 }
 
 export interface ResponseMeta {

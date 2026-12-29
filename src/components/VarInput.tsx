@@ -126,7 +126,7 @@ export default function VarInput(p: Props) {
         data-var={r.name}
         data-state={pv.found ? 'resolved' : 'unresolved'}
         title={tip}
-        className={`pointer-events-auto rounded-sm ${pv.found ? 'bg-[#FF6C37]/15 text-[#FF8F5E]' : 'bg-[#F93E3E]/15 text-[#FF6B6B] underline decoration-wavy decoration-[#F93E3E]/70'}`}
+        className={`pointer-events-auto rounded-sm ${pv.found ? 'bg-warning/15 text-warning' : 'bg-error/15 text-error underline decoration-wavy decoration-[#F93E3E]/70'}`}
         onMouseEnter={(e) => {
           const host = (e.currentTarget.offsetParent ?? e.currentTarget) as HTMLElement;
           const hr = host.getBoundingClientRect();
@@ -180,7 +180,7 @@ export default function VarInput(p: Props) {
     onScroll: syncScroll,
     onSelect: syncScroll,
     onBlur: () => window.setTimeout(() => setQuery(null), 120),
-    className: `relative block w-full bg-transparent text-transparent caret-[#e6e6e6] outline-none selection:bg-[#FF6C37]/35 placeholder:text-[#6b6b6b] ${shared} ${p.inputClassName ?? ''} ${p.multiline ? 'resize-y pm-scroll overflow-y-auto' : ''}`,
+    className: `relative block w-full bg-transparent text-transparent caret-[#e6e6e6] outline-none selection:bg-accent/35 placeholder:text-outline ${shared} ${p.inputClassName ?? ''} ${p.multiline ? 'resize-y pm-scroll overflow-y-auto' : ''}`,
   };
 
   return (
@@ -195,20 +195,20 @@ export default function VarInput(p: Props) {
         {segments}
       </div>
       {hover && hp && (
-        <div role="tooltip" data-testid="var-tooltip" className="pointer-events-none absolute z-50 max-w-xs rounded border border-pm-border bg-[#111] px-2 py-1 text-[11.5px] text-pm-text shadow-xl" style={{ left: Math.max(0, hover.left), top: hover.top }}>
+        <div role="tooltip" data-testid="var-tooltip" className="pointer-events-none absolute z-50 max-w-xs rounded border border-pm-border bg-surface px-2 py-1 text-[11.5px] text-pm-text shadow-xl" style={{ left: Math.max(0, hover.left), top: hover.top }}>
           <span className="font-mono">{hover.name}</span>
           {hp.found ? (
             <>
               <span className="ml-1 text-pm-mute">· {SCOPE_LABEL[hp.scope!]}</span>
-              <div className="mt-0.5 break-all font-mono text-[#FF8F5E]">{hp.secret ? maskValue(hp.value) : hp.value || '(empty)'}</div>
+              <div className="mt-0.5 break-all font-mono text-warning">{hp.secret ? maskValue(hp.value) : hp.value || '(empty)'}</div>
             </>
           ) : (
-            <div className="mt-0.5 text-[#FF6B6B]">Variable not defined in the active environment, collection or globals.</div>
+            <div className="mt-0.5 text-error">Variable not defined in the active environment, collection or globals.</div>
           )}
         </div>
       )}
       {open && (
-        <ul id={listId} role="listbox" aria-label="Variables" data-testid="var-autocomplete" className="pm-scroll absolute left-0 top-full z-50 mt-1 max-h-60 w-72 max-w-[90vw] overflow-y-auto rounded border border-pm-border bg-[#1a1a1a] py-1 shadow-2xl">
+        <ul id={listId} role="listbox" aria-label="Variables" data-testid="var-autocomplete" className="pm-scroll absolute left-0 top-full z-50 mt-1 max-h-60 w-72 max-w-[90vw] overflow-y-auto rounded border border-pm-border bg-surface-low py-1 shadow-2xl">
           {options.map((o, i) => {
             const pv = previewVar(o.name, vars);
             return (
@@ -224,7 +224,7 @@ export default function VarInput(p: Props) {
                 onMouseEnter={() => setActive(i)}
                 className={`flex cursor-pointer items-center gap-2 px-2.5 py-1 text-[12.5px] ${i === active ? 'bg-white/10' : ''}`}
               >
-                <span className="font-mono text-[#FF8F5E]">{o.name}</span>
+                <span className="font-mono text-warning">{o.name}</span>
                 <span className="ml-auto truncate pl-2 font-mono text-[11px] text-pm-mute">{o.secret ? maskValue(pv.value) : pv.value}</span>
                 <span className="shrink-0 rounded bg-white/5 px-1 text-[10px] uppercase text-pm-mute">{SCOPE_LABEL[o.scope][0]}</span>
               </li>

@@ -21,6 +21,8 @@ interface Props {
   /** Bumped after imports so counts and backups refresh. */
   refreshKey: number;
   onClose: () => void;
+  /** Render in the page instead of a floating dialog. */
+  embedded?: boolean;
 }
 
 const outlined = `${btnGhost} whitespace-nowrap`;
@@ -59,6 +61,7 @@ export default function SettingsModal(p: Props) {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
+    if (p.embedded) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('[data-testid="import-dialog"]') && p.onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -97,10 +100,9 @@ export default function SettingsModal(p: Props) {
     </li>
   );
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => e.target === e.currentTarget && p.onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Workspace settings" data-testid="settings-dialog" className="flex h-[min(44rem,92vh)] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-pm-border bg-[#262626] text-pm-text shadow-2xl sm:flex-row">
-        <nav aria-label="Settings sections" className="shrink-0 border-b border-pm-border bg-[#212121] p-3 sm:w-48 sm:border-b-0 sm:border-r">
+  const dialog = (
+      <div role={p.embedded ? 'region' : 'dialog'} aria-modal={p.embedded ? undefined : true} aria-label="Workspace settings" data-testid="settings-dialog" className={p.embedded ? 'flex min-h-[34rem] w-full flex-col overflow-hidden rounded-[10px] border border-outline-variant bg-surface-lowest text-pm-text sm:flex-row' : 'flex h-[min(44rem,92vh)] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-pm-border bg-surface-container text-pm-text shadow-2xl sm:flex-row'}>
+        <nav aria-label="Settings sections" className="shrink-0 border-b border-pm-border bg-surface p-3 sm:w-48 sm:border-b-0 sm:border-r">
           <h2 className="mb-3 px-3 text-sm font-semibold text-white">Settings</h2>
           <ul className="flex gap-1 sm:flex-col">
             {nav('general', 'General')}
@@ -110,8 +112,8 @@ export default function SettingsModal(p: Props) {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex items-center border-b border-pm-border px-6 py-3">
             <h3 className="text-[15px] font-semibold text-white">{section === 'general' ? 'General' : 'Data'}</h3>
-            {msg && <span role="status" className="ml-3 text-xs text-[#3ddc84]">{msg}</span>}
-            <button aria-label="Close" onClick={p.onClose} className="ml-auto rounded px-2 text-xl leading-none text-pm-mute hover:bg-white/10 hover:text-white">×</button>
+            {msg && <span role="status" className="ml-3 text-xs text-success">{msg}</span>}
+            {!p.embedded && <button aria-label="Close" onClick={p.onClose} className="ml-auto rounded px-2 text-xl leading-none text-pm-mute hover:bg-white/10 hover:text-white">×</button>}
           </div>
           <div className="pm-scroll min-h-0 flex-1 overflow-y-auto px-6 text-[13px]">
             {section === 'general' && (
@@ -119,19 +121,19 @@ export default function SettingsModal(p: Props) {
                 <h4 className="pt-4 text-[11px] font-semibold uppercase tracking-wider text-pm-mute">Requests</h4>
                 <Row label="Auto-save changes into collection" desc="Off (default): edits are kept as auto-saved drafts and the collection file only changes when you press Save (Ctrl/Cmd+S). On: edits to a request that belongs to a collection are written to its collection file automatically.">
                   <label className="flex cursor-pointer items-center gap-2">
-                    <input type="checkbox" data-testid="autosave-collection-toggle" className="h-4 w-4 accent-[#FF6C37]" checked={p.autoSaveToCollection} onChange={(e) => p.onAutoSaveToCollection(e.target.checked)} />
+                    <input type="checkbox" data-testid="autosave-collection-toggle" className="h-4 w-4 accent-pm-orange" checked={p.autoSaveToCollection} onChange={(e) => p.onAutoSaveToCollection(e.target.checked)} />
                     <span className="sr-only">Auto-save changes into collection</span>
                   </label>
                 </Row>
                 <Row label="Auto-reveal active request in Collections" desc="On (default): opening or switching to a saved request expands its collection and folders in the sidebar, highlights it and scrolls it into view. Off: use the Locate button in the sidebar.">
                   <label className="flex cursor-pointer items-center gap-2">
-                    <input type="checkbox" data-testid="auto-reveal-toggle" className="h-4 w-4 accent-[#FF6C37]" checked={p.autoReveal} onChange={(e) => p.onAutoReveal(e.target.checked)} />
+                    <input type="checkbox" data-testid="auto-reveal-toggle" className="h-4 w-4 accent-pm-orange" checked={p.autoReveal} onChange={(e) => p.onAutoReveal(e.target.checked)} />
                     <span className="sr-only">Auto-reveal active request in Collections</span>
                   </label>
                 </Row>
                 <h4 className="pt-5 text-[11px] font-semibold uppercase tracking-wider text-pm-mute">Workspace</h4>
                 <Row label="Clear workspace" desc="Open tabs and unsaved drafts are auto-saved to this browser and to data/workspace.json. Clearing resets all tabs and drafts. Saved collections and environments are not affected.">
-                  <button className={`${btn} border border-[#F93E3E]/60 text-[#ff6b6b] hover:bg-[#F93E3E]/10`} data-testid="clear-workspace" onClick={p.onClearWorkspace}>
+                  <button className={`${btn} border border-error/60 text-error hover:bg-error/10`} data-testid="clear-workspace" onClick={p.onClearWorkspace}>
                     Clear workspace
                   </button>
                 </Row>
@@ -155,14 +157,14 @@ export default function SettingsModal(p: Props) {
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                         {TYPES.map((t) => (
                           <label key={t.id} className="flex cursor-pointer items-center gap-2">
-                            <input type="checkbox" data-testid={`export-include-${t.id}`} className="accent-[#FF6C37]" checked={include[t.id]} onChange={(e) => setInclude((x) => ({ ...x, [t.id]: e.target.checked }))} disabled={format === 'zip' && !['collections', 'environments', 'globals'].includes(t.id)} />
+                            <input type="checkbox" data-testid={`export-include-${t.id}`} className="accent-pm-orange" checked={include[t.id]} onChange={(e) => setInclude((x) => ({ ...x, [t.id]: e.target.checked }))} disabled={format === 'zip' && !['collections', 'environments', 'globals'].includes(t.id)} />
                             {t.label}
                             <span className="text-xs text-pm-mute">({summary ? summary[t.id] : '…'})</span>
                           </label>
                         ))}
                       </div>
                     </fieldset>
-                    {(include.logs || include.workspace) && format === 'json' && <p className="text-xs text-[#ffc933]">Request logs and drafts may contain sensitive data (URLs, bodies, headers).</p>}
+                    {(include.logs || include.workspace) && format === 'json' && <p className="text-xs text-warning">Request logs and drafts may contain sensitive data (URLs, bodies, headers).</p>}
                     <div className="flex flex-wrap items-center gap-3">
                       <label className="flex items-center gap-2">
                         <span className="text-xs text-pm-mute">Format</span>
@@ -172,13 +174,13 @@ export default function SettingsModal(p: Props) {
                         </select>
                       </label>
                       <label className="flex cursor-pointer items-center gap-2">
-                        <input type="checkbox" data-testid="export-secrets" className="accent-[#FF6C37]" checked={secrets} onChange={(e) => setSecrets(e.target.checked)} />
+                        <input type="checkbox" data-testid="export-secrets" className="accent-pm-orange" checked={secrets} onChange={(e) => setSecrets(e.target.checked)} />
                         Include secret values
                       </label>
                     </div>
                     {format === 'zip' && <p className="text-xs text-pm-mute">The ZIP contains native Postman files only (collections/, environments/, globals.json). Settings, drafts and logs are not included.</p>}
                     {secrets ? (
-                      <p className="text-xs text-[#ff8080]" data-testid="export-secrets-warning">The file will contain secret values as plain text. Store and share it carefully.</p>
+                      <p className="text-xs text-error" data-testid="export-secrets-warning">The file will contain secret values as plain text. Store and share it carefully.</p>
                     ) : (
                       <p className="text-xs text-pm-mute">Secret values are exported as empty strings (the variable names are kept).</p>
                     )}
@@ -188,7 +190,7 @@ export default function SettingsModal(p: Props) {
 
                 <h4 className="pt-5 text-[11px] font-semibold uppercase tracking-wider text-pm-mute">Request log</h4>
                 <Row label="Enable request logging" desc="Every request sent from TEST API (and each CORS check call) is saved to data/logs.">
-                  <input type="checkbox" aria-label="Enable request logging" data-testid="log-enabled" className="h-4 w-4 accent-[#FF6C37]" checked={logging.enabled} onChange={(e) => setLogging({ enabled: e.target.checked })} />
+                  <input type="checkbox" aria-label="Enable request logging" data-testid="log-enabled" className="h-4 w-4 accent-pm-orange" checked={logging.enabled} onChange={(e) => setLogging({ enabled: e.target.checked })} />
                 </Row>
                 <Row label="Retention" desc="Oldest entries are removed first when a limit is reached.">
                   <label className="flex items-center gap-1 text-xs">
@@ -200,8 +202,8 @@ export default function SettingsModal(p: Props) {
                     <input type="number" min={1} aria-label="Max log size in MB" data-testid="log-max-mb" className="pm-input w-20" defaultValue={Math.round(logging.maxBytes / 1024 / 1024)} onBlur={(e) => setLogging({ maxBytes: (Number(e.target.value) || 20) * 1024 * 1024 })} />
                   </label>
                 </Row>
-                <Row label="Store sensitive values in log" desc={logging.storeSensitive ? <span className="text-[#ff8080]">On: Authorization, cookies, API keys and secret variable values are stored as plain text in data/logs.</span> : 'Off (default): tokens, passwords, API keys, cookies and secret variable values are replaced with •••••• before saving.'}>
-                  <input type="checkbox" aria-label="Store sensitive values in log" data-testid="log-store-sensitive" className="h-4 w-4 accent-[#FF6C37]" checked={logging.storeSensitive} onChange={(e) => setLogging({ storeSensitive: e.target.checked })} />
+                <Row label="Store sensitive values in log" desc={logging.storeSensitive ? <span className="text-error">On: Authorization, cookies, API keys and secret variable values are stored as plain text in data/logs.</span> : 'Off (default): tokens, passwords, API keys, cookies and secret variable values are replaced with •••••• before saving.'}>
+                  <input type="checkbox" aria-label="Store sensitive values in log" data-testid="log-store-sensitive" className="h-4 w-4 accent-pm-orange" checked={logging.storeSensitive} onChange={(e) => setLogging({ storeSensitive: e.target.checked })} />
                 </Row>
                 <Row label="Clear log" desc="Delete every saved request/response entry.">
                   {confirmClearLog ? (
@@ -210,7 +212,7 @@ export default function SettingsModal(p: Props) {
                       <button className={btnGhost} onClick={() => setConfirmClearLog(false)}>Cancel</button>
                     </span>
                   ) : (
-                    <button className={`${outlined} text-[#ff6b6b]`} onClick={() => setConfirmClearLog(true)} data-testid="settings-clear-log">Clear log</button>
+                    <button className={`${outlined} text-error`} onClick={() => setConfirmClearLog(true)} data-testid="settings-clear-log">Clear log</button>
                   )}
                 </Row>
 
@@ -231,7 +233,7 @@ export default function SettingsModal(p: Props) {
                               <span className="inline-flex gap-1">
                                 <button className={`${btnGhost} !py-0.5 text-xs`} onClick={() => download(dataApi.backupUrl(b.id))}>Download</button>
                                 <button className={`${btnGhost} !py-0.5 text-xs`} onClick={() => p.onRestore(b.id)} data-testid="backup-restore">Restore</button>
-                                <button className={`${btnGhost} !py-0.5 text-xs text-[#ff6b6b]`} onClick={async () => { await dataApi.deleteBackup(b.id); void refresh(); }} data-testid="backup-delete">Delete</button>
+                                <button className={`${btnGhost} !py-0.5 text-xs text-error`} onClick={async () => { await dataApi.deleteBackup(b.id); void refresh(); }} data-testid="backup-delete">Delete</button>
                               </span>
                             </td>
                           </tr>
@@ -245,6 +247,11 @@ export default function SettingsModal(p: Props) {
           </div>
         </div>
       </div>
+  );
+  if (p.embedded) return dialog;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3" onMouseDown={(e) => e.target === e.currentTarget && p.onClose()}>
+      {dialog}
     </div>
   );
 }

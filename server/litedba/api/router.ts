@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
-import type { DbConnection, DbConnectionInput, SqlQueryRequest } from '../../../shared/litedba.js';
+import { DEFAULT_PROJECT_ID, type DbConnection, type DbConnectionInput, type SqlQueryRequest } from '../../../shared/litedba.js';
+import { HttpError } from '../../fsutil.js';
 import { getDriver, isWriteSql } from '../drivers/index.js';
 import type { NavigatorCategory } from '../drivers/types.js';
-import type { LiteDbaStore } from '../storage/sqliteStore.js';
+import { importRoutes } from '../import/dbeaver/routes.js';
+import type { LiteDbaJsonStore } from '../storage/jsonStore.js';
 import { redactSecrets } from '../storage/vault.js';
 
 const activeQueries = new Map<string, AbortController>();
@@ -14,70 +16,113 @@ function asyncHandler(fn: (req: Request, res: Response, next: NextFunction) => P
   };
 }
 
-export function liteDbaRouter(store: LiteDbaStore): Router {
+/** Project id from `?projectId=` or the body; the default project when absent. Unknown ids -> 404. */
+function projectOf(store: LiteDbaJsonStore, v: unknown): string {
+  const id = typeof v === 'string' && v ? v : DEFAULT_PROJECT_ID;
+  if (!store.hasProject(id)) throw new HttpError(404, 'Project not found.');
+  return id;
+}
+
+export function liteDbaRouter(store: LiteDbaJsonStore): Router {
   const router = Router();
 
-  // --- Projects & Folders ---
+  // --- Projects ---
   router.get('/projects', (_req, res) => {
-    res.json({ projects: store.listProjects() });
+    res.json({ projects: store.listProjects(), ...(store.warning ? { warning: store.warning } : {}) });
   });
+  router.post(
+    '/projects',
+    asyncHandler(async (req, res) => {
+      const name = typeof req.body?.name === 'string' ? req.body.name : '';
+      res.status(201).json({ project: await store.createProject(name) });
+    }),
+  );
+  router.put(
+    '/projects/:id',
+    asyncHandler(async (req, res) => {
+      const name = typeof req.body?.name === 'string' ? req.body.name : '';
+      res.json({ project: await store.renameProject(String(req.params.id), name) });
+    }),
+  );
+  router.delete(
+    '/projects/:id',
+    asyncHandler(async (req, res) => {
+      await store.deleteProject(String(req.params.id));
+      res.json({ ok: true });
+    }),
+  );
 
-  router.get('/folders', (_req, res) => {
-    res.json({ folders: store.listFolders() });
+  // --- Folders ---
+  router.get('/folders', (req, res) => {
+    res.json({ folders: store.listFolders(projectOf(store, req.query.projectId)) });
   });
-
-  router.post('/folders', (req, res) => {
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    if (!name) {
-      res.status(400).json({ error: 'Folder name is required.' });
-      return;
-    }
-    const parentId = typeof req.body?.parentId === 'string' ? req.body.parentId : null;
-    res.status(201).json({ folder: store.createFolder(name, parentId) });
-  });
-
-  router.delete('/folders/:id', (req, res) => {
-    store.deleteFolder(String(req.params.id));
-    res.json({ ok: true });
-  });
+  router.post(
+    '/folders',
+    asyncHandler(async (req, res) => {
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+      if (!name) {
+        res.status(400).json({ error: 'Folder name is required.' });
+        return;
+      }
+      const parentId = typeof req.body?.parentId === 'string' ? req.body.parentId : null;
+      res.status(201).json({ folder: await store.createFolder(name, parentId, projectOf(store, req.body?.projectId)) });
+    }),
+  );
+  router.delete(
+    '/folders/:id',
+    asyncHandler(async (req, res) => {
+      await store.deleteFolder(String(req.params.id));
+      res.json({ ok: true });
+    }),
+  );
 
   // --- Connections ---
-  router.get('/connections', (_req, res) => {
-    res.json({ connections: store.listConnections() });
+  router.get('/connections', (req, res) => {
+    res.json({ connections: store.listConnections(projectOf(store, req.query.projectId)) });
   });
-
-  router.post('/connections', (req, res) => {
-    const body = req.body as DbConnectionInput;
-    if (!body?.name?.trim() || !body?.driver) {
-      res.status(400).json({ error: 'Connection name and driver are required.' });
-      return;
-    }
-    const connection = store.createConnection(body);
-    res.status(201).json({ connection });
-  });
-
-  router.put('/connections/:id', (req, res) => {
-    const updated = store.updateConnection(String(req.params.id), req.body as Partial<DbConnectionInput>);
-    if (!updated) {
-      res.status(404).json({ error: 'Connection not found.' });
-      return;
-    }
-    res.json({ connection: updated });
-  });
-
-  router.post('/connections/:id/duplicate', (req, res) => {
-    const dup = store.duplicateConnection(String(req.params.id));
-    if (!dup) {
-      res.status(404).json({ error: 'Connection not found.' });
-      return;
-    }
-    res.status(201).json({ connection: dup });
-  });
-
-  router.delete('/connections/:id', (req, res) => {
-    store.deleteConnection(String(req.params.id));
-    res.json({ ok: true });
-  });
+  router.post(
+    '/connections',
+    asyncHandler(async (req, res) => {
+      const body = req.body as DbConnectionInput;
+      if (!body?.name?.trim() || !body?.driver) {
+        res.status(400).json({ error: 'Connection name and driver are required.' });
+        return;
+      }
+      const connection = await store.createConnection({ ...body, projectId: projectOf(store, body.projectId) });
+      res.status(201).json({ connection });
+    }),
+  );
+  router.put(
+    '/connections/:id',
+    asyncHandler(async (req, res) => {
+      // Moving a connection between projects is not supported; `projectId` in the body is ignored.
+      const { projectId: _ignored, ...patch } = (req.body ?? {}) as Partial<DbConnectionInput>;
+      const updated = await store.updateConnection(String(req.params.id), patch);
+      if (!updated) {
+        res.status(404).json({ error: 'Connection not found.' });
+        return;
+      }
+      res.json({ connection: updated });
+    }),
+  );
+  router.post(
+    '/connections/:id/duplicate',
+    asyncHandler(async (req, res) => {
+      const dup = await store.duplicateConnection(String(req.params.id));
+      if (!dup) {
+        res.status(404).json({ error: 'Connection not found.' });
+        return;
+      }
+      res.status(201).json({ connection: dup });
+    }),
+  );
+  router.delete(
+    '/connections/:id',
+    asyncHandler(async (req, res) => {
+      await store.deleteConnection(String(req.params.id));
+      res.json({ ok: true });
+    }),
+  );
 
   // Test unsaved connection payload (or fallback to stored secrets if id provided)
   router.post(
@@ -239,7 +284,7 @@ export function liteDbaRouter(store: LiteDbaStore): Router {
           { ...body, queryId },
           controller.signal,
         );
-        store.addHistory({
+        await store.addHistory({
           projectId: connection.projectId,
           connectionId: connection.id,
           connectionName: connection.name,
@@ -252,7 +297,7 @@ export function liteDbaRouter(store: LiteDbaStore): Router {
       } catch (err) {
         const msg = redactSecrets(err instanceof Error ? err.message : String(err), secrets);
         const status = controller.signal.aborted ? 'cancelled' : 'error';
-        store.addHistory({
+        await store.addHistory({
           projectId: connection.projectId,
           connectionId: connection.id,
           connectionName: connection.name,
@@ -280,42 +325,51 @@ export function liteDbaRouter(store: LiteDbaStore): Router {
     res.json({ ok: true, queryId });
   });
 
+
   // --- Saved Scripts ---
-  router.get('/scripts', (_req, res) => {
-    res.json({ scripts: store.listScripts() });
+  router.get('/scripts', (req, res) => {
+    res.json({ scripts: store.listScripts(projectOf(store, req.query.projectId)) });
   });
-
-  router.post('/scripts', (req, res) => {
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    const sql = typeof req.body?.sql === 'string' ? req.body.sql : '';
-    if (!name) {
-      res.status(400).json({ error: 'Script name is required.' });
-      return;
-    }
-    const script = store.saveScript({
-      id: typeof req.body?.id === 'string' ? req.body.id : undefined,
-      folderPath: typeof req.body?.folderPath === 'string' ? req.body.folderPath : '',
-      name,
-      connectionId: typeof req.body?.connectionId === 'string' ? req.body.connectionId : null,
-      sql,
-    });
-    res.status(201).json({ script });
-  });
-
-  router.delete('/scripts/:id', (req, res) => {
-    store.deleteScript(String(req.params.id));
-    res.json({ ok: true });
-  });
+  router.post(
+    '/scripts',
+    asyncHandler(async (req, res) => {
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+      const sql = typeof req.body?.sql === 'string' ? req.body.sql : '';
+      if (!name) {
+        res.status(400).json({ error: 'Script name is required.' });
+        return;
+      }
+      const script = await store.saveScript({
+        id: typeof req.body?.id === 'string' ? req.body.id : undefined,
+        projectId: projectOf(store, req.body?.projectId),
+        folderPath: typeof req.body?.folderPath === 'string' ? req.body.folderPath : '',
+        name,
+        connectionId: typeof req.body?.connectionId === 'string' ? req.body.connectionId : null,
+        sql,
+      });
+      res.status(201).json({ script });
+    }),
+  );
+  router.delete(
+    '/scripts/:id',
+    asyncHandler(async (req, res) => {
+      await store.deleteScript(String(req.params.id));
+      res.json({ ok: true });
+    }),
+  );
 
   // --- Query History ---
-  router.get('/history', (_req, res) => {
-    res.json({ history: store.listHistory() });
+  router.get('/history', (req, res) => {
+    res.json({ history: store.listHistory(projectOf(store, req.query.projectId)) });
   });
+
+  // --- DBeaver import ---
+  router.use('/import/dbeaver', importRoutes(store));
 
   // Redact any uncaught error from this router
   router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const msg = redactSecrets(err instanceof Error ? err.message : String(err));
-    res.status(500).json({ error: msg });
+    res.status(err instanceof HttpError ? err.status : 500).json({ error: msg });
   });
 
   return router;

@@ -9,9 +9,9 @@ export function formatTime(ms: number): string {
 }
 
 export function statusColor(status: number): string {
-  if (status >= 200 && status < 300) return '#0CBB52';
-  if (status >= 300 && status < 400) return '#FFB400';
-  return '#F93E3E';
+  if (status >= 200 && status < 300) return 'rgb(var(--c-success))';
+  if (status >= 300 && status < 400) return 'rgb(var(--c-warning))';
+  return 'rgb(var(--c-error))';
 }
 
 /** Pretty-print when the body is JSON; otherwise null. */

@@ -10,7 +10,8 @@ export function responseMeta(r: ProxyResult | undefined): ResponseMeta | undefin
   return { ok: false, errorCode: r.error.code, errorMessage: r.error.message.slice(0, 500) };
 }
 
-const kvOut = (rows: KV[]): PersistedKV[] => rows.map((r) => ({ id: r.id, key: r.key, value: r.value, enabled: r.enabled }));
+const kvOut = (rows: KV[]): PersistedKV[] =>
+  rows.map((r) => ({ id: r.id, key: r.key, value: r.value, enabled: r.enabled, ...(r.type && r.type !== 'text' ? { type: r.type } : {}), ...(r.type === 'file' && r.fileMime ? { fileMime: r.fileMime } : {}) }));
 
 /** Draft -> persisted tab. Response bodies are never persisted (metadata only). */
 export function draftToTab(d: Draft): PersistedTab {
@@ -39,7 +40,18 @@ function kvIn(rows: unknown, trailing = true): KV[] {
   const out: KV[] = Array.isArray(rows)
     ? rows
         .filter((r) => r && typeof r === 'object')
-        .map((r) => ({ id: str((r as KV).id) || uid(), key: str((r as KV).key), value: str((r as KV).value), enabled: (r as KV).enabled !== false }))
+        .map((r) => {
+          const t = (r as KV).type;
+          const type = t === 'json' || t === 'file' ? t : undefined;
+          return {
+            id: str((r as KV).id) || uid(),
+            key: str((r as KV).key),
+            value: str((r as KV).value),
+            enabled: (r as KV).enabled !== false,
+            ...(type ? { type } : {}),
+            ...(type === 'file' && str((r as KV).fileMime) ? { fileMime: str((r as KV).fileMime) } : {}),
+          };
+        })
     : [];
   return trailing ? withTrailingEmpty(out) : out;
 }

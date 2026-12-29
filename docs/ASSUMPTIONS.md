@@ -63,3 +63,59 @@
 - The list is not virtualized. Only collections whose props change re-render (memoized `CollectionNode`). 1,200 requests were tested in e2e.
 - Clicking the breadcrumb on small screens also opens the sidebar drawer. Auto-reveal never opens it.
 - `general.autoRevealActiveRequest` is missing by default, which means ON. The expand state stays in `workspace.collapsed`, which was already persisted.
+
+## Lite DBA: JSON storage, projects, DBeaver import
+- Spec `.kiro/specs/litedba-dbeaver-import/` was approved by the user (requirements), then design and tasks followed.
+- Storage moved from `data/litedba/litedba.sqlite` to JSON files (`projects/<id>/project.json` + `history.json`). Writes are atomic and serialized per file, and the in-memory cache is replaced only after a successful write.
+- Migration runs once, when `litedba.sqlite` exists and `projects/` does not. It opens the file read-only. Ids, timestamps and encrypted secrets are copied unchanged, and the file is then renamed to `*.migrated.bak` (with `-wal`/`-shm`). On failure, nothing is written and the SQLite file is untouched. Lite DBA starts empty with a warning banner, and the next start retries.
+- A project file with `schemaVersion` > 1 is loaded read-only and is never overwritten. An unreadable project file is skipped with a warning and is not changed.
+- Passwords stay encrypted with the existing vault (AES-256-GCM, `.master.key` or `LITEDBA_MASTER_KEY`).
+- "No encryption" (Q3) was read as: **DBeaver credentials are not decrypted or imported**. `credentials-config.json` is never decompressed. Keys that look like secrets (`password`, `credential`, `secret`, `passphrase`, `token`, `pwd`) are removed from the stored DBeaver data (`raw`) and from properties.
+- Driver mapping: provider `postgresql` → PostgreSQL. `mysql`/`mariadb` → MySQL. `generic` + driver id containing `sqlite` → SQLite. Everything else → unsupported and disabled.
+- Connection types: `dev`/`test`/`prod` map 1:1. A custom type is `prod` when its `confirm-execute` is true, otherwise `dev`. The type colour `"r,g,b"` becomes the connection colour.
+- SSL: `sslMode` disable/require/verify-ca/verify-full is kept. Other modes (allow, prefer) become `require`, with a warning. Certificate and key files are not read; a note asks to select them again.
+- JDBC URLs are parsed for host/port/database (single host only). A URL that can't be read → the connection is imported disabled with a note. Saving it from the edit dialog enables it again.
+- Loose JSON uploads form one project named "DBeaver". Archives use the folder that contains `.dbeaver/` as the project name, and a `.dbp` uses the name from `meta.xml`.
+- Re-import: a project is matched by `source.projectName`, a connection by `source.dbeaverId`, a folder by path, and a script by path under `Scripts/`. Nothing is deleted by import. Changed scripts are overwritten, and the preview warns first. "Duplicate" removes the DBeaver link from the copy.
+- Commit is stateless: the browser re-sends the files with the preview's `planHash`. A different hash → 409 "Data changed since the preview".
+- Edit dialog fixes found during this work: an unsupported connection stays unsupported when saved, a custom colour is kept unless the environment changes, and the username field is empty (not "postgres") for existing connections without one.
+- Multi-user mode (`AUTH_MODE` on) already gives each user their own `litedba/` folder. Projects and imports are per user there.
+## Task menu (Jira and Bitbucket)
+- Spec `.kiro/specs/task/` was approved by the user ("setuju") before Phase 1, and each later phase was started on request ("lanjut ke fase 2/3/4").
+- Decisions from the user: one user, to-do plus dev tracker, Jira Cloud with one-way sync, statuses from Jira used as they are (category decides done), assignee from Jira, in-app reminders only (bell), CSV export, tokens typed in Task's own Settings (first planned as Secret Manager references; changed on the user's request after phase 3), calendar in phase 2, Bitbucket in phase 3.
+- Jira fields are read-only in Task (title, description, status, priority, due date, assignee, Jira labels, Jira subtasks and comments). Dragging a Jira card to another status column is refused with a message. Local labels, checklist, local subtasks, comments, a local note, list and rank stay editable.
+- Statuses are global (not per project). Each local status needs a category. Deleting a status that tasks use needs a replacement status.
+- Subtasks are one level deep and follow their parent's list. Deleting a parent deletes its subtasks. Deleting a project, folder or list moves its tasks to Inbox.
+- The bell is on the Task page and on the landing page. Reminders are only checked while one of them is open. A task that becomes overdue overnight shows up on the next page load.
+- Auto sync runs in the browser while the Task page is visible, not on the server. After a failed run it waits for the interval before trying again (so a wrong token is not retried every tick).
+- Calendar: month view only. Dragging works with the mouse; the due date can also be set in the task drawer (keyboard).
+- CSV is built in the browser from the tasks already loaded.
+- Bitbucket commits are shown only for linked pull requests, because Bitbucket Cloud cannot filter commits by message. Local tasks get no Bitbucket links (no Jira key).
+- Bitbucket runs are incremental, with a full run on the first run, after 24 hours, for a new Jira task, and when the workspace or repositories change. Links found for a task for the first time do not create "new PR" notifications.
+- Jira search uses `GET /rest/api/3/search/jql` with `nextPageToken` (checked in the Atlassian docs). Bitbucket uses an API token with Basic auth (email + token); app passwords are deprecated (checked in the Bitbucket REST intro).
+- Tokens (Jira, Bitbucket) are entered in Task Settings and stored encrypted with AES-256-GCM in `data/task/credentials.json`, one value per integration. The key comes from `TASK_MASTER_KEY` if set, otherwise from `data/task/.master.key` (random, mode 0600, same pattern as Code Review's API key). The key file lives next to the data, so this keeps tokens out of plain sight (copied files, screen shares), but anyone who can read the whole folder can read the tokens. Secret Manager is not used any more, and its code is unchanged.
+- The API never returns a token: settings carry `hasToken` only. A settings update with a blank `token` keeps the stored one, a text value replaces it, `null` removes it. Enabling a sync needs a stored token. Removing a token needs that sync switched off (the "Hapus token" button does both).
+- A token may not contain whitespace or control characters and is at most 2,048 characters.
+- If the key is lost or changed, the token cannot be decrypted: sync says so and asks to type the token again, and the page still loads.
+- Settings from before this change (token as a Secret Manager reference) lose the reference on load; the token has to be typed once.
+- Outbound calls go only to `https://*.atlassian.net`, `https://api.bitbucket.org`, and loopback (for local mocks in tests). `GET` only. 15 s timeout, 5 MB response cap, same-origin redirects only.
+- Not built (out of scope in the spec): writing to Jira or Bitbucket, email or browser notifications, recurring tasks, change history, CSV import, links to Test API / Code Review / Lite DBA, sharing between users.
+- Period filter (added after phase 3, on the user's request): the user picks a date, range or period and presses *Terapkan*. The period start day (1 to 28, default 1) is a general setting; start day 14 gives "14th of this month to the 13th of next month". Days 29 to 31 are not allowed because not every month has them.
+- A task "has activity" in the period when one of these dates falls in it: created, changed, comment, commit, pull request, and (off by default) due date. Local tasks use `createdAt` and `editedAt` (the user's own last change). Jira tasks use the dates Jira reports (`created`, `updated`, read on sync), the user's own changes, comments that were loaded, and the linked commits and pull requests. The time of the first sync is not an event.
+- Not known to the app, so not counted: when a task was finished, checklist changes, status history, commits that are not part of a linked pull request (these come with the Activity view, `.kiro/specs/task-activity/`), Jira comments that were never opened.
+- Commit dates of linked pull requests are limited to the 20 commits per PR that sync reads.
+- Dates are the browser's local calendar days. The chosen period is saved as a relative choice (for example "Periode ini") or as fixed dates (for a date or range) in `localStorage`; clearing the chip also resets which kinds of activity count.
+- `tests/lib.test.ts` (menu registry) now expects 5 menus. `e2e/landing.spec.ts` (2 tests) was already failing before this work (it expects one card) and was not changed.
+
+
+## Inspector and Discover
+- Menus: one "Server Monitoring" app (`/server-monitoring` dashboard, `/server-monitoring/discover`). The old `/inspector` and `/inspector/discover` URLs redirect there and keep their query string. `tests/lib.test.ts` expects 6 menus.
+- Clusters (3 expected, up to 10 allowed) are entered in the UI (**Clusters** button) and stored in `data/inspector/clusters.json`. Passwords are encrypted with the same AES-256-GCM scheme as Task tokens (`TASK_MASTER_KEY` or `data/inspector/.master.key`) and are never returned by the API. Auth is Basic only (username + password, or none).
+- Read-only: the server only calls `_search` and `_mapping` on the configured URL. 20 s timeout, 20 MB response cap, redirects refused. TLS certificates are verified (self-signed clusters need the CA in Node's trust store).
+- "Error" = `levelField` matches any of the configured error values (match_phrase, so case matters on keyword fields; defaults list `ERROR`, `error`, `Error`, `FATAL`, `fatal`). "Combined services" = all services, or only the listed services when the list is not empty.
+- Trend: last 7 calendar days including today, in the browser's time zone, one bar per day, total of all services.
+- "Grouping by occurrence" is read as: the top 20 error messages ranked by count (terms aggregation on the group-by field, default `message.keyword`). Change the field in cluster settings if messages are not mapped as `text` + `.keyword`. Long messages above the keyword `ignore_above` limit are not grouped.
+- A bar click opens Discover with the time range of that bar (or the whole 7 days for a group) and filters that reproduce the number.
+- Discover state is in the URL (cluster, range or from/to, query, filters, sort). Columns (per cluster) and saved filters (per user) are in `localStorage`. A saved filter stores the query, filters and sort, not the time range or columns. Default column: the cluster's message field only.
+- Discover query box uses OpenSearch `query_string` (Lucene syntax). Paging is limited to the first 10,000 hits (OpenSearch result window). Sorting a `text` field fails in OpenSearch; sort on a keyword field.
+- Not built: histogram in Discover, auto refresh, saved views of columns, OpenSearch Dashboards/SigV4/API-key auth.
