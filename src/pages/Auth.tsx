@@ -3,9 +3,9 @@ import { ThemeToggle } from '../components/shell/AppShell';
 import { useAuth } from '../lib/auth';
 
 type Mode = 'login' | 'register';
-const inputCls = 'w-full rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm text-on-surface placeholder:text-outline focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent';
+const inputCls = 'w-full rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm text-on-surface placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent';
 const primary = 'w-full rounded-[10px] bg-primary-container px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
-const link = 'text-neon-cyan underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan';
+const link = 'text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

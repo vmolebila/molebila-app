@@ -84,6 +84,8 @@ export const liteDbaApi = {
     req<{ ok: boolean }>(`/api/litedba/connections/${enc(id)}`, { method: 'DELETE' }),
   testConnectionPayload: (input: DbConnectionInput & { id?: string }) =>
     req<ConnectionTestResult>('/api/litedba/connections/test', jsonInit('POST', input)),
+  listDatabasesPayload: (input: DbConnectionInput & { id?: string }) =>
+    req<{ databases: string[] }>('/api/litedba/connections/databases', jsonInit('POST', input)),
   testConnection: (id: string) =>
     req<ConnectionTestResult>(`/api/litedba/connections/${enc(id)}/test`, { method: 'POST' }),
 

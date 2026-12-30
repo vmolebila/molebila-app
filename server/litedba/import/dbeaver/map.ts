@@ -56,7 +56,7 @@ function sslOf(handlers: Obj, warnings: string[]): SslConfig | undefined {
     const props = isObj(h.properties) ? h.properties : {};
     const raw = str(props.sslMode) ?? str(props['ssl.mode']) ?? str(props.sslmode);
     let mode: SslConfig['mode'] = 'require';
-    if (raw && ['disable', 'require', 'verify-ca', 'verify-full'].includes(raw.toLowerCase())) mode = raw.toLowerCase() as SslConfig['mode'];
+    if (raw && ['disable', 'prefer', 'require', 'verify-ca', 'verify-full'].includes(raw.toLowerCase())) mode = raw.toLowerCase() as SslConfig['mode'];
     else if (!raw && props['ssl.verify.server'] === true) mode = 'verify-full';
     else if (raw && raw.toLowerCase() !== 'require') warnings.push(`SSL mode "${raw}" is not supported; "require" is used.`);
     if (Object.entries(props).some(([k, v]) => /cert|\bca\b|key/i.test(k) && typeof v === 'string' && v.trim())) {

@@ -35,7 +35,7 @@ export default function SettingsDialog({ api, onClose, notify }: { api: TasksApi
   const settings = api.settings as PublicSettings;
   return (
     <Dialog title="Pengaturan Task" onClose={onClose} wide testId="settings-dialog">
-      <div role="tablist" aria-label="Bagian pengaturan" className="mb-4 flex gap-1 border-b border-white/10">
+      <div role="tablist" aria-label="Bagian pengaturan" className="mb-4 flex gap-1 border-b border-outline-variant">
         {TABS.map(([id, label]) => (
           <button
             key={id}
@@ -44,7 +44,7 @@ export default function SettingsDialog({ api, onClose, notify }: { api: TasksApi
             aria-selected={tab === id}
             data-testid={`settings-tab-${id}`}
             onClick={() => setTab(id)}
-            className={`-mb-px border-b-2 px-3 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan ${tab === id ? 'border-neon-cyan text-neon-cyan' : 'border-transparent text-slate-400 hover:text-white'}`}
+            className={`-mb-px border-b-2 px-3 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${tab === id ? 'border-accent text-accent' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
           >
             {label}
           </button>
@@ -80,7 +80,7 @@ function General({ api, settings, notify }: { api: TasksApi; settings: PublicSet
   return (
     <div className="space-y-3">
       <div>
-        <label htmlFor="s-view" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="s-view" className="mb-1 block text-xs text-on-surface-variant">
           Tampilan awal
         </label>
         <select id="s-view" data-testid="s-view" className={`${field} w-full`} value={view} onChange={(e) => setView(e.target.value as TaskView)}>
@@ -90,7 +90,7 @@ function General({ api, settings, notify }: { api: TasksApi; settings: PublicSet
         </select>
       </div>
       <div>
-        <label htmlFor="s-week" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="s-week" className="mb-1 block text-xs text-on-surface-variant">
           Awal pekan
         </label>
         <select id="s-week" className={`${field} w-full`} value={weekStart} onChange={(e) => setWeekStart(Number(e.target.value) as 0 | 1)}>
@@ -99,7 +99,7 @@ function General({ api, settings, notify }: { api: TasksApi; settings: PublicSet
         </select>
       </div>
       <div>
-        <label htmlFor="s-list" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="s-list" className="mb-1 block text-xs text-on-surface-variant">
           List default untuk task baru
         </label>
         <select id="s-list" className={`${field} w-full`} value={listId} onChange={(e) => setListId(e.target.value)}>
@@ -111,11 +111,11 @@ function General({ api, settings, notify }: { api: TasksApi; settings: PublicSet
         </select>
       </div>
       <div>
-        <label htmlFor="s-start" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="s-start" className="mb-1 block text-xs text-on-surface-variant">
           Periode dimulai tanggal (1 sampai 28)
         </label>
         <input id="s-start" data-testid="s-start-day" type="number" min={1} max={28} className={`${field} w-24`} value={startDay} onChange={(e) => setStartDay(Number(e.target.value))} />
-        <p className="mt-1 text-[11px] text-slate-500">
+        <p className="mt-1 text-[11px] text-on-surface-variant">
           Dipakai oleh filter “Periode ini / lalu / depan”. Tanggal 14 berarti periode berjalan dari tanggal 14 bulan ini sampai tanggal 13 bulan berikutnya. Tanggal 1 sama dengan satu bulan kalender.
         </p>
       </div>
@@ -170,11 +170,11 @@ function Statuses({ api, notify }: { api: TasksApi; notify: (k: 'ok' | 'error', 
 
   return (
     <div>
-      <p className="mb-2 text-xs text-slate-500">Setiap status wajib punya kategori. Kategori menentukan apakah task dianggap selesai. Status dari Jira dipakai apa adanya dan tidak diatur di sini.</p>
+      <p className="mb-2 text-xs text-on-surface-variant">Setiap status wajib punya kategori. Kategori menentukan apakah task dianggap selesai. Status dari Jira dipakai apa adanya dan tidak diatur di sini.</p>
       <ul className="space-y-1.5" data-testid="status-rows">
         {rows.map((r, i) => (
           <li key={r.id ?? `new${i}`} className="flex items-center gap-2" data-testid="status-row">
-            <input aria-label="Warna status" type="color" className="h-7 w-8 cursor-pointer rounded border border-white/10 bg-transparent" value={r.color} onChange={(e) => update(i, { color: e.target.value })} />
+            <input aria-label="Warna status" type="color" className="h-7 w-8 cursor-pointer rounded border border-control bg-transparent" value={r.color} onChange={(e) => update(i, { color: e.target.value })} />
             <input aria-label="Nama status" className={`${field} min-w-0 flex-1`} value={r.name} maxLength={80} onChange={(e) => update(i, { name: e.target.value })} />
             <select aria-label="Kategori status" className={field} value={r.category} onChange={(e) => update(i, { category: e.target.value as Category })}>
               {CATEGORIES.map((c) => (
@@ -245,18 +245,18 @@ function Notifications({ api, settings, notify }: { api: TasksApi; settings: Pub
   return (
     <div className="space-y-3">
       {(Object.keys(KIND_LABELS) as NotificationKind[]).map((k) => (
-        <label key={k} className="flex items-center gap-2 text-sm text-slate-300">
+        <label key={k} className="flex items-center gap-2 text-sm text-on-surface">
           <input type="checkbox" className="accent-cyan-400" data-testid={`kind-${k}`} checked={kinds[k]} onChange={(e) => setKinds((x) => ({ ...x, [k]: e.target.checked }))} />
           {KIND_LABELS[k]}
         </label>
       ))}
       <div>
-        <label htmlFor="s-days" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="s-days" className="mb-1 block text-xs text-on-surface-variant">
           Jendela “segera jatuh tempo” (hari, 0 sampai 14)
         </label>
         <input id="s-days" data-testid="s-days" type="number" min={0} max={14} className={`${field} w-24`} value={days} onChange={(e) => setDays(Number(e.target.value))} />
       </div>
-      <p className="text-xs text-slate-500">Pengingat hanya muncul di dalam aplikasi (ikon lonceng) saat halaman Task atau halaman utama terbuka.</p>
+      <p className="text-xs text-on-surface-variant">Pengingat hanya muncul di dalam aplikasi (ikon lonceng) saat halaman Task atau halaman utama terbuka.</p>
       <button className={btnPrimary} data-testid="s-save-notif" onClick={() => void save()}>
         Simpan
       </button>
@@ -269,7 +269,7 @@ function Notifications({ api, settings, notify }: { api: TasksApi; settings: Pub
 function TokenField({ id, testId, value, hasToken, onChange }: { id: string; testId: string; value: string; hasToken: boolean; onChange: (v: string) => void }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs text-slate-400">
+      <label htmlFor={id} className="mb-1 block text-xs text-on-surface-variant">
         Token API
       </label>
       <input
@@ -283,7 +283,7 @@ function TokenField({ id, testId, value, hasToken, onChange }: { id: string; tes
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      <p className="mt-1 text-[11px] text-slate-500">
+      <p className="mt-1 text-[11px] text-on-surface-variant">
         {hasToken ? '✓ Token tersimpan (terenkripsi di folder data Task). ' : ''}Token tidak pernah ditampilkan lagi dan tidak dikirim ke tempat lain selain server Jira atau Bitbucket.
       </p>
     </div>
@@ -317,45 +317,45 @@ function Jira({ api, settings, notify }: { api: TasksApi; settings: PublicSettin
 
   return (
     <div className="space-y-3" data-testid="jira-settings">
-      <p className="text-xs text-slate-500">Sync satu arah (Jira → Task). Aplikasi hanya membaca dari Jira, tidak pernah menulis.</p>
-      <label className="flex items-center gap-2 text-sm text-slate-300">
+      <p className="text-xs text-on-surface-variant">Sync satu arah (Jira → Task). Aplikasi hanya membaca dari Jira, tidak pernah menulis.</p>
+      <label className="flex items-center gap-2 text-sm text-on-surface">
         <input type="checkbox" className="accent-cyan-400" data-testid="jira-enabled" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
         Aktifkan sync Jira
       </label>
       <div>
-        <label htmlFor="j-url" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="j-url" className="mb-1 block text-xs text-on-surface-variant">
           URL Jira Cloud
         </label>
         <input id="j-url" data-testid="jira-url" className={`${field} w-full`} placeholder="https://situs-anda.atlassian.net" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
       </div>
       <div>
-        <label htmlFor="j-email" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="j-email" className="mb-1 block text-xs text-on-surface-variant">
           Email akun Atlassian
         </label>
         <input id="j-email" data-testid="jira-email" className={`${field} w-full`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <TokenField id="j-token" testId="jira-token" value={token} hasToken={j.hasToken} onChange={setToken} />
       <div>
-        <label htmlFor="j-jql" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="j-jql" className="mb-1 block text-xs text-on-surface-variant">
           JQL (issue yang ditarik)
         </label>
         <textarea id="j-jql" data-testid="jira-jql" rows={2} maxLength={2000} className={`${field} w-full font-mono text-xs`} value={jql} onChange={(e) => setJql(e.target.value)} />
-        <button type="button" className="mt-0.5 text-[11px] text-neon-cyan hover:underline" onClick={() => setJql(DEFAULT_JQL)}>
+        <button type="button" className="mt-0.5 text-[11px] text-accent hover:underline" onClick={() => setJql(DEFAULT_JQL)}>
           Pakai JQL default
         </button>
       </div>
       <div className="flex items-center gap-4">
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="flex items-center gap-2 text-sm text-on-surface">
           <input type="checkbox" className="accent-cyan-400" checked={autoSync} onChange={(e) => setAutoSync(e.target.checked)} />
           Sync otomatis
         </label>
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="flex items-center gap-2 text-sm text-on-surface">
           Setiap
           <input data-testid="jira-interval" type="number" min={5} max={120} className={`${field} w-20`} value={interval} onChange={(e) => setIntervalMin(Number(e.target.value))} />
           menit
         </label>
       </div>
-      {api.jira.lastSyncAt && <p className="text-xs text-slate-500">Sync terakhir: {new Date(api.jira.lastSyncAt).toLocaleString('id-ID')}</p>}
+      {api.jira.lastSyncAt && <p className="text-xs text-on-surface-variant">Sync terakhir: {new Date(api.jira.lastSyncAt).toLocaleString('id-ID')}</p>}
       {api.jira.lastError && <p className="text-xs text-error">Kesalahan terakhir: {api.jira.lastError}</p>}
       {msg && (
         <p role={msg.ok ? 'status' : 'alert'} data-testid="jira-msg" className={`text-xs ${msg.ok ? 'text-success' : 'text-error'}`}>
@@ -449,38 +449,38 @@ function Bitbucket({ api, settings, notify }: { api: TasksApi; settings: PublicS
 
   return (
     <div className="space-y-3" data-testid="bitbucket-settings">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-on-surface-variant">
         Hanya membaca. Pull request dan branch yang menyebut key issue Jira (misalnya <code>PRJ-123</code>) ditautkan ke task Jira yang sesuai. Buat API token Bitbucket dengan scope <code>read:user</code>, <code>read:repository</code>, dan <code>read:pullrequest</code>.
       </p>
-      <label className="flex items-center gap-2 text-sm text-slate-300">
+      <label className="flex items-center gap-2 text-sm text-on-surface">
         <input type="checkbox" className="accent-cyan-400" data-testid="bb-enabled" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
         Aktifkan sync Bitbucket
       </label>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="b-ws" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="b-ws" className="mb-1 block text-xs text-on-surface-variant">
             Workspace (slug)
           </label>
           <input id="b-ws" data-testid="bb-workspace" className={`${field} w-full`} value={workspace} onChange={(e) => setWorkspace(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="b-email" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="b-email" className="mb-1 block text-xs text-on-surface-variant">
             Email akun Atlassian
           </label>
           <input id="b-email" data-testid="bb-email" className={`${field} w-full`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
       </div>
       <TokenField id="b-token" testId="bb-token" value={token} hasToken={b.hasToken} onChange={setToken} />
-      <details className="text-xs text-slate-500">
+      <details className="text-xs text-on-surface-variant">
         <summary className="cursor-pointer">Lanjutan</summary>
-        <label htmlFor="b-url" className="mb-1 mt-2 block text-slate-400">
+        <label htmlFor="b-url" className="mb-1 mt-2 block text-on-surface-variant">
           URL API
         </label>
         <input id="b-url" data-testid="bb-url" className={`${field} w-full`} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
       </details>
       <div>
         <div className="mb-1 flex items-center gap-2">
-          <span className="text-xs text-slate-400">Repository yang dipantau ({repos.length})</span>
+          <span className="text-xs text-on-surface-variant">Repository yang dipantau ({repos.length})</span>
           <button
             type="button"
             className={btn}
@@ -502,20 +502,20 @@ function Bitbucket({ api, settings, notify }: { api: TasksApi; settings: PublicS
             Muat repository
           </button>
         </div>
-        <ul className="max-h-40 space-y-0.5 overflow-auto rounded border border-white/10 bg-black/20 p-2 pm-scroll" data-testid="bb-repos">
-          {shown.length === 0 && <li className="text-xs text-slate-600">Klik “Muat repository” untuk memilih.</li>}
+        <ul className="max-h-40 space-y-0.5 overflow-auto rounded border border-outline-variant bg-surface-lowest p-2 pm-scroll" data-testid="bb-repos">
+          {shown.length === 0 && <li className="text-xs text-muted">Klik “Muat repository” untuk memilih.</li>}
           {shown.map((r) => (
             <li key={r.slug}>
-              <label className="flex items-center gap-2 text-sm text-slate-300">
+              <label className="flex items-center gap-2 text-sm text-on-surface">
                 <input type="checkbox" className="accent-cyan-400" checked={repos.includes(r.slug)} onChange={() => toggleRepo(r.slug)} />
                 {r.slug}
-                {r.name !== r.slug && <span className="text-xs text-slate-500">{r.name}</span>}
+                {r.name !== r.slug && <span className="text-xs text-on-surface-variant">{r.name}</span>}
               </label>
             </li>
           ))}
         </ul>
       </div>
-      {api.bitbucket.lastSyncAt && <p className="text-xs text-slate-500">Sync terakhir: {new Date(api.bitbucket.lastSyncAt).toLocaleString('id-ID')}</p>}
+      {api.bitbucket.lastSyncAt && <p className="text-xs text-on-surface-variant">Sync terakhir: {new Date(api.bitbucket.lastSyncAt).toLocaleString('id-ID')}</p>}
       {api.bitbucket.lastError && <p className="text-xs text-error">Kesalahan terakhir: {api.bitbucket.lastError}</p>}
       {msg && (
         <p role={msg.ok ? 'status' : 'alert'} data-testid="bb-msg" className={`text-xs ${msg.ok ? 'text-success' : 'text-error'}`}>

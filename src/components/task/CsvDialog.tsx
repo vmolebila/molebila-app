@@ -14,7 +14,7 @@ export default function CsvDialog({ filtered, all, statuses, structure, onClose 
   };
   return (
     <Dialog title="Ekspor CSV" onClose={onClose} testId="csv-dialog">
-      <fieldset className="space-y-2 text-sm text-slate-300">
+      <fieldset className="space-y-2 text-sm text-on-surface">
         <legend className="sr-only">Cakupan ekspor</legend>
         <label className="flex items-center gap-2">
           <input type="radio" name="csv-scope" data-testid="csv-filtered" className="accent-cyan-400" checked={scope === 'filtered'} onChange={() => setScope('filtered')} />
@@ -25,7 +25,7 @@ export default function CsvDialog({ filtered, all, statuses, structure, onClose 
           Semua task, termasuk arsip ({all.length} task)
         </label>
       </fieldset>
-      <p className="mt-3 text-xs text-slate-500">File dibuat di browser. Komentar dan token tidak ikut diekspor.</p>
+      <p className="mt-3 text-xs text-on-surface-variant">File dibuat di browser. Komentar dan token tidak ikut diekspor.</p>
       <div className="mt-4 flex justify-end gap-2">
         <button className={btn} onClick={onClose}>
           Batal

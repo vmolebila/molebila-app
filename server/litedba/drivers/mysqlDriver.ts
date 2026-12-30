@@ -36,7 +36,7 @@ async function withMysqlConnection<T>(
     connectTimeout: 10_000,
   };
 
-  if (conn.ssl && conn.ssl.mode !== 'disable') {
+  if (conn.ssl && conn.ssl.mode !== 'disable' && conn.ssl.mode !== 'prefer') {
     opts.ssl = {
       rejectUnauthorized: conn.ssl.mode === 'verify-ca' || conn.ssl.mode === 'verify-full',
       ca: conn.ssl.ca || undefined,

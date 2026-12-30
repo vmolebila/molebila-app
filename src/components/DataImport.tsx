@@ -95,7 +95,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
               </li>
             ))}
           </ol>
-          <button aria-label="Close import" onClick={onClose} className="ml-auto rounded px-2 text-lg leading-none text-pm-mute hover:bg-white/10 hover:text-white">×</button>
+          <button aria-label="Close import" onClick={onClose} className="ml-auto rounded px-2 text-lg leading-none text-pm-mute hover:bg-surface-high hover:text-on-surface">×</button>
         </div>
         <div className="pm-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[13px]">
           {step === 'select' && (
@@ -221,7 +221,7 @@ export default function DataImport({ backupId, onClose, onImported }: Props) {
             <>
               {!backupId && <button className={btnGhost} onClick={() => setStep('select')}>Back</button>}
               <button className={btnGhost} onClick={onClose}>Cancel</button>
-              <button className={strategy === 'replace' ? `${btn} bg-[#F93E3E] text-white` : btnPrimary} onClick={() => void apply()} disabled={busy || !canApply} data-testid="import-apply">
+              <button className={strategy === 'replace' ? `${btn} bg-error text-on-primary` : btnPrimary} onClick={() => void apply()} disabled={busy || !canApply} data-testid="import-apply">
                 {busy ? 'Importing…' : strategy === 'replace' ? 'Replace and import' : 'Import'}
               </button>
             </>

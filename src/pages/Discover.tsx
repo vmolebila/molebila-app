@@ -237,10 +237,10 @@ export default function Discover() {
                     <span className="min-w-0 flex-1 truncate font-mono" title={c}>
                       {c}
                     </span>
-                    <button type="button" aria-label={`Move ${c} up`} className="px-1 text-pm-mute hover:text-white disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
+                    <button type="button" aria-label={`Move ${c} up`} className="px-1 text-pm-mute hover:text-on-surface disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
                       ↑
                     </button>
-                    <button type="button" aria-label={`Move ${c} down`} className="px-1 text-pm-mute hover:text-white disabled:opacity-30" disabled={i === columns.length - 1} onClick={() => move(i, 1)}>
+                    <button type="button" aria-label={`Move ${c} down`} className="px-1 text-pm-mute hover:text-on-surface disabled:opacity-30" disabled={i === columns.length - 1} onClick={() => move(i, 1)}>
                       ↓
                     </button>
                     <button type="button" aria-label={`Remove column ${c}`} className="px-1 text-pm-mute hover:text-error disabled:opacity-30" disabled={columns.length === 1} onClick={() => toggleColumn(c)}>
@@ -262,7 +262,7 @@ export default function Discover() {
               <ul className="max-h-[50vh] space-y-0.5 overflow-auto" data-testid="available-fields">
                 {shownFields.map((f) => (
                   <li key={f}>
-                    <button type="button" className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left hover:bg-white/10" onClick={() => toggleColumn(f)} title={`Add column ${f}`}>
+                    <button type="button" className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left hover:bg-surface-high" onClick={() => toggleColumn(f)} title={`Add column ${f}`}>
                       <span className="text-pm-mute">+</span>
                       <span className="truncate font-mono">{f}</span>
                     </button>
@@ -377,7 +377,7 @@ export default function Discover() {
                 </select>
                 {saved.length > 0 && (
                   <details className="relative">
-                    <summary className="cursor-pointer list-none rounded border border-pm-border px-2 py-1 text-pm-mute hover:text-white">Manage</summary>
+                    <summary className="cursor-pointer list-none rounded border border-pm-border px-2 py-1 text-pm-mute hover:text-on-surface">Manage</summary>
                     <ul className="absolute z-10 mt-1 w-64 space-y-1 rounded-[10px] border border-outline-variant bg-surface-lowest p-2 shadow-xl">
                       {saved.map((s) => (
                         <li key={s.id} className="flex items-center gap-2">
@@ -412,7 +412,7 @@ export default function Discover() {
                       const active = effectiveSort.field === c;
                       return (
                         <th key={c} className="px-2 py-2 font-semibold" aria-sort={active ? (effectiveSort.order === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                          <button type="button" className="flex items-center gap-1 hover:text-white" onClick={() => toggleSort(c)} title={`Sort by ${c}`}>
+                          <button type="button" className="flex items-center gap-1 hover:text-on-surface" onClick={() => toggleSort(c)} title={`Sort by ${c}`}>
                             <span className="font-mono">{c}</span>
                             <span aria-hidden="true">{active ? (effectiveSort.order === 'asc' ? '▲' : '▼') : ''}</span>
                           </button>
@@ -426,13 +426,13 @@ export default function Discover() {
                     const isOpen = open.has(h.id);
                     return (
                       <Fragment key={`${h.index}/${h.id}`}>
-                        <tr className="border-b border-pm-border/60 align-top hover:bg-white/5" data-testid="row">
+                        <tr className="border-b border-pm-border/60 align-top hover:bg-surface-container" data-testid="row">
                           <td className="px-2 py-1.5">
                             <button
                               type="button"
                               aria-expanded={isOpen}
                               aria-label={isOpen ? 'Collapse document' : 'Expand document'}
-                              className="text-pm-mute hover:text-white"
+                              className="text-pm-mute hover:text-on-surface"
                               onClick={() =>
                                 setOpen((s) => {
                                   const n = new Set(s);
@@ -468,7 +468,7 @@ export default function Discover() {
                                           <button type="button" aria-label={`Filter out ${k}`} title="Filter out value" className="px-1 text-pm-mute hover:text-error" onClick={() => addFilter({ field: k, op: 'is_not', value: cell(h.doc[k]) })}>
                                             −
                                           </button>
-                                          <button type="button" aria-label={`Toggle column ${k}`} title="Toggle column" className="px-1 text-pm-mute hover:text-white" onClick={() => toggleColumn(k)}>
+                                          <button type="button" aria-label={`Toggle column ${k}`} title="Toggle column" className="px-1 text-pm-mute hover:text-on-surface" onClick={() => toggleColumn(k)}>
                                             ▥
                                           </button>
                                         </td>

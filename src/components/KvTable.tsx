@@ -35,7 +35,7 @@ export function prettyJson(text: string): string | null {
 }
 
 const BOX = 'px-2 py-1.5 font-mono text-[12px] leading-[18px]';
-const PLAIN = `w-full bg-transparent ${BOX} outline-none focus:bg-white/5`;
+const PLAIN = `w-full bg-transparent ${BOX} outline-none focus:bg-surface-container`;
 
 export default function KvTable({ rows, onChange, label, keyPlaceholder = 'Key', valuePlaceholder = 'Value', vars, varKeys, typed }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -92,7 +92,7 @@ export default function KvTable({ rows, onChange, label, keyPlaceholder = 'Key',
                 <div className="flex items-center">
                 <div className="min-w-0 flex-1">
                 {varKeys ? (
-                  <VarInput aria-label={keyLabel} box={BOX} inputClassName="focus:bg-white/5" placeholder={keyPlaceholder} value={r.key} onChange={(v) => update(r.id, { key: v })} />
+                  <VarInput aria-label={keyLabel} box={BOX} inputClassName="focus:bg-surface-container" placeholder={keyPlaceholder} value={r.key} onChange={(v) => update(r.id, { key: v })} />
                 ) : (
                   <input aria-label={keyLabel} className={PLAIN} placeholder={keyPlaceholder} value={r.key} onChange={(e) => update(r.id, { key: e.target.value })} spellCheck={false} />
                 )}
@@ -109,7 +109,7 @@ export default function KvTable({ rows, onChange, label, keyPlaceholder = 'Key',
               <td className="border border-pm-border p-0">
                 {typed && r.type === 'file' ? (
                   <div className="flex items-center gap-2 px-2 py-1 text-[12px]">
-                    <label className="cursor-pointer rounded border border-pm-border px-2 py-0.5 text-pm-mute hover:text-white focus-within:border-pm-orange">
+                    <label className="cursor-pointer rounded border border-pm-border px-2 py-0.5 text-pm-mute hover:text-on-surface focus-within:border-pm-orange">
                       {r.value ? 'Change' : 'Select file'}
                       <input type="file" aria-label={`${label} file ${i + 1}`} className="sr-only" onChange={(e) => { void pickFile(r, e.target.files?.[0]); e.target.value = ''; }} />
                     </label>
@@ -125,24 +125,24 @@ export default function KvTable({ rows, onChange, label, keyPlaceholder = 'Key',
                           {r.value.split('\n')[0]} <span className="text-pm-mute">… ({r.value.split('\n').length} lines)</span>
                         </button>
                       ) : (
-                        <VarInput aria-label={valueLabel} box={BOX} inputClassName="focus:bg-white/5" placeholder={r.type === 'json' ? '{ "key": "value" }' : valuePlaceholder} value={r.value} onChange={(v) => update(r.id, { value: v })} />
+                        <VarInput aria-label={valueLabel} box={BOX} inputClassName="focus:bg-surface-container" placeholder={r.type === 'json' ? '{ "key": "value" }' : valuePlaceholder} value={r.value} onChange={(v) => update(r.id, { value: v })} />
                       )}
                     </div>
                     {!isLast && (
-                      <button type="button" aria-label={`Expand ${label} ${i + 1}`} title="Edit in a larger window" className="shrink-0 px-1.5 text-pm-mute hover:text-white" onClick={() => setEditing(r.id)}>
+                      <button type="button" aria-label={`Expand ${label} ${i + 1}`} title="Edit in a larger window" className="shrink-0 px-1.5 text-pm-mute hover:text-on-surface" onClick={() => setEditing(r.id)}>
                         ⤢
                       </button>
                     )}
                   </div>
                 ) : vars ? (
-                  <VarInput aria-label={valueLabel} box={BOX} inputClassName="focus:bg-white/5" placeholder={valuePlaceholder} value={r.value} onChange={(v) => update(r.id, { value: v })} />
+                  <VarInput aria-label={valueLabel} box={BOX} inputClassName="focus:bg-surface-container" placeholder={valuePlaceholder} value={r.value} onChange={(v) => update(r.id, { value: v })} />
                 ) : (
                   <input aria-label={valueLabel} className={PLAIN} placeholder={valuePlaceholder} value={r.value} onChange={(e) => update(r.id, { value: e.target.value })} spellCheck={false} />
                 )}
               </td>
               <td className="border border-pm-border text-center">
                 {!isLast && (
-                  <button aria-label={`Remove ${label} row ${i + 1}`} onClick={() => remove(r.id)} className="px-1.5 text-pm-mute hover:text-white">
+                  <button aria-label={`Remove ${label} row ${i + 1}`} onClick={() => remove(r.id)} className="px-1.5 text-pm-mute hover:text-on-surface">
                     ×
                   </button>
                 )}
@@ -157,11 +157,11 @@ export default function KvTable({ rows, onChange, label, keyPlaceholder = 'Key',
         <div className="mb-2 flex items-center gap-2 text-[13px]">
           <span className="min-w-0 flex-1 truncate font-mono">{editRow.key || 'Value'}</span>
           {editRow.type === 'json' && (
-            <button type="button" className="rounded border border-pm-border px-2 py-0.5 text-xs text-pm-mute hover:text-white" onClick={() => { const p = prettyJson(editRow.value); if (p !== null) update(editRow.id, { value: p }); }}>
+            <button type="button" className="rounded border border-pm-border px-2 py-0.5 text-xs text-pm-mute hover:text-on-surface" onClick={() => { const p = prettyJson(editRow.value); if (p !== null) update(editRow.id, { value: p }); }}>
               Beautify
             </button>
           )}
-          <button type="button" className="rounded border border-pm-border px-2 py-0.5 text-xs text-pm-mute hover:text-white" onClick={() => setEditing(null)}>
+          <button type="button" className="rounded border border-pm-border px-2 py-0.5 text-xs text-pm-mute hover:text-on-surface" onClick={() => setEditing(null)}>
             Done
           </button>
         </div>

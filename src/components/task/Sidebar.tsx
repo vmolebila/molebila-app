@@ -10,7 +10,7 @@ export interface SidebarActions {
   onMoveTask: (taskId: string, listId: string) => void;
 }
 
-const iconBtn = 'rounded px-1 text-[11px] text-slate-500 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-cyan';
+const iconBtn = 'rounded px-1 text-[11px] text-on-surface-variant hover:bg-surface-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent';
 
 function Row({
   label,
@@ -35,7 +35,7 @@ function Row({
   return (
     <li>
       <div
-        className={`group flex items-center rounded-[10px] pr-1 ${over ? 'ring-2 ring-neon-cyan' : ''} ${active ? 'bg-secondary-container font-medium text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container'}`}
+        className={`group flex items-center rounded-[10px] pr-1 ${over ? 'ring-2 ring-accent' : ''} ${active ? 'bg-secondary-container font-medium text-on-secondary-container' : 'text-on-surface-variant hover:bg-surface-container'}`}
         style={{ paddingLeft: 6 + depth * 12 }}
         onDragOver={onDropId ? (e) => (e.preventDefault(), setOver(true)) : undefined}
         onDragLeave={onDropId ? () => setOver(false) : undefined}
@@ -50,9 +50,9 @@ function Row({
             : undefined
         }
       >
-        <button type="button" data-testid={testId} aria-current={active ? 'true' : undefined} onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-2 rounded py-1 text-left text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-cyan">
+        <button type="button" data-testid={testId} aria-current={active ? 'true' : undefined} onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-2 rounded py-1 text-left text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent">
           <span className="truncate">{label}</span>
-          {count > 0 && <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] text-slate-400">{count}</span>}
+          {count > 0 && <span className="ml-auto rounded bg-surface-high px-1.5 text-[11px] text-on-surface-variant">{count}</span>}
         </button>
         <span className="flex opacity-0 focus-within:opacity-100 group-hover:opacity-100">{actions}</span>
       </div>

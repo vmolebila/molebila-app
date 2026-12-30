@@ -187,7 +187,7 @@ export default function SecretManager() {
     <div className="flex min-h-full flex-col bg-pm-bg text-pm-text">
       <ShellTitle title="Secrets" />
       <ShellActions>
-        <span className="hidden rounded-full border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[10px] text-success sm:inline">AES-256-GCM at rest</span>
+        <span className="hidden rounded-full border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[11px] text-success sm:inline">AES-256-GCM at rest</span>
         <button type="button" className={btnPrimary} data-testid="new-project-btn" onClick={() => setModal({ type: 'new-project' })}>
           + New Project
         </button>
@@ -219,7 +219,7 @@ export default function SecretManager() {
                       }`}
                     >
                       <span className="truncate font-medium">{p.name}</span>
-                      <span className="ml-2 shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-pm-mute">
+                      <span className="ml-2 shrink-0 rounded bg-surface-high px-1.5 py-0.5 font-mono text-[11px] text-pm-mute">
                         {p.secretCount}
                       </span>
                     </button>
@@ -235,7 +235,7 @@ export default function SecretManager() {
         <main className="min-w-0 flex-1 p-4 sm:p-6">
           {!project ? (
             <div className="mx-auto mt-12 max-w-lg rounded-xl border border-pm-border bg-pm-panel p-8 text-center">
-              <h2 className="font-display text-lg font-bold text-white">Welcome to Secret Manager</h2>
+              <h2 className="font-display text-lg font-bold text-on-surface">Welcome to Secret Manager</h2>
               <p className="mt-2 text-sm text-pm-mute">
                 Centralize your application secrets across environments (`dev`, `staging`, `prod`) and nested folders with AES-256-GCM encryption at rest, version history, rollback, `.env` import/export, and audit logs.
               </p>
@@ -249,13 +249,13 @@ export default function SecretManager() {
               <div className="flex flex-wrap items-start justify-between gap-3 rounded-[10px] border border-outline-variant bg-surface-lowest p-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white" data-testid="active-project-name">
+                    <h2 className="text-lg font-bold text-on-surface" data-testid="active-project-name">
                       {project.name}
                     </h2>
                     <button
                       type="button"
                       onClick={() => setModal({ type: 'rename-project' })}
-                      className="rounded px-1.5 py-0.5 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                      className="rounded px-1.5 py-0.5 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                     >
                       Rename
                     </button>
@@ -285,7 +285,7 @@ export default function SecretManager() {
                       aria-selected={viewTab === id}
                       onClick={() => setViewTab(id)}
                       className={`rounded px-3 py-1.5 font-medium transition ${
-                        viewTab === id ? 'bg-primary-container text-white' : 'text-pm-mute hover:text-white'
+                        viewTab === id ? 'bg-primary-container text-white' : 'text-pm-mute hover:text-on-surface'
                       }`}
                     >
                       {label}
@@ -312,11 +312,11 @@ export default function SecretManager() {
                             }}
                             className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                               active
-                                ? 'bg-neon-cyan/20 text-neon-cyan ring-1 ring-neon-cyan/50'
-                                : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-white'
+                                ? 'bg-accent/20 text-accent ring-1 ring-accent/50'
+                                : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-on-surface'
                             }`}
                           >
-                            {env.name} <span className="ml-1 font-mono text-[10px] opacity-75">({env.slug})</span>
+                            {env.name} <span className="ml-1 font-mono text-[11px] opacity-75">({env.slug})</span>
                           </button>
                           {project.environments.length > 1 && active && (
                             <button
@@ -345,7 +345,7 @@ export default function SecretManager() {
                           <button
                             type="button"
                             onClick={() => setFolderPath(b.path)}
-                            className={`rounded px-1 py-0.5 hover:bg-white/10 ${b.path === folderPath ? 'font-bold text-white' : 'text-pm-mute'}`}
+                            className={`rounded px-1 py-0.5 hover:bg-surface-high ${b.path === folderPath ? 'font-bold text-on-surface' : 'text-pm-mute'}`}
                           >
                             {b.label}
                           </button>
@@ -393,7 +393,7 @@ export default function SecretManager() {
                       <button
                         type="button"
                         onClick={() => setTagFilter(null)}
-                        className={`rounded-full px-2.5 py-0.5 ${!tagFilter ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-mute hover:text-white'}`}
+                        className={`rounded-full px-2.5 py-0.5 ${!tagFilter ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-mute hover:text-on-surface'}`}
                       >
                         All
                       </button>
@@ -402,7 +402,7 @@ export default function SecretManager() {
                           key={t}
                           type="button"
                           onClick={() => setTagFilter(tagFilter === t ? null : t)}
-                          className={`rounded-full px-2.5 py-0.5 font-mono ${tagFilter === t ? 'bg-neon-violet/30 text-neon-violet ring-1 ring-neon-violet' : 'bg-pm-panel text-pm-mute hover:text-white'}`}
+                          className={`rounded-full px-2.5 py-0.5 font-mono ${tagFilter === t ? 'bg-primary/30 text-primary ring-1 ring-primary' : 'bg-pm-panel text-pm-mute hover:text-on-surface'}`}
                         >
                           #{t}
                         </button>
@@ -416,14 +416,14 @@ export default function SecretManager() {
                       {childFolders.map((f) => (
                         <div
                           key={f.id}
-                          className="flex items-center justify-between rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 hover:border-neon-cyan/50"
+                          className="flex items-center justify-between rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-2 hover:border-accent/50"
                         >
                           <button
                             type="button"
                             onClick={() => setFolderPath(f.path)}
-                            className="flex min-w-0 flex-1 items-center gap-2 text-left font-mono text-xs text-white"
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left font-mono text-xs text-on-surface"
                           >
-                            <span className="text-neon-cyan">📁</span>
+                            <span className="text-accent">📁</span>
                             <span className="truncate">{f.name}</span>
                           </button>
                           <button
@@ -455,8 +455,8 @@ export default function SecretManager() {
                         {scopedSecrets.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="px-4 py-8 text-center text-xs text-pm-mute">
-                              No secrets in <span className="font-mono text-white">{envSlug}:{folderPath}</span>. Click{' '}
-                              <strong className="text-white">+ Add Secret</strong> or <strong className="text-white">Import .env</strong>.
+                              No secrets in <span className="font-mono text-on-surface">{envSlug}:{folderPath}</span>. Click{' '}
+                              <strong className="text-on-surface">+ Add Secret</strong> or <strong className="text-on-surface">Import .env</strong>.
                             </td>
                           </tr>
                         ) : (
@@ -464,8 +464,8 @@ export default function SecretManager() {
                             const visible = revealAll || revealedIds.has(s.id);
                             const refResult = resolveSecretValue(s, project.secrets);
                             return (
-                              <tr key={s.id} className="hover:bg-white/[0.02]" data-testid={`secret-row-${s.key}`}>
-                                <td className="px-3 py-2.5 align-top font-mono font-medium text-white">{s.key}</td>
+                              <tr key={s.id} className="hover:bg-surface-container" data-testid={`secret-row-${s.key}`}>
+                                <td className="px-3 py-2.5 align-top font-mono font-medium text-on-surface">{s.key}</td>
                                 <td className="px-3 py-2.5 align-top font-mono">
                                   <div className="flex items-center gap-2">
                                     <span className={`max-w-xs break-all ${visible ? 'text-success' : 'text-pm-mute'}`}>
@@ -478,10 +478,10 @@ export default function SecretManager() {
                                             ? `Unresolved: ${refResult.unresolved.join(', ')}`
                                             : `Resolved: ${refResult.resolved}`
                                         }
-                                        className={`rounded px-1.5 py-0.5 text-[10px] ${
+                                        className={`rounded px-1.5 py-0.5 text-[11px] ${
                                           refResult.unresolved.length
                                             ? 'bg-error/20 text-error'
-                                            : 'bg-neon-cyan/15 text-neon-cyan'
+                                            : 'bg-accent/15 text-accent'
                                         }`}
                                       >
                                         {refResult.unresolved.length ? 'ref err' : 'ref'}
@@ -495,7 +495,7 @@ export default function SecretManager() {
                                 <td className="px-3 py-2.5 align-top">
                                   <div className="flex flex-wrap gap-1">
                                     {s.tags.map((t) => (
-                                      <span key={t} className="rounded bg-neon-violet/15 px-1.5 py-0.5 font-mono text-[10px] text-neon-violet">
+                                      <span key={t} className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[11px] text-primary">
                                         #{t}
                                       </span>
                                     ))}
@@ -517,7 +517,7 @@ export default function SecretManager() {
                                     <button
                                       type="button"
                                       onClick={() => toggleReveal(s.id)}
-                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                                     >
                                       {visible ? 'Hide' : 'Show'}
                                     </button>
@@ -528,14 +528,14 @@ export default function SecretManager() {
                                           notify(ok ? 'ok' : 'error', ok ? `Copied ${s.key}` : 'Clipboard unavailable'),
                                         )
                                       }
-                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                                     >
                                       Copy
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setModal({ type: 'secret', secret: s })}
-                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                                      className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                                     >
                                       Edit
                                     </button>
@@ -874,7 +874,7 @@ function SecretEditorModal({
             <label className="text-xs text-pm-mute" htmlFor="sec-val">
               Value (supports {'${OTHER_KEY}'} or {'${env.OTHER_KEY}'} references)
             </label>
-            <button type="button" onClick={() => setShowVal((s) => !s)} className="text-[11px] text-pm-mute hover:text-white">
+            <button type="button" onClick={() => setShowVal((s) => !s)} className="text-[11px] text-pm-mute hover:text-on-surface">
               {showVal ? 'Mask' : 'Reveal'}
             </button>
           </div>
@@ -896,7 +896,7 @@ function SecretEditorModal({
             />
           )}
           {preview.hasRefs && (
-            <p className={`mt-1 font-mono text-[11px] ${preview.unresolved.length ? 'text-error' : 'text-neon-cyan'}`}>
+            <p className={`mt-1 font-mono text-[11px] ${preview.unresolved.length ? 'text-error' : 'text-accent'}`}>
               {preview.unresolved.length
                 ? `Unresolved ref: ${preview.unresolved.join(', ')}`
                 : `Resolved preview: ${preview.resolved}`}
@@ -956,9 +956,9 @@ function HistoryModal({
     <Modal title={`Version History · ${secret.key}`} onClose={onClose} wide>
       <div className="mb-3 flex items-center justify-between text-xs text-pm-mute">
         <span>
-          Current: <strong className="font-mono text-white">v{secret.version}</strong> ({secret.environment}:{secret.path})
+          Current: <strong className="font-mono text-on-surface">v{secret.version}</strong> ({secret.environment}:{secret.path})
         </span>
-        <button type="button" className="text-pm-mute hover:text-white" onClick={() => setShowAll((s) => !s)}>
+        <button type="button" className="text-pm-mute hover:text-on-surface" onClick={() => setShowAll((s) => !s)}>
           {showAll ? 'Mask values' : 'Reveal values'}
         </button>
       </div>
@@ -967,7 +967,7 @@ function HistoryModal({
           <div key={h.version} className="flex items-start justify-between gap-3 rounded border border-pm-border bg-pm-bg p-3 text-xs">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono font-bold text-white">v{h.version}</span>
+                <span className="rounded bg-surface-high px-1.5 py-0.5 font-mono font-bold text-on-surface">v{h.version}</span>
                 <span className="text-pm-mute">{formatTime(h.updatedAt)}</span>
                 <span className="text-pm-mute">by {h.actor}</span>
               </div>
@@ -1063,7 +1063,7 @@ function CompareEnvironmentsView({
   return (
     <div className="overflow-x-auto rounded-[10px] border border-outline-variant bg-surface-lowest">
       <div className="border-b border-pm-border px-4 py-2.5 text-xs text-pm-mute">
-        Comparing folder <span className="font-mono text-white">{folderPath}</span> across {project.environments.length} environment(s)
+        Comparing folder <span className="font-mono text-on-surface">{folderPath}</span> across {project.environments.length} environment(s)
       </div>
       <table className="w-full border-collapse text-left text-xs">
         <thead>
@@ -1085,8 +1085,8 @@ function CompareEnvironmentsView({
             </tr>
           ) : (
             keys.map((key) => (
-              <tr key={key} className="hover:bg-white/[0.02]">
-                <td className="px-3 py-2.5 font-mono font-medium text-white">{key}</td>
+              <tr key={key} className="hover:bg-surface-container">
+                <td className="px-3 py-2.5 font-mono font-medium text-on-surface">{key}</td>
                 {project.environments.map((env) => {
                   const found = project.secrets.find((s) => s.environment === env.slug && s.path === folderPath && s.key === key);
                   return (
@@ -1146,7 +1146,7 @@ function AuditLogsView({ project }: { project: SecretProject }) {
           className="pm-input w-56 text-xs"
         />
       </div>
-      <div className="overflow-x-auto rounded-[10px] border border-outline-variant bg-surface-lowest">
+      <div className="overflow-x-auto rounded-[10px] border border-control bg-surface-lowest">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-pm-border bg-surface-container font-mono text-[11px] uppercase text-pm-mute">
@@ -1166,10 +1166,10 @@ function AuditLogsView({ project }: { project: SecretProject }) {
               </tr>
             ) : (
               logs.map((l) => (
-                <tr key={l.id} className="hover:bg-white/[0.02]">
+                <tr key={l.id} className="hover:bg-surface-container">
                   <td className="whitespace-nowrap px-3 py-2 font-mono text-pm-mute">{formatTime(l.timestamp)}</td>
                   <td className="whitespace-nowrap px-3 py-2 font-mono">
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-neon-cyan">{l.action}</span>
+                    <span className="rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-accent">{l.action}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 font-mono text-pm-mute">
                     {l.environment ? `${l.environment}${l.path ? `:${l.path}` : ''}` : 'project'}

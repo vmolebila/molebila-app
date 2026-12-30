@@ -8,7 +8,6 @@ import '@fontsource/source-code-pro/400.css';
 import '@fontsource/source-code-pro/500.css';
 import '@fontsource/source-code-pro/600.css';
 import './index.css';
-import './legacy-light.css';
 import { applyTheme, readTheme } from './lib/theme';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

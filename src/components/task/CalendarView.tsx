@@ -24,12 +24,12 @@ function Chip({ task, statuses, today, onOpen, draggable }: { task: Task; status
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', task.id);
       }}
-      className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-cyan ${
-        done ? 'bg-success/15 text-slate-500 line-through' : overdue ? 'bg-error/20 text-error' : task.jira ? 'bg-accent/15 text-accent' : 'bg-white/10 text-slate-200'
+      className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+        done ? 'bg-success/15 text-on-surface-variant line-through' : overdue ? 'bg-error/20 text-error' : task.jira ? 'bg-accent/15 text-accent' : 'bg-surface-high text-on-surface'
       }`}
     >
       {overdue && <span aria-hidden="true">! </span>}
-      {task.jira && <span className="font-mono text-[9px] opacity-70">{task.jira.key} </span>}
+      {task.jira && <span className="font-mono text-[11px] opacity-70">{task.jira.key} </span>}
       {task.title}
     </button>
   );
@@ -85,7 +85,7 @@ export default function CalendarView({
           <button type="button" className={btn} aria-label="Bulan sebelumnya" data-testid="cal-prev" onClick={() => shift(-1)}>
             ←
           </button>
-          <h2 className="min-w-[10rem] text-center font-display text-sm font-bold tracking-wider text-white" data-testid="cal-title" aria-live="polite">
+          <h2 className="min-w-[10rem] text-center font-display text-sm font-bold tracking-wider text-on-surface" data-testid="cal-title" aria-live="polite">
             {monthLabel(ym.year, ym.month)}
           </h2>
           <button type="button" className={btn} aria-label="Bulan berikutnya" data-testid="cal-next" onClick={() => shift(1)}>
@@ -95,9 +95,9 @@ export default function CalendarView({
             Hari ini
           </button>
         </div>
-        <div className="grid flex-1 grid-cols-7 grid-rows-[auto_repeat(6,minmax(0,1fr))] overflow-hidden rounded-lg border border-white/10" role="grid" aria-label={monthLabel(ym.year, ym.month)}>
+        <div className="grid flex-1 grid-cols-7 grid-rows-[auto_repeat(6,minmax(0,1fr))] overflow-hidden rounded-lg border border-outline-variant" role="grid" aria-label={monthLabel(ym.year, ym.month)}>
           {weekdayLabels(weekStart).map((d) => (
-            <div key={d} role="columnheader" className="border-b border-white/10 bg-white/[0.03] py-1 text-center text-[10px] uppercase tracking-widest text-slate-500">
+            <div key={d} role="columnheader" className="border-b border-outline-variant bg-surface-container py-1 text-center text-[11px] uppercase tracking-widest text-on-surface-variant">
               {d}
             </div>
           ))}
@@ -112,7 +112,7 @@ export default function CalendarView({
                 data-testid="cal-day"
                 data-date={date}
                 aria-label={`${date}, ${items.length} task`}
-                className={`flex min-h-0 flex-col gap-0.5 overflow-hidden border-b border-r border-white/5 p-1 ${inMonth ? '' : 'bg-black/20 opacity-60'} ${over === date ? 'bg-neon-cyan/10 ring-1 ring-inset ring-neon-cyan' : ''}`}
+                className={`flex min-h-0 flex-col gap-0.5 overflow-hidden border-b border-r border-outline-variant/60 p-1 ${inMonth ? '' : 'bg-surface-lowest opacity-60'} ${over === date ? 'bg-accent/10 ring-1 ring-inset ring-accent' : ''}`}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setOver(date);
@@ -120,12 +120,12 @@ export default function CalendarView({
                 onDragLeave={() => setOver((o) => (o === date ? null : o))}
                 onDrop={(e) => drop(e, date)}
               >
-                <span className={`self-end text-[11px] ${isToday ? 'rounded-full bg-neon-cyan px-1.5 font-bold text-black' : 'text-slate-400'}`}>{Number(date.slice(8))}</span>
+                <span className={`self-end text-[11px] ${isToday ? 'rounded-full bg-primary-container px-1.5 font-bold text-white' : 'text-on-surface-variant'}`}>{Number(date.slice(8))}</span>
                 {items.slice(0, MAX_CHIPS).map((t) => (
                   <Chip key={t.id} task={t} statuses={statuses} today={today} onOpen={onOpen} draggable={!t.jira} />
                 ))}
                 {items.length > MAX_CHIPS && (
-                  <button type="button" className="text-left text-[10px] text-neon-cyan hover:underline" onClick={() => setMore(date)}>
+                  <button type="button" className="text-left text-[11px] text-accent hover:underline" onClick={() => setMore(date)}>
                     +{items.length - MAX_CHIPS} lagi
                   </button>
                 )}
@@ -134,15 +134,15 @@ export default function CalendarView({
           })}
         </div>
       </div>
-      <aside className="hidden w-60 shrink-0 flex-col border-l border-white/10 p-3 lg:flex" aria-label="Task tanpa tanggal" data-testid="cal-undated">
-        <h3 className="mb-2 text-[10px] uppercase tracking-widest text-slate-500">Tanpa tanggal ({undated.length})</h3>
+      <aside className="hidden w-60 shrink-0 flex-col border-l border-outline-variant p-3 lg:flex" aria-label="Task tanpa tanggal" data-testid="cal-undated">
+        <h3 className="mb-2 text-[11px] uppercase tracking-widest text-on-surface-variant">Tanpa tanggal ({undated.length})</h3>
         <div className="flex-1 space-y-1 overflow-auto pm-scroll">
-          {undated.length === 0 && <p className="text-xs text-slate-600">Semua task punya tanggal.</p>}
+          {undated.length === 0 && <p className="text-xs text-muted">Semua task punya tanggal.</p>}
           {undated.map((t) => (
             <Chip key={t.id} task={t} statuses={statuses} today={today} onOpen={onOpen} draggable={!t.jira} />
           ))}
         </div>
-        <p className="mt-2 text-[10px] text-slate-600">Seret task lokal ke sebuah hari untuk mengatur jatuh tempo.</p>
+        <p className="mt-2 text-[11px] text-muted">Seret task lokal ke sebuah hari untuk mengatur jatuh tempo.</p>
       </aside>
       {more && (
         <Dialog title={`Task pada ${more}`} onClose={() => setMore(null)}>

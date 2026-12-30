@@ -81,7 +81,7 @@ export default function InspectorShell({ title, clusters, selected, onSelect, on
           Cluster
           <select
             aria-label="Cluster"
-            className="rounded-[10px] border border-outline-variant bg-surface-lowest px-2 py-1 text-xs text-on-surface focus:border-accent focus:outline-none"
+            className="rounded-[10px] border border-control bg-surface-lowest px-2 py-1 text-xs text-on-surface focus:border-accent focus:outline-none"
             value={selected}
             disabled={!clusters?.length}
             onChange={(e) => onSelect(e.target.value)}

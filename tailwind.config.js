@@ -28,6 +28,8 @@ export default {
         'surface-high': v('surface-high'),
         'on-surface': v('on-surface'),
         'on-surface-variant': v('on-surface-variant'),
+        muted: v('muted'),
+        control: v('control'),
         outline: v('outline'),
         'outline-variant': v('outline-variant'),
         success: v('success'),

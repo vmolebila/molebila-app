@@ -61,7 +61,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
     <label className="block text-[11px] text-pm-mute">
       {label}
       <div className="mt-0.5">{children}</div>
-      {hint && <span className="text-[10px] text-pm-mute/70">{hint}</span>}
+      {hint && <span className="text-[11px] text-pm-mute/70">{hint}</span>}
     </label>
   );
 }
@@ -108,7 +108,7 @@ export default function ClusterSettings({ clusters, onClose, onSaved }: { cluste
         {rows.length === 0 && <p className="text-xs text-pm-mute">No cluster yet. Add one to start.</p>}
         {rows.map((r, i) => (
           <fieldset key={r.id} className="space-y-2 rounded border border-pm-border p-3" data-testid={`cluster-form-${r.id}`}>
-            <legend className="px-1 font-mono text-[10px] text-pm-mute">{r.id}</legend>
+            <legend className="px-1 font-mono text-[11px] text-pm-mute">{r.id}</legend>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Name">
                 <input className={input} value={r.name} onChange={(e) => patch(i, { name: e.target.value })} aria-label="Cluster name" />

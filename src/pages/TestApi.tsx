@@ -92,7 +92,7 @@ function draftFromLog(e: Doc, origin: string): Draft {
 
 /** "Collection / Folder / Request" of the active request; each segment reveals that node in the sidebar. */
 function Breadcrumb({ loc, onReveal }: { loc: RequestLocation; onReveal: (t: { folderId?: string; request?: boolean }) => void }) {
-  const seg = 'max-w-[14rem] truncate rounded px-1 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange';
+  const seg = 'max-w-[14rem] truncate rounded px-1 hover:bg-surface-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange';
   const sep = (
     <span aria-hidden="true" className="text-pm-border">
       /
@@ -139,7 +139,7 @@ function SaveIndicator({ status, onCloseAll, onCloseSaved, onCloseRight }: { sta
           <span role="status" aria-live="polite" data-testid="autosave-status" data-state={status.state} title={status.message} className={m.cls}>
             {m.text}
           </span>
-          <span aria-hidden="true" className="text-[9px] text-pm-mute">▾</span>
+          <span aria-hidden="true" className="text-[11px] text-pm-mute">▾</span>
         </>
       }
       items={[
@@ -898,14 +898,14 @@ export default function TestApi() {
             aria-label={`Request log${newLogs ? ` (${newLogs} new)` : ''}`}
             aria-pressed={logsOpen}
             onClick={() => (logsOpen ? closeLogs() : openLogs())}
-            className={`relative flex h-7 items-center gap-1.5 rounded border border-pm-border px-2 text-[12px] hover:bg-white/10 hover:text-white ${logsOpen ? 'bg-white/10 text-white' : 'text-pm-mute'}`}
+            className={`relative flex h-7 items-center gap-1.5 rounded border border-pm-border px-2 text-[12px] hover:bg-surface-high hover:text-on-surface ${logsOpen ? 'bg-surface-high text-on-surface' : 'text-pm-mute'}`}
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h10" />
             </svg>
             Logs
             {newLogs > 0 && !logsOpen && (
-              <span data-testid="logs-badge" className="absolute -right-2 -top-2 min-w-[1.1rem] rounded-full bg-pm-orange px-1 text-center text-[10px] font-bold leading-[1.1rem] text-white">
+              <span data-testid="logs-badge" className="absolute -right-2 -top-2 min-w-[1.1rem] rounded-full bg-primary-container px-1 text-center text-[11px] font-bold leading-[1.1rem] text-white">
                 {newLogs > 99 ? '99+' : newLogs}
               </span>
             )}
@@ -921,7 +921,7 @@ export default function TestApi() {
           {banners.map((b) => (
             <div key={b} role="status" data-testid="workspace-notice" className="flex items-start gap-2 text-xs text-warning">
               <span className="flex-1">{b}</span>
-              <button aria-label="Dismiss notice" className="text-pm-mute hover:text-white" onClick={() => setBanners((x) => x.filter((y) => y !== b))}>
+              <button aria-label="Dismiss notice" className="text-pm-mute hover:text-on-surface" onClick={() => setBanners((x) => x.filter((y) => y !== b))}>
                 ×
               </button>
             </div>
@@ -930,7 +930,7 @@ export default function TestApi() {
       )}
 
       {toast && (
-        <div role="status" data-testid="notice" className={`fixed right-4 top-16 z-50 max-w-sm rounded px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'bg-[#F93E3E] text-white' : 'bg-success text-black'}`}>
+        <div role="status" data-testid="notice" className={`fixed right-4 top-16 z-50 max-w-sm rounded px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'bg-error text-on-primary' : 'bg-success text-black'}`}>
           {toast.text}
         </div>
       )}
@@ -1025,7 +1025,7 @@ export default function TestApi() {
                     <MethodBadge method={t.method} />
                     <span className="truncate">{tabLabel(t)}</span>
                     {t.detached && (
-                      <span data-testid="detached-badge" title="The saved request was replaced or removed by a data import. This draft is no longer linked; Save creates a new request." className="rounded bg-surface-container px-1 text-[10px] uppercase text-on-surface-variant">
+                      <span data-testid="detached-badge" title="The saved request was replaced or removed by a data import. This draft is no longer linked; Save creates a new request." className="rounded bg-surface-container px-1 text-[11px] uppercase text-on-surface-variant">
                         detached
                       </span>
                     )}

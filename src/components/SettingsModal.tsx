@@ -31,7 +31,7 @@ function Row({ label, desc, children, testId }: { label: string; desc: ReactNode
   return (
     <div className="flex flex-col gap-3 border-b border-pm-border py-4 sm:flex-row sm:items-center" data-testid={testId}>
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-white">{label}</div>
+        <div className="font-semibold text-on-surface">{label}</div>
         <div className="mt-0.5 text-[12.5px] text-pm-mute">{desc}</div>
       </div>
       {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
@@ -94,7 +94,7 @@ export default function SettingsModal(p: Props) {
 
   const nav = (id: Section, label: string) => (
     <li>
-      <button onClick={() => setSection(id)} aria-current={section === id ? 'page' : undefined} data-testid={`settings-nav-${id}`} className={`w-full rounded-md px-3 py-1.5 text-left text-[13px] ${section === id ? 'bg-white/10 font-semibold text-white' : 'text-pm-mute hover:bg-white/5 hover:text-white'}`}>
+      <button onClick={() => setSection(id)} aria-current={section === id ? 'page' : undefined} data-testid={`settings-nav-${id}`} className={`w-full rounded-md px-3 py-1.5 text-left text-[13px] ${section === id ? 'bg-surface-high font-semibold text-on-surface' : 'text-pm-mute hover:bg-surface-container hover:text-on-surface'}`}>
         {label}
       </button>
     </li>
@@ -103,7 +103,7 @@ export default function SettingsModal(p: Props) {
   const dialog = (
       <div role={p.embedded ? 'region' : 'dialog'} aria-modal={p.embedded ? undefined : true} aria-label="Workspace settings" data-testid="settings-dialog" className={p.embedded ? 'flex min-h-[34rem] w-full flex-col overflow-hidden rounded-[10px] border border-outline-variant bg-surface-lowest text-pm-text sm:flex-row' : 'flex h-[min(44rem,92vh)] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-pm-border bg-surface-container text-pm-text shadow-2xl sm:flex-row'}>
         <nav aria-label="Settings sections" className="shrink-0 border-b border-pm-border bg-surface p-3 sm:w-48 sm:border-b-0 sm:border-r">
-          <h2 className="mb-3 px-3 text-sm font-semibold text-white">Settings</h2>
+          <h2 className="mb-3 px-3 text-sm font-semibold text-on-surface">Settings</h2>
           <ul className="flex gap-1 sm:flex-col">
             {nav('general', 'General')}
             {nav('data', 'Data')}
@@ -111,9 +111,9 @@ export default function SettingsModal(p: Props) {
         </nav>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex items-center border-b border-pm-border px-6 py-3">
-            <h3 className="text-[15px] font-semibold text-white">{section === 'general' ? 'General' : 'Data'}</h3>
+            <h3 className="text-[15px] font-semibold text-on-surface">{section === 'general' ? 'General' : 'Data'}</h3>
             {msg && <span role="status" className="ml-3 text-xs text-success">{msg}</span>}
-            {!p.embedded && <button aria-label="Close" onClick={p.onClose} className="ml-auto rounded px-2 text-xl leading-none text-pm-mute hover:bg-white/10 hover:text-white">×</button>}
+            {!p.embedded && <button aria-label="Close" onClick={p.onClose} className="ml-auto rounded px-2 text-xl leading-none text-pm-mute hover:bg-surface-high hover:text-on-surface">×</button>}
           </div>
           <div className="pm-scroll min-h-0 flex-1 overflow-y-auto px-6 text-[13px]">
             {section === 'general' && (
@@ -208,7 +208,7 @@ export default function SettingsModal(p: Props) {
                 <Row label="Clear log" desc="Delete every saved request/response entry.">
                   {confirmClearLog ? (
                     <span className="flex items-center gap-2">
-                      <button className={`${btn} bg-[#F93E3E] text-white`} data-testid="settings-clear-log-confirm" onClick={async () => { await logsApi.clear(); setConfirmClearLog(false); p.onLogCleared(); flash('Log cleared'); void refresh(); }}>Yes, clear log</button>
+                      <button className={`${btn} bg-error text-on-primary`} data-testid="settings-clear-log-confirm" onClick={async () => { await logsApi.clear(); setConfirmClearLog(false); p.onLogCleared(); flash('Log cleared'); void refresh(); }}>Yes, clear log</button>
                       <button className={btnGhost} onClick={() => setConfirmClearLog(false)}>Cancel</button>
                     </span>
                   ) : (

@@ -20,9 +20,9 @@ export default function CurlPanel({ draft, prefs, onPrefs, onClose }: Props) {
   return (
     <section aria-label="cURL" data-testid="curl-panel" className="flex min-w-0 flex-col border-t border-pm-border bg-surface-low lg:w-[44%] lg:shrink-0 lg:border-l lg:border-t-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-pm-border px-3 py-2 text-[12px]">
-        <h3 className="mr-auto font-mono text-[12px] font-semibold text-white">&lt;/&gt; cURL</h3>
+        <h3 className="mr-auto font-mono text-[12px] font-semibold text-on-surface">&lt;/&gt; cURL</h3>
         <CopyButton text={result.command} label="Copy" primary testId="curl-copy" />
-        <button aria-label="Close cURL panel" onClick={onClose} className="rounded px-1.5 text-pm-mute hover:bg-white/10 hover:text-white">
+        <button aria-label="Close cURL panel" onClick={onClose} className="rounded px-1.5 text-pm-mute hover:bg-surface-high hover:text-on-surface">
           ×
         </button>
       </div>

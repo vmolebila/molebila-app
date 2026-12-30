@@ -261,14 +261,14 @@ export default function TaskPage() {
 
   if (api.loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-surface text-sm text-slate-400" data-testid="task-loading">
+      <div className="flex h-full items-center justify-center bg-surface text-sm text-on-surface-variant" data-testid="task-loading">
         Memuat task…
       </div>
     );
   }
   if (api.error || !settings) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 bg-surface p-6 text-center text-slate-300" role="alert" data-testid="task-error">
+      <div className="flex h-full flex-col items-center justify-center gap-3 bg-surface p-6 text-center text-on-surface" role="alert" data-testid="task-error">
         <p className="max-w-md text-sm">{api.error || 'Data Task tidak dapat dimuat.'}</p>
         <button className={btn} onClick={() => void api.reload()}>
           Coba lagi
@@ -284,7 +284,7 @@ export default function TaskPage() {
       <ShellActions>
           {(api.jira.configured || api.bitbucket.configured) && (
             <span className="flex items-center gap-2" data-testid="sync-box">
-              <span className={`hidden text-[11px] sm:inline ${syncError ? 'text-error' : 'text-slate-500'}`} data-testid="sync-status" title={syncError ?? undefined}>
+              <span className={`hidden text-[11px] sm:inline ${syncError ? 'text-error' : 'text-on-surface-variant'}`} data-testid="sync-status" title={syncError ?? undefined}>
                 {syncError ? 'Sync gagal' : lastSync ? `Sync ${new Date(lastSync).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : 'Belum sync'}
               </span>
               <button type="button" data-testid="sync-btn" className={btn} disabled={sync.running} aria-busy={sync.running} onClick={() => void sync.syncNow()}>
@@ -371,7 +371,7 @@ export default function TaskPage() {
         <div
           role={toast.kind === 'error' ? 'alert' : 'status'}
           data-testid="toast"
-          className={`fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'border-error/50 bg-red-950/90 text-error' : 'border-neon-cyan/40 bg-surface-low text-slate-200'}`}
+          className={`fixed bottom-4 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm shadow-xl ${toast.kind === 'error' ? 'border-error/50 bg-red-950/90 text-error' : 'border-accent/40 bg-surface-low text-on-surface'}`}
         >
           {toast.text}
         </div>

@@ -38,14 +38,14 @@ export default function QuickAdd({
         className="space-y-3"
       >
         <div>
-          <label htmlFor="qa-title" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="qa-title" className="mb-1 block text-xs text-on-surface-variant">
             Judul
           </label>
           <input id="qa-title" data-autofocus data-testid="qa-title" className={`${field} w-full`} value={title} maxLength={LIMITS.title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="qa-priority" className="mb-1 block text-xs text-slate-400">
+            <label htmlFor="qa-priority" className="mb-1 block text-xs text-on-surface-variant">
               Prioritas
             </label>
             <select id="qa-priority" className={`${field} w-full`} value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
@@ -57,14 +57,14 @@ export default function QuickAdd({
             </select>
           </div>
           <div>
-            <label htmlFor="qa-due" className="mb-1 block text-xs text-slate-400">
+            <label htmlFor="qa-due" className="mb-1 block text-xs text-on-surface-variant">
               Jatuh tempo
             </label>
             <input id="qa-due" type="date" className={`${field} w-full`} value={due} onChange={(e) => setDue(e.target.value)} />
           </div>
         </div>
         <div>
-          <label htmlFor="qa-list" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="qa-list" className="mb-1 block text-xs text-on-surface-variant">
             List
           </label>
           <select id="qa-list" className={`${field} w-full`} value={listId} onChange={(e) => setListId(e.target.value)}>

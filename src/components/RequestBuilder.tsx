@@ -111,7 +111,7 @@ export default function RequestBuilder({ draft, onChange, onSend, onSave, onCors
             className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors duration-100 ${tab === t.id ? 'border-pm-orange text-pm-orange' : 'border-transparent text-pm-mute hover:text-pm-text'}`}
           >
             {t.label}
-            {t.badge !== undefined && <span className="tnum ml-1 font-mono text-[10px] text-success">{t.badge}</span>}
+            {t.badge !== undefined && <span className="tnum ml-1 font-mono text-[11px] text-success">{t.badge}</span>}
           </button>
         ))}
         <button
@@ -268,7 +268,7 @@ function Field({ id, label, value, onChange, secret }: { id: string; label: stri
       <div className="mb-1 flex items-center">
         <label htmlFor={id} className="block text-xs text-pm-mute">{label}</label>
         {secret && (
-          <button type="button" className="ml-auto text-[11px] text-pm-mute hover:text-white" onClick={() => setShow((s) => !s)} aria-pressed={show}>
+          <button type="button" className="ml-auto text-[11px] text-pm-mute hover:text-on-surface" onClick={() => setShow((s) => !s)} aria-pressed={show}>
             {show ? 'Hide' : 'Show'}
           </button>
         )}

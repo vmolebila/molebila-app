@@ -124,53 +124,71 @@ export function liteDbaRouter(store: LiteDbaJsonStore): Router {
     }),
   );
 
+  /** An unsaved connection payload (the form in the dialog) as a temporary connection; stored secrets fill in what the form leaves blank. */
+  const tempConnection = (body: DbConnectionInput & { id?: string }) => {
+    let secrets = {
+      password: body.password,
+      sshPassword: body.ssh?.password,
+      sshPrivateKey: body.ssh?.privateKey,
+      sshPassphrase: body.ssh?.passphrase,
+    };
+    if (body.id) {
+      const existing = store.getConnectionWithSecrets(body.id);
+      if (existing) {
+        secrets = {
+          password: body.password || existing.secrets.password,
+          sshPassword: body.ssh?.password || existing.secrets.sshPassword,
+          sshPrivateKey: body.ssh?.privateKey || existing.secrets.sshPrivateKey,
+          sshPassphrase: body.ssh?.passphrase || existing.secrets.sshPassphrase,
+        };
+      }
+    }
+    const conn: DbConnection = {
+      id: body.id || 'test',
+      projectId: 'default',
+      folderId: null,
+      name: body.name || 'Test',
+      driver: body.driver,
+      envType: body.envType || 'dev',
+      confirmBeforeWrite: Boolean(body.confirmBeforeWrite),
+      readOnly: Boolean(body.readOnly),
+      host: body.host,
+      port: body.port,
+      database: body.database,
+      username: body.username,
+      hasPassword: Boolean(secrets.password),
+      ssl: body.ssl,
+      ssh: body.ssh,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    return { conn, secrets };
+  };
   // Test unsaved connection payload (or fallback to stored secrets if id provided)
   router.post(
     '/connections/test',
     asyncHandler(async (req, res) => {
-      const body = req.body as DbConnectionInput & { id?: string };
-      let secrets = {
-        password: body.password,
-        sshPassword: body.ssh?.password,
-        sshPrivateKey: body.ssh?.privateKey,
-        sshPassphrase: body.ssh?.passphrase,
-      };
-      if (body.id) {
-        const existing = store.getConnectionWithSecrets(body.id);
-        if (existing) {
-          secrets = {
-            password: body.password || existing.secrets.password,
-            sshPassword: body.ssh?.password || existing.secrets.sshPassword,
-            sshPrivateKey: body.ssh?.privateKey || existing.secrets.sshPrivateKey,
-            sshPassphrase: body.ssh?.passphrase || existing.secrets.sshPassphrase,
-          };
-        }
-      }
-      const tempConn: DbConnection = {
-        id: body.id || 'test',
-        projectId: 'default',
-        folderId: null,
-        name: body.name || 'Test',
-        driver: body.driver,
-        envType: body.envType || 'dev',
-        confirmBeforeWrite: Boolean(body.confirmBeforeWrite),
-        readOnly: Boolean(body.readOnly),
-        host: body.host,
-        port: body.port,
-        database: body.database,
-        username: body.username,
-        hasPassword: Boolean(secrets.password),
-        ssl: body.ssl,
-        ssh: body.ssh,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      const driver = getDriver(tempConn.driver);
-      const result = await driver.testConnection(tempConn, secrets);
-      res.json(result);
+      const { conn, secrets } = tempConnection(req.body as DbConnectionInput & { id?: string });
+      res.json(await getDriver(conn.driver).testConnection(conn, secrets));
     }),
   );
-
+  // Database names on the server of an unsaved connection form (the "Load databases" button).
+  router.post(
+    '/connections/databases',
+    asyncHandler(async (req, res) => {
+      const { conn, secrets } = tempConnection(req.body as DbConnectionInput & { id?: string });
+      if (conn.driver !== 'postgresql' && conn.driver !== 'mysql') {
+        res.status(400).json({ error: 'Only PostgreSQL and MySQL connections have a list of databases.' });
+        return;
+      }
+      try {
+        const nodes = await getDriver(conn.driver).listDatabases(conn, secrets);
+        res.json({ databases: nodes.map((n) => n.name) });
+      } catch (err) {
+        res.status(400).json({ error: redactSecrets(err instanceof Error ? err.message : String(err), secrets) });
+      }
+    }),
+  );
   router.post(
     '/connections/:id/test',
     asyncHandler(async (req, res) => {

@@ -82,13 +82,13 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dbeaver-import-title">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-surface-low p-6 text-xs text-slate-200 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <h2 id="dbeaver-import-title" className="font-display text-base font-bold text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="dbeaver-import-title">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-outline-variant bg-surface-low p-6 text-xs text-on-surface shadow-2xl">
+        <div className="flex items-center justify-between border-b border-outline-variant pb-3">
+          <h2 id="dbeaver-import-title" className="font-display text-base font-bold text-on-surface">
             Import DBeaver projects
           </h2>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="text-sm text-slate-400 hover:text-white">
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="text-sm text-on-surface-variant hover:text-on-surface">
             ✕
           </button>
         </div>
@@ -110,14 +110,14 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                 setDragging(false);
                 void pick(e.dataTransfer.files);
               }}
-              className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center ${dragging ? 'border-neon-cyan bg-neon-cyan/10' : 'border-white/15 bg-black/30'}`}
+              className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center ${dragging ? 'border-accent bg-accent/10' : 'border-outline-variant bg-surface-lowest'}`}
             >
-              <p className="text-slate-300">Drop files here, or</p>
+              <p className="text-on-surface">Drop files here, or</p>
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={busy}
-                className="rounded-lg bg-neon-cyan px-3 py-1.5 font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+                className="rounded-lg bg-primary-container px-3 py-1.5 font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? 'Reading…' : 'Choose files'}
               </button>
@@ -134,10 +134,10 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                   e.target.value = '';
                 }}
               />
-              <p className="text-slate-500">data-sources.json (+ data-sources-*.json, project-metadata.json), a zipped project or workspace folder, or a .dbp export.</p>
+              <p className="text-on-surface-variant">data-sources.json (+ data-sources-*.json, project-metadata.json), a zipped project or workspace folder, or a .dbp export.</p>
             </div>
-            <details className="rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-slate-400">
-              <summary className="cursor-pointer text-slate-300">Where does DBeaver keep its projects?</summary>
+            <details className="rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-on-surface-variant">
+              <summary className="cursor-pointer text-on-surface">Where does DBeaver keep its projects?</summary>
               <ul className="mt-2 list-disc space-y-1 pl-5 font-mono text-[11px]">
                 <li>macOS: ~/Library/DBeaverData/workspace6/&lt;Project&gt;/.dbeaver/</li>
                 <li>Windows: %APPDATA%\DBeaverData\workspace6\&lt;Project&gt;\.dbeaver\</li>
@@ -155,8 +155,8 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
             {plan.projects.map((p) => {
               const checked = include.has(p.dbeaverName);
               return (
-                <section key={p.dbeaverName} className="rounded-xl border border-white/10 bg-black/30 p-3" data-testid="litedba-import-project">
-                  <label className="flex items-center gap-2 text-sm font-semibold text-white">
+                <section key={p.dbeaverName} className="rounded-xl border border-outline-variant bg-surface-lowest p-3" data-testid="litedba-import-project">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-on-surface">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -170,12 +170,12 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                       }
                     />
                     {p.dbeaverName}
-                    <span className="text-xs font-normal text-slate-400">
+                    <span className="text-xs font-normal text-on-surface-variant">
                       → {p.target.kind === 'new' ? `new project "${p.target.name}"` : `update "${p.target.name}"`}
                     </span>
                   </label>
                   <table className="mt-2 w-full text-left">
-                    <thead className="text-slate-500">
+                    <thead className="text-on-surface-variant">
                       <tr>
                         <th className="py-1 font-normal" />
                         <th className="py-1 font-normal">New</th>
@@ -186,7 +186,7 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                     <tbody>
                       {counts(p).map(([label, a, b, c]) => (
                         <tr key={label} data-testid={`litedba-import-count-${label.toLowerCase()}`}>
-                          <td className="py-0.5 text-slate-400">{label}</td>
+                          <td className="py-0.5 text-on-surface-variant">{label}</td>
                           <td>{a}</td>
                           <td>{b}</td>
                           <td>{c}</td>
@@ -195,7 +195,7 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                     </tbody>
                   </table>
                   {p.connections.keptNotInFile.length > 0 && (
-                    <p className="mt-2 text-slate-400">Not in file (kept): {p.connections.keptNotInFile.map((c) => c.name).join(', ')}</p>
+                    <p className="mt-2 text-on-surface-variant">Not in file (kept): {p.connections.keptNotInFile.map((c) => c.name).join(', ')}</p>
                   )}
                   {p.warnings.length > 0 && (
                     <details className="mt-2" open={p.warnings.length <= 6}>
@@ -211,7 +211,7 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
               );
             })}
             {plan.ignored.length > 0 && (
-              <details className="text-slate-500">
+              <details className="text-on-surface-variant">
                 <summary className="cursor-pointer">Ignored files ({plan.ignored.length})</summary>
                 <ul className="mt-1 list-disc pl-5">
                   {plan.ignored.map((x, i) => (
@@ -226,9 +226,9 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
         {step === 'result' && (
           <ul className="mt-4 space-y-1.5" data-testid="litedba-import-result">
             {results.map((r) => (
-              <li key={r.dbeaverName} className="flex items-center justify-between rounded-lg border border-white/10 bg-black/30 px-3 py-2">
-                <span className="text-white">{r.dbeaverName}</span>
-                <span className={r.status === 'failed' ? 'text-error' : r.status === 'imported' ? 'text-success' : 'text-slate-400'}>
+              <li key={r.dbeaverName} className="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2">
+                <span className="text-on-surface">{r.dbeaverName}</span>
+                <span className={r.status === 'failed' ? 'text-error' : r.status === 'imported' ? 'text-success' : 'text-on-surface-variant'}>
                   {r.status}
                   {r.error ? `: ${r.error}` : ''}
                 </span>
@@ -243,15 +243,15 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
           </div>
         )}
 
-        <div className="mt-5 flex justify-end gap-2 border-t border-white/10 pt-4">
+        <div className="mt-5 flex justify-end gap-2 border-t border-outline-variant pt-4">
           {step !== 'result' && (
-            <button type="button" onClick={onClose} disabled={busy} className="rounded-lg border border-white/10 px-3 py-1.5 text-slate-400 hover:text-white">
+            <button type="button" onClick={onClose} disabled={busy} className="rounded-lg border border-outline-variant px-3 py-1.5 text-on-surface-variant hover:text-on-surface">
               Cancel
             </button>
           )}
           {step === 'preview' && (
             <>
-              <button type="button" onClick={() => setStep('select')} disabled={busy} className="rounded-lg border border-white/10 px-3 py-1.5 text-slate-300 hover:text-white">
+              <button type="button" onClick={() => setStep('select')} disabled={busy} className="rounded-lg border border-outline-variant px-3 py-1.5 text-on-surface hover:text-on-surface">
                 Back
               </button>
               <button
@@ -259,14 +259,14 @@ export default function DbeaverImportModal({ onClose, onImported }: Props) {
                 onClick={() => void confirm()}
                 disabled={busy || include.size === 0}
                 data-testid="litedba-import-confirm"
-                className="rounded-lg bg-neon-cyan px-4 py-1.5 font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+                className="rounded-lg bg-primary-container px-4 py-1.5 font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? 'Importing…' : 'Import'}
               </button>
             </>
           )}
           {step === 'result' && (
-            <button type="button" onClick={finish} data-testid="litedba-import-done" className="rounded-lg bg-neon-cyan px-4 py-1.5 font-semibold text-slate-950 hover:bg-cyan-300">
+            <button type="button" onClick={finish} data-testid="litedba-import-done" className="rounded-lg bg-primary-container px-4 py-1.5 font-semibold text-white hover:opacity-90">
               Done
             </button>
           )}

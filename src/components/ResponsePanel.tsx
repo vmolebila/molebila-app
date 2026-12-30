@@ -22,7 +22,7 @@ function markText(text: string, starts: number[], len: number, current: number):
   starts.forEach((st, i) => {
     if (st > pos) out.push(text.slice(pos, st));
     out.push(
-      <mark key={i} data-current={i === current ? 'true' : undefined} className={i === current ? 'rounded-sm bg-pm-orange text-white' : 'rounded-sm bg-warning/40 text-on-surface'}>
+      <mark key={i} data-current={i === current ? 'true' : undefined} className={i === current ? 'rounded-sm bg-primary-container text-white' : 'rounded-sm bg-warning/40 text-on-surface'}>
         {text.slice(st, st + len)}
       </mark>,
     );

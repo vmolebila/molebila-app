@@ -17,7 +17,7 @@ const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
   A: { label: 'A', cls: 'bg-success/20 text-success border-success/40' },
   M: { label: 'M', cls: 'bg-warning/20 text-warning border-warning/40' },
   D: { label: 'D', cls: 'bg-error/20 text-error border-error/40' },
-  R: { label: 'R', cls: 'bg-neon-cyan/20 text-neon-cyan border-neon-cyan/40' },
+  R: { label: 'R', cls: 'bg-accent/20 text-accent border-accent/40' },
 };
 
 export default function CodeReview() {
@@ -197,9 +197,9 @@ export default function CodeReview() {
       <ShellTitle title="Review" />
       <ShellActions>
         {settings?.model ? (
-          <span className="hidden rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent sm:inline">{settings.model}</span>
+          <span className="hidden rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] text-accent sm:inline">{settings.model}</span>
         ) : (
-          <button type="button" onClick={() => setSection('settings')} className="hidden rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 font-mono text-[10px] text-warning hover:bg-warning/20 sm:inline">
+          <button type="button" onClick={() => setSection('settings')} className="hidden rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 font-mono text-[11px] text-warning hover:bg-warning/20 sm:inline">
             Configure AI Model →
           </button>
         )}
@@ -246,23 +246,23 @@ export default function CodeReview() {
           {/* Active Config Summary */}
           {settings && (
             <div className="mt-6 rounded-lg border border-pm-border bg-pm-panel/60 p-3 text-xs">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-pm-mute">Active Config</div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-pm-mute">Active Config</div>
               <div className="mt-2 space-y-1.5">
                 <div>
                   <span className="text-pm-mute">Repos Root:</span>
-                  <div className="truncate font-mono text-[11px] text-white" title={settings.reposRoot}>
+                  <div className="truncate font-mono text-[11px] text-on-surface" title={settings.reposRoot}>
                     {settings.reposRoot}
                   </div>
                 </div>
                 <div>
                   <span className="text-pm-mute">Endpoint:</span>
-                  <div className="truncate font-mono text-[11px] text-neon-cyan" title={settings.baseUrl}>
+                  <div className="truncate font-mono text-[11px] text-accent" title={settings.baseUrl}>
                     {settings.baseUrl}
                   </div>
                 </div>
                 <div>
                   <span className="text-pm-mute">Model / Combo:</span>
-                  <div className="truncate font-mono text-[11px] text-white">
+                  <div className="truncate font-mono text-[11px] text-on-surface">
                     {settings.model || <span className="text-warning">(not set)</span>}
                   </div>
                 </div>
@@ -298,14 +298,14 @@ export default function CodeReview() {
                         <button
                           type="button"
                           onClick={() => setCustomRepoMode((m) => !m)}
-                          className="text-neon-cyan hover:underline"
+                          className="text-accent hover:underline"
                         >
                           {customRepoMode ? 'Use list' : 'Custom path'}
                         </button>
                         <button
                           type="button"
                           onClick={() => void loadRepos(settings?.reposRoot)}
-                          className="text-pm-mute hover:text-white"
+                          className="text-pm-mute hover:text-on-surface"
                           disabled={reposLoading}
                         >
                           {reposLoading ? 'Loading…' : '↻ Refresh'}
@@ -344,7 +344,7 @@ export default function CodeReview() {
                   {/* Source Branch (auto-detected) */}
                   <div className="md:col-span-3">
                     <label htmlFor="source-branch" className="mb-1 block text-xs font-medium text-pm-mute">
-                      Source Branch <span className="text-[10px] text-neon-cyan">(auto-detected)</span>
+                      Source Branch <span className="text-[11px] text-accent">(auto-detected)</span>
                     </label>
                     <select
                       id="source-branch"
@@ -403,12 +403,12 @@ export default function CodeReview() {
                     disabled={!allSelected || diffLoading}
                     onClick={() => void handleToggleFileChanges()}
                     className={`${btnGhost} flex items-center gap-1.5 ${
-                      showChanges ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan' : ''
+                      showChanges ? 'border-accent/60 bg-accent/15 text-accent' : ''
                     }`}
                   >
                     <span>{diffLoading ? 'Loading Diff…' : showChanges ? 'Hide File Changes' : 'File Changes'}</span>
                     {diffResult && (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">
+                      <span className="rounded bg-surface-high px-1.5 py-0.5 font-mono text-[11px]">
                         {diffResult.files.length}
                       </span>
                     )}
@@ -429,9 +429,9 @@ export default function CodeReview() {
               {/* Empty Welcome State */}
               {!showReview && !showChanges && (
                 <div className="rounded-xl border border-dashed border-pm-border bg-pm-panel/40 p-10 text-center">
-                  <h2 className="font-display text-base font-bold text-white">Ready to Review</h2>
+                  <h2 className="font-display text-base font-bold text-on-surface">Ready to Review</h2>
                   <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-pm-mute">
-                    Pilih <strong className="text-white">Repository Folder</strong>, <strong className="text-white">Source Branch</strong> (otomatis mendeteksi branch aktif), dan <strong className="text-white">Destination Branch</strong>. Klik <strong className="text-white">File Changes</strong> untuk inspeksi diff, atau klik <strong className="text-pm-orange">Review</strong> untuk menjalankan AI code review.
+                    Pilih <strong className="text-on-surface">Repository Folder</strong>, <strong className="text-on-surface">Source Branch</strong> (otomatis mendeteksi branch aktif), dan <strong className="text-on-surface">Destination Branch</strong>. Klik <strong className="text-on-surface">File Changes</strong> untuk inspeksi diff, atau klik <strong className="text-pm-orange">Review</strong> untuk menjalankan AI code review.
                   </p>
                 </div>
               )}
@@ -448,9 +448,9 @@ export default function CodeReview() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pm-border px-4 py-2.5">
                         <div className="flex items-center gap-2">
-                          <h2 className="text-sm font-semibold text-white">AI Review Result</h2>
+                          <h2 className="text-sm font-semibold text-on-surface">AI Review Result</h2>
                           {reviewResult && (
-                            <span className="rounded bg-neon-violet/15 px-2 py-0.5 font-mono text-[10px] text-neon-violet">
+                            <span className="rounded bg-primary/15 px-2 py-0.5 font-mono text-[11px] text-primary">
                               {reviewResult.model}
                             </span>
                           )}
@@ -459,7 +459,7 @@ export default function CodeReview() {
                           {reviewResult && (
                             <button
                               type="button"
-                              className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                              className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                               onClick={() =>
                                 void copyText(reviewResult.summary).then((ok) =>
                                   notify(ok ? 'ok' : 'error', ok ? 'Review copied' : 'Clipboard unavailable'),
@@ -471,7 +471,7 @@ export default function CodeReview() {
                           )}
                           <button
                             type="button"
-                            className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-white/10 hover:text-white"
+                            className="rounded px-2 py-1 text-xs text-pm-mute hover:bg-surface-high hover:text-on-surface"
                             onClick={() => void handleToggleFileChanges()}
                           >
                             {showChanges ? 'Hide Changes' : 'Split with File Changes'}
@@ -567,7 +567,7 @@ function FileChangesPanel({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pm-border px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs">
-          <h2 className="text-sm font-semibold text-white">File Changes</h2>
+          <h2 className="text-sm font-semibold text-on-surface">File Changes</h2>
           <span className="font-mono text-pm-mute">
             ({diff.files.length} file{diff.files.length === 1 ? '' : 's'})
           </span>
@@ -586,8 +586,8 @@ function FileChangesPanel({
 
       {diff.files.length === 0 ? (
         <div className="p-8 text-center text-xs text-pm-mute">
-          No differences between <span className="font-mono text-white">{diff.destinationBranch}</span> and{' '}
-          <span className="font-mono text-white">{diff.sourceBranch}</span>.
+          No differences between <span className="font-mono text-on-surface">{diff.destinationBranch}</span> and{' '}
+          <span className="font-mono text-on-surface">{diff.sourceBranch}</span>.
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-12">
@@ -603,16 +603,16 @@ function FileChangesPanel({
                       type="button"
                       onClick={() => onSelectPath(f.path)}
                       className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition ${
-                        active ? 'bg-pm-orange/15 text-white' : 'text-pm-text hover:bg-white/5'
+                        active ? 'bg-pm-orange/15 text-on-surface' : 'text-pm-text hover:bg-surface-container'
                       }`}
                     >
-                      <span className={`shrink-0 rounded border px-1 py-0.2 font-mono text-[10px] font-bold ${st.cls}`}>
+                      <span className={`shrink-0 rounded border px-1 py-0.2 font-mono text-[11px] font-bold ${st.cls}`}>
                         {st.label}
                       </span>
                       <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]" title={f.path}>
                         {f.path}
                       </span>
-                      <span className="shrink-0 font-mono text-[10px]">
+                      <span className="shrink-0 font-mono text-[11px]">
                         <span className="text-success">+{f.additions}</span>{' '}
                         <span className="text-error">-{f.deletions}</span>
                       </span>
@@ -628,7 +628,7 @@ function FileChangesPanel({
             {activeFile ? (
               <>
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-pm-border bg-surface-low px-3 py-2 font-mono text-xs">
-                  <span className="truncate text-white">
+                  <span className="truncate text-on-surface">
                     {activeFile.oldPath ? `${activeFile.oldPath} → ${activeFile.path}` : activeFile.path}
                   </span>
                   <span className="ml-2 shrink-0 text-[11px]">
@@ -642,7 +642,7 @@ function FileChangesPanel({
                     if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff --git') || line.startsWith('index ')) {
                       cls = 'text-pm-mute';
                     } else if (line.startsWith('@@')) {
-                      cls = 'bg-neon-cyan/10 text-neon-cyan';
+                      cls = 'bg-accent/10 text-accent';
                     } else if (line.startsWith('+')) {
                       cls = 'bg-success/15 text-success';
                     } else if (line.startsWith('-')) {
@@ -777,7 +777,7 @@ function SettingsView({
           className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
             activeTab === 'repository'
               ? 'bg-primary-container text-white'
-              : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-white'
+              : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-on-surface'
           }`}
         >
           Repository Settings
@@ -791,7 +791,7 @@ function SettingsView({
           className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
             activeTab === 'ai'
               ? 'bg-primary-container text-white'
-              : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-white'
+              : 'border border-pm-border bg-pm-panel text-pm-mute hover:text-on-surface'
           }`}
         >
           AI Provider Connection
@@ -869,13 +869,13 @@ function SettingsView({
                   <label htmlFor="cfg-apikey" className="text-xs text-pm-mute">
                     API Key{' '}
                     {settings?.hasApiKey && (
-                      <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 font-mono text-[10px] text-success">
+                      <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 font-mono text-[11px] text-success">
                         Saved: {settings.apiKeyMasked}
                       </span>
                     )}
                   </label>
                   <div className="flex items-center gap-2 text-[11px]">
-                    <button type="button" onClick={() => setShowKey((s) => !s)} className="text-pm-mute hover:text-white">
+                    <button type="button" onClick={() => setShowKey((s) => !s)} className="text-pm-mute hover:text-on-surface">
                       {showKey ? 'Hide' : 'Show'}
                     </button>
                     {settings?.hasApiKey && (
@@ -912,7 +912,7 @@ function SettingsView({
                     type="button"
                     onClick={() => void handleFetchModels()}
                     disabled={fetchingModels || !baseUrl.trim()}
-                    className="font-mono text-[11px] text-neon-cyan hover:underline disabled:opacity-50"
+                    className="font-mono text-[11px] text-accent hover:underline disabled:opacity-50"
                   >
                     {fetchingModels ? 'Fetching…' : '↻ Fetch Models / Combos'}
                   </button>
@@ -935,7 +935,7 @@ function SettingsView({
                           type="button"
                           onClick={() => setModel(m)}
                           className={`rounded px-2 py-0.5 font-mono text-[11px] transition ${
-                            model === m ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-text hover:bg-white/10'
+                            model === m ? 'bg-primary-container text-white' : 'bg-pm-panel text-pm-text hover:bg-surface-high'
                           }`}
                         >
                           {m}
@@ -954,7 +954,7 @@ function SettingsView({
                   <button
                     type="button"
                     onClick={() => setSystemPrompt(DEFAULT_SYSTEM_PROMPT)}
-                    className="text-[11px] text-pm-mute hover:text-white"
+                    className="text-[11px] text-pm-mute hover:text-on-surface"
                   >
                     Reset Default
                   </button>
@@ -1000,7 +1000,7 @@ function MarkdownBlock({ text }: { text: string }) {
         i++; // skip closing ```
         out.push(
           <pre key={`code-${i}`} className="overflow-x-auto rounded border border-pm-border bg-surface-low p-3 font-mono text-[12px] text-success">
-            {lang && <div className="mb-1 text-[10px] uppercase text-pm-mute">{lang}</div>}
+            {lang && <div className="mb-1 text-[11px] uppercase text-pm-mute">{lang}</div>}
             <code>{codeLines.join('\n')}</code>
           </pre>,
         );
@@ -1009,7 +1009,7 @@ function MarkdownBlock({ text }: { text: string }) {
       if (/^#{1,3}\s+/.test(line)) {
         const clean = line.replace(/^#{1,3}\s+/, '');
         out.push(
-          <h3 key={`h-${i}`} className="pt-2 text-sm font-bold text-white">
+          <h3 key={`h-${i}`} className="pt-2 text-sm font-bold text-on-surface">
             {inlineFormat(clean)}
           </h3>,
         );
@@ -1024,7 +1024,7 @@ function MarkdownBlock({ text }: { text: string }) {
         const m = /^\s*(\d+\.)\s+(.*)$/.exec(line)!;
         out.push(
           <div key={`ol-${i}`} className="flex gap-2 pl-2">
-            <span className="font-mono text-neon-cyan">{m[1]}</span>
+            <span className="font-mono text-accent">{m[1]}</span>
             <span className="flex-1">{inlineFormat(m[2])}</span>
           </div>,
         );
@@ -1046,14 +1046,14 @@ function inlineFormat(s: string): ReactNode[] {
   return parts.map((p, idx) => {
     if (p.startsWith('`') && p.endsWith('`') && p.length > 2) {
       return (
-        <code key={idx} className="rounded bg-white/10 px-1 py-0.5 font-mono text-[12px] text-neon-cyan">
+        <code key={idx} className="rounded bg-surface-high px-1 py-0.5 font-mono text-[12px] text-accent">
           {p.slice(1, -1)}
         </code>
       );
     }
     if (p.startsWith('**') && p.endsWith('**') && p.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-white">
+        <strong key={idx} className="font-semibold text-on-surface">
           {p.slice(2, -2)}
         </strong>
       );

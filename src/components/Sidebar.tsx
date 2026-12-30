@@ -72,7 +72,7 @@ const CollectionNode = memo(
             <li key={it.id} role="treeitem" aria-expanded={fOpen}>
               <div className="group mx-2 flex items-center gap-1 rounded-[10px] pr-1 hover:bg-surface-container" style={pad} data-node={nodeKey(id, it.id)}>
                 <button onClick={() => toggle(it.id)} className="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-left text-[13px]" data-testid={`folder-${it.name}`}>
-                  <span aria-hidden="true" className="w-3 text-[10px] text-pm-mute">{fOpen ? '▾' : '▸'}</span>
+                  <span aria-hidden="true" className="w-3 text-[11px] text-pm-mute">{fOpen ? '▾' : '▸'}</span>
                   <span aria-hidden="true">📁</span>
                   <span className="truncate">{it.name}</span>
                 </button>
@@ -117,7 +117,7 @@ const CollectionNode = memo(
       <li role="treeitem" aria-expanded={open} data-testid={`collection-${c.info.name}`} data-active={active || undefined}>
         <div className={`group mx-2 flex items-center gap-1 rounded-[10px] px-1 hover:bg-surface-container ${active ? 'bg-secondary-container/50' : ''}`} data-node={nodeKey(id)}>
           <button onClick={() => toggle(id)} className="flex min-w-0 flex-1 items-center gap-1.5 px-1 py-1.5 text-left text-[13px] font-medium" data-testid={`collection-toggle-${c.info.name}`}>
-            <span aria-hidden="true" className="w-3 text-[10px] text-pm-mute">{open ? '▾' : '▸'}</span>
+            <span aria-hidden="true" className="w-3 text-[11px] text-pm-mute">{open ? '▾' : '▸'}</span>
             <span className={`truncate ${active ? 'text-pm-text' : ''}`}>{c.info.name}</span>
             {active && <span aria-hidden="true" title="Contains the active request" className="ml-1 h-1.5 w-1.5 shrink-0 rounded-full bg-pm-orange" />}
           </button>
@@ -235,7 +235,7 @@ export default function Sidebar({ collections, warnings, loading, activeLocation
       <div className="border-b border-pm-border p-2">
         <input aria-label="Search collections" className="pm-input w-full" placeholder="Search collections" value={q} onChange={(e) => setQ(e.target.value)} />
         {activeHidden && (
-          <button onClick={locate} data-testid="locate-hint" className="mt-1.5 flex w-full items-center gap-1 text-left text-[11px] text-pm-mute hover:text-white">
+          <button onClick={locate} data-testid="locate-hint" className="mt-1.5 flex w-full items-center gap-1 text-left text-[11px] text-pm-mute hover:text-on-surface">
             Active request hidden by search · <span className="text-pm-orange">Show</span>
           </button>
         )}

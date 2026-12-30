@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { METHOD_COLORS, type Method } from '../lib/types';
 
 export function MethodBadge({ method, className = '' }: { method: string; className?: string }) {
-  const color = METHOD_COLORS[method as Method] ?? '#9b9b9b';
+  const color = METHOD_COLORS[method as Method] ?? 'rgb(var(--c-on-surface-variant))';
   return (
-    <span className={`font-mono text-[10px] font-bold ${className}`} style={{ color }} data-testid="method-badge">
+    <span className={`font-mono text-[11px] font-bold ${className}`} style={{ color }} data-testid="method-badge">
       {method === 'DELETE' ? 'DEL' : method}
     </span>
   );
@@ -67,7 +67,7 @@ export function ConfirmModal(props: { title: string; message: string; confirm: s
         <button className={btnGhost} onClick={props.onClose}>
           Cancel
         </button>
-        <button autoFocus className={`${btn} bg-[#F93E3E] text-white hover:bg-[#ff5555]`} onClick={props.onConfirm}>
+        <button autoFocus className={`${btn} bg-error text-on-primary hover:opacity-90`} onClick={props.onConfirm}>
           {props.confirm}
         </button>
       </div>
@@ -105,7 +105,7 @@ export function ActionMenu({ label, items }: { label: string; items: MenuEntry[]
           e.stopPropagation();
           setOpen((o) => !o);
         }}
-        className="flex h-6 w-6 items-center justify-center rounded text-pm-mute hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-pm-orange"
+        className="flex h-6 w-6 items-center justify-center rounded text-pm-mute hover:bg-surface-high hover:text-on-surface focus-visible:ring-2 focus-visible:ring-pm-orange"
       >
         <span aria-hidden="true">⋯</span>
       </button>
@@ -120,7 +120,7 @@ export function ActionMenu({ label, items }: { label: string; items: MenuEntry[]
                 setOpen(false);
                 it.onClick();
               }}
-              className={`block w-full px-3 py-1.5 text-left text-[13px] hover:bg-white/10 ${it.danger ? 'text-error' : 'text-pm-text'}`}
+              className={`block w-full px-3 py-1.5 text-left text-[13px] hover:bg-surface-high ${it.danger ? 'text-error' : 'text-pm-text'}`}
             >
               {it.label}
             </button>

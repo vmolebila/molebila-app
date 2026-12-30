@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PRIORITY_LABEL, type Priority, type Status } from '../../../shared/task';
 
 export const field =
-  'rounded-[10px] border border-outline-variant bg-surface-lowest px-2.5 py-1.5 text-[13px] text-on-surface placeholder:text-outline focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60';
+  'rounded-[10px] border border-outline-variant bg-surface-lowest px-2.5 py-1.5 text-[13px] text-on-surface placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60';
 export const btn =
   'rounded-[10px] border border-outline-variant bg-surface-lowest px-3 py-1.5 text-xs font-medium text-on-surface transition-colors duration-100 hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50';
 export const btnPrimary =
@@ -60,9 +60,9 @@ export function Dialog({ title, onClose, children, wide, testId }: { title: stri
         aria-label={title}
         data-testid={testId}
         onKeyDown={onKeyDown}
-        className={`max-h-[90vh] w-full overflow-auto rounded-xl border border-white/10 bg-surface-low p-5 text-slate-200 shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+        className={`max-h-[90vh] w-full overflow-auto rounded-xl border border-outline-variant bg-surface-low p-5 text-on-surface shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
       >
-        <h2 className="mb-4 font-display text-sm font-bold tracking-wider text-white">{title}</h2>
+        <h2 className="mb-4 font-display text-sm font-bold tracking-wider text-on-surface">{title}</h2>
         {children}
       </div>
     </div>
@@ -79,7 +79,7 @@ export function PromptDialog(props: { title: string; label: string; initial?: st
           if (v.trim()) props.onSubmit(v.trim());
         }}
       >
-        <label className="mb-1 block text-xs text-slate-400" htmlFor="task-prompt">
+        <label className="mb-1 block text-xs text-on-surface-variant" htmlFor="task-prompt">
           {props.label}
         </label>
         <input id="task-prompt" data-autofocus className={`${field} w-full`} value={v} maxLength={80} onChange={(e) => setV(e.target.value)} onFocus={(e) => e.target.select()} />
@@ -99,7 +99,7 @@ export function PromptDialog(props: { title: string; label: string; initial?: st
 export function ConfirmDialog(props: { title: string; message: string; confirm: string; onConfirm: () => void; onClose: () => void; danger?: boolean }) {
   return (
     <Dialog title={props.title} onClose={props.onClose} testId="confirm-dialog">
-      <p className="text-sm text-slate-400">{props.message}</p>
+      <p className="text-sm text-on-surface-variant">{props.message}</p>
       <div className="mt-4 flex justify-end gap-2">
         <button className={btn} onClick={props.onClose}>
           Batal
@@ -115,11 +115,11 @@ export function ConfirmDialog(props: { title: string; message: string; confirm: 
 /* ---------- small display pieces ---------- */
 
 const PRIORITY_STYLE: Record<Priority, { color: string; path: string }> = {
-  highest: { color: '#f87171', path: 'M6 15l6-6 6 6M6 9l6-6 6 6' },
-  high: { color: '#fb923c', path: 'M6 14l6-6 6 6' },
-  medium: { color: '#facc15', path: 'M5 9h14M5 15h14' },
-  low: { color: '#60a5fa', path: 'M6 10l6 6 6-6' },
-  lowest: { color: '#38bdf8', path: 'M6 9l6 6 6-6M6 15l6 6 6-6' },
+  highest: { color: 'rgb(var(--c-error))', path: 'M6 15l6-6 6 6M6 9l6-6 6 6' },
+  high: { color: 'rgb(var(--c-warning))', path: 'M6 14l6-6 6 6' },
+  medium: { color: 'rgb(var(--c-on-surface-variant))', path: 'M5 9h14M5 15h14' },
+  low: { color: 'rgb(var(--c-accent))', path: 'M6 10l6 6 6-6' },
+  lowest: { color: 'rgb(var(--c-muted))', path: 'M6 9l6 6 6-6M6 15l6 6 6-6' },
 };
 
 /** Icon plus a text label, so priority never depends on color alone. */
@@ -139,7 +139,7 @@ export function PriorityIcon({ priority, label, withText }: { priority: Priority
 export function StatusBadge({ status }: { status?: Status }) {
   const c = status?.color ?? '#94a3b8';
   return (
-    <span className="inline-flex max-w-[9rem] items-center gap-1 truncate rounded px-1.5 py-0.5 text-[11px] font-medium" style={{ background: `${c}22`, color: c }} data-testid="status-badge">
+    <span className="inline-flex max-w-[9rem] items-center gap-1 truncate rounded px-1.5 py-0.5 text-[11px] font-medium" style={{ background: `${c}26`, color: `color-mix(in srgb, ${c} 55%, rgb(var(--c-on-surface)))` }} data-testid="status-badge">
       <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c }} aria-hidden="true" />
       <span className="truncate">{status?.name ?? 'Tanpa status'}</span>
     </span>
@@ -147,7 +147,7 @@ export function StatusBadge({ status }: { status?: Status }) {
 }
 
 export function Chip({ children, tone = 'plain' }: { children: ReactNode; tone?: 'plain' | 'jira' }) {
-  return <span className={`inline-block max-w-[8rem] truncate rounded px-1.5 py-0.5 text-[10px] ${tone === 'jira' ? 'bg-accent/15 text-accent' : 'bg-white/10 text-slate-300'}`}>{children}</span>;
+  return <span className={`inline-block max-w-[8rem] truncate rounded px-1.5 py-0.5 text-[11px] ${tone === 'jira' ? 'bg-accent/15 text-accent' : 'bg-surface-high text-on-surface'}`}>{children}</span>;
 }
 
 export function Avatar({ name, url }: { name: string; url?: string }) {
@@ -163,7 +163,7 @@ export function Avatar({ name, url }: { name: string; url?: string }) {
   return safe ? (
     <img src={safe} alt="" title={name} className="h-5 w-5 rounded-full object-cover" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
   ) : (
-    <span title={name} className="flex h-5 w-5 items-center justify-center rounded-full bg-neon-violet/30 text-[9px] font-bold text-white">
+    <span title={name} className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/30 text-[11px] font-bold text-on-surface">
       {initials}
     </span>
   );

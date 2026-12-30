@@ -47,7 +47,7 @@ export default function PeriodPanel({
   const toggleKind = (k: ActivityKind) => setDraftKinds((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
 
   return (
-    <div className="mt-2 rounded-lg border border-white/10 bg-black/20 p-3" data-testid="period-panel" role="group" aria-label="Filter tanggal dan periode">
+    <div className="mt-2 rounded-lg border border-outline-variant bg-surface-lowest p-3" data-testid="period-panel" role="group" aria-label="Filter tanggal dan periode">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilihan cepat">
         {PRESETS.map((p) => {
           const on = same(draft, p.spec);
@@ -57,7 +57,7 @@ export default function PeriodPanel({
               type="button"
               aria-pressed={on}
               onClick={() => setDraft(p.spec)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] transition focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-cyan ${on ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan' : 'border-white/10 text-slate-400 hover:text-white'}`}
+              className={`rounded-full border px-2.5 py-1 text-[11px] transition focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${on ? 'border-accent/60 bg-accent/15 text-accent' : 'border-outline-variant text-on-surface-variant hover:text-on-surface'}`}
             >
               {p.label}
             </button>
@@ -67,20 +67,20 @@ export default function PeriodPanel({
 
       <div className="mt-3 flex flex-wrap items-end gap-4">
         <div>
-          <label htmlFor="pf-day" className="mb-1 block text-[10px] uppercase tracking-widest text-slate-500">
+          <label htmlFor="pf-day" className="mb-1 block text-[11px] uppercase tracking-widest text-on-surface-variant">
             Satu tanggal
           </label>
           <input id="pf-day" data-testid="period-day" type="date" className={field} value={day} onChange={(e) => setDraft(e.target.value ? { mode: 'day', date: e.target.value } : { mode: 'cycle', offset: 0 })} />
         </div>
         <div className="flex items-end gap-2">
           <div>
-            <label htmlFor="pf-from" className="mb-1 block text-[10px] uppercase tracking-widest text-slate-500">
+            <label htmlFor="pf-from" className="mb-1 block text-[11px] uppercase tracking-widest text-on-surface-variant">
               Dari
             </label>
             <input id="pf-from" data-testid="period-from" type="date" className={field} value={from} onChange={(e) => setDraft({ mode: 'range', from: e.target.value, to: draft.mode === 'range' ? draft.to : e.target.value })} />
           </div>
           <div>
-            <label htmlFor="pf-to" className="mb-1 block text-[10px] uppercase tracking-widest text-slate-500">
+            <label htmlFor="pf-to" className="mb-1 block text-[11px] uppercase tracking-widest text-on-surface-variant">
               Sampai
             </label>
             <input id="pf-to" data-testid="period-to" type="date" className={field} value={to} onChange={(e) => setDraft({ mode: 'range', from: draft.mode === 'range' ? draft.from : e.target.value, to: e.target.value })} />
@@ -88,10 +88,10 @@ export default function PeriodPanel({
         </div>
       </div>
 
-      <p className="mt-2 text-xs text-slate-300" data-testid="period-range" aria-live="polite">
+      <p className="mt-2 text-xs text-on-surface" data-testid="period-range" aria-live="polite">
         Rentang: <strong>{rangeLabel(range)}</strong>
       </p>
-      <p className="text-[11px] text-slate-500">Periode dimulai tanggal {startDay} setiap bulan. Ubah di Pengaturan → Umum.</p>
+      <p className="text-[11px] text-on-surface-variant">Periode dimulai tanggal {startDay} setiap bulan. Ubah di Pengaturan → Umum.</p>
       {error && (
         <p role="alert" data-testid="period-error" className="mt-1 text-xs text-error">
           {error}
@@ -99,10 +99,10 @@ export default function PeriodPanel({
       )}
 
       <fieldset className="mt-3">
-        <legend className="mb-1 text-[10px] uppercase tracking-widest text-slate-500">Aktivitas yang dihitung</legend>
+        <legend className="mb-1 text-[11px] uppercase tracking-widest text-on-surface-variant">Aktivitas yang dihitung</legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {ACTIVITY_KINDS.map((k) => (
-            <label key={k} className="flex items-center gap-1.5 text-xs text-slate-300">
+            <label key={k} className="flex items-center gap-1.5 text-xs text-on-surface">
               <input type="checkbox" className="accent-cyan-400" data-testid={`kind-${k}`} checked={draftKinds.includes(k)} onChange={() => toggleKind(k)} />
               {ACTIVITY_LABEL[k]}
             </label>

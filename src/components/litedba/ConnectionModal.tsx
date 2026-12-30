@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ENV_TYPE_DEFAULTS,
   type ConnectionEnvType,
@@ -48,8 +48,12 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
   const [password, setPassword] = useState('');
 
   const [showSsl, setShowSsl] = useState(Boolean(initial?.ssl && initial.ssl.mode !== 'disable'));
-  const [sslMode, setSslMode] = useState<SslConfig['mode']>(initial?.ssl?.mode ?? 'disable');
+  const [sslMode, setSslMode] = useState<SslConfig['mode']>(initial?.ssl?.mode ?? (driver === 'postgresql' ? 'prefer' : 'disable'));
 
+  // "Prefer" only exists for PostgreSQL.
+  useEffect(() => {
+    if (driver !== 'postgresql' && sslMode === 'prefer') setSslMode('disable');
+  }, [driver, sslMode]);
   const [showSsh, setShowSsh] = useState(Boolean(initial?.ssh?.enabled));
   const [sshEnabled, setSshEnabled] = useState(Boolean(initial?.ssh?.enabled));
   const [sshHost, setSshHost] = useState(initial?.ssh?.host ?? '');
@@ -108,6 +112,23 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
           },
   });
 
+  const [dbNames, setDbNames] = useState<string[]>([]);
+  const [loadingDbs, setLoadingDbs] = useState(false);
+  const [dbError, setDbError] = useState('');
+  const loadDatabases = async () => {
+    setLoadingDbs(true);
+    setDbError('');
+    try {
+      const res = await liteDbaApi.listDatabasesPayload({ ...buildPayload(), id: initial?.id });
+      setDbNames(res.databases);
+      if (res.databases.length === 0) setDbError('The server returned no databases.');
+    } catch (err) {
+      setDbNames([]);
+      setDbError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoadingDbs(false);
+    }
+  };
   const handleTest = async () => {
     setTesting(true);
     setTestResult(null);
@@ -144,16 +165,16 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <form
         onSubmit={handleSave}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-surface-low p-6 text-slate-200 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-outline-variant bg-surface-low p-6 text-on-surface shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <h2 className="font-display text-base font-bold text-white">
+        <div className="flex items-center justify-between border-b border-outline-variant pb-3">
+          <h2 className="font-display text-base font-bold text-on-surface">
             {initial ? 'Edit Connection' : 'New Database Connection'}
           </h2>
-          <button type="button" onClick={onClose} className="text-sm text-slate-400 hover:text-white">
+          <button type="button" onClick={onClose} aria-label="Close dialog" title="Close" className="text-sm text-on-surface-variant hover:text-on-surface">
             ✕
           </button>
         </div>
@@ -168,21 +189,21 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
           )}
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block text-slate-400">Name *</span>
+              <span className="mb-1 block text-on-surface-variant">Name *</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Local Postgres"
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white outline-none focus:border-neon-cyan"
+                className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 text-on-surface outline-none focus:border-accent"
                 required
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-slate-400">Driver</span>
+              <span className="mb-1 block text-on-surface-variant">Driver</span>
               <select
                 value={driver}
                 onChange={(e) => handleDriverChange(e.target.value as DbDriverType)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white outline-none focus:border-neon-cyan"
+                className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 text-on-surface outline-none focus:border-accent"
               >
                 <option value="postgresql">PostgreSQL</option>
                 <option value="mysql">MySQL / MariaDB</option>
@@ -196,11 +217,11 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block text-slate-400">Folder</span>
+              <span className="mb-1 block text-on-surface-variant">Folder</span>
               <select
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white outline-none focus:border-neon-cyan"
+                className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 text-on-surface outline-none focus:border-accent"
               >
                 <option value="">(Root)</option>
                 {folders.map((f) => (
@@ -211,7 +232,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
               </select>
             </label>
             <div>
-              <span className="mb-1 block text-slate-400">Connection Type</span>
+              <span className="mb-1 block text-on-surface-variant">Connection Type</span>
               <div className="flex gap-2">
                 {(['dev', 'test', 'prod'] as ConnectionEnvType[]).map((t) => (
                   <button
@@ -220,8 +241,8 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                     onClick={() => handleEnvChange(t)}
                     className={`flex-1 rounded-lg border px-2 py-2 font-mono text-[11px] uppercase transition ${
                       envType === t
-                        ? 'border-white/50 bg-white/10 text-white'
-                        : 'border-white/10 bg-black/30 text-slate-400 hover:text-white'
+                        ? 'border-accent bg-surface-high text-on-surface'
+                        : 'border-outline-variant bg-surface-lowest text-on-surface-variant hover:text-on-surface'
                     }`}
                     style={envType === t ? { borderColor: ENV_TYPE_DEFAULTS[t].color } : undefined}
                   >
@@ -234,12 +255,12 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
 
           {driver === 'sqlite' ? (
             <label className="block">
-              <span className="mb-1 block text-slate-400">Database File Path *</span>
+              <span className="mb-1 block text-on-surface-variant">Database File Path *</span>
               <input
                 value={database}
                 onChange={(e) => setDatabase(e.target.value)}
                 placeholder="/path/to/database.sqlite"
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                 required
               />
             </label>
@@ -247,42 +268,66 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
             <>
               <div className="grid grid-cols-3 gap-3">
                 <label className="col-span-2 block">
-                  <span className="mb-1 block text-slate-400">Host</span>
+                  <span className="mb-1 block text-on-surface-variant">Host</span>
                   <input
                     value={host}
                     onChange={(e) => setHost(e.target.value)}
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                    className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-slate-400">Port</span>
+                  <span className="mb-1 block text-on-surface-variant">Port</span>
                   <input
                     value={port}
                     onChange={(e) => setPort(e.target.value)}
                     type="number"
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                    className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                   />
                 </label>
               </div>
               <div className="grid grid-cols-3 gap-3">
-                <label className="block">
-                  <span className="mb-1 block text-slate-400">Database</span>
+                <div className="block">
+                  <div className="mb-1 flex items-center justify-between">
+                    <label htmlFor="litedba-conn-database" className="text-on-surface-variant">
+                      Database
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void loadDatabases()}
+                      disabled={loadingDbs}
+                      data-testid="litedba-load-databases"
+                      title="Connect with the details above and list the databases on the server"
+                      className="text-[11px] text-accent hover:underline disabled:opacity-60"
+                    >
+                      {loadingDbs ? 'Loading…' : 'Load list'}
+                    </button>
+                  </div>
                   <input
+                    id="litedba-conn-database"
                     value={database}
+                    list="litedba-db-names"
                     onChange={(e) => setDatabase(e.target.value)}
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                    data-testid="litedba-conn-database"
+                    className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                   />
-                </label>
+                  <datalist id="litedba-db-names">
+                    {dbNames.map((n) => (
+                      <option key={n} value={n} />
+                    ))}
+                  </datalist>
+                  {dbNames.length > 0 && <p className="mt-1 text-[11px] text-success">{dbNames.length} database(s) found. Pick one from the list.</p>}
+                  {dbError && <p role="alert" className="mt-1 break-words text-[11px] text-error">{dbError}</p>}
+                </div>
                 <label className="block">
-                  <span className="mb-1 block text-slate-400">Username</span>
+                  <span className="mb-1 block text-on-surface-variant">Username</span>
                   <input
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                    className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-slate-400">
+                  <span className="mb-1 block text-on-surface-variant">
                     Password {initial?.hasPassword ? '(saved)' : ''}
                   </span>
                   <input
@@ -292,15 +337,15 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                     placeholder={initial?.hasPassword ? '••••••••' : ''}
                     autoFocus={focusPassword}
                     data-testid="litedba-conn-password"
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-white outline-none focus:border-neon-cyan"
+                    className="w-full rounded-lg border border-control bg-surface-lowest px-3 py-2 font-mono text-on-surface outline-none focus:border-accent"
                   />
                 </label>
               </div>
             </>
           )}
 
-          <div className="flex flex-wrap gap-4 rounded-lg border border-white/10 bg-black/25 px-3 py-2.5">
-            <label className="flex cursor-pointer items-center gap-2 text-slate-300">
+          <div className="flex flex-wrap gap-4 rounded-lg border border-outline-variant bg-surface-low px-3 py-2.5">
+            <label className="flex cursor-pointer items-center gap-2 text-on-surface">
               <input
                 type="checkbox"
                 checked={confirmBeforeWrite}
@@ -309,12 +354,12 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
               />
               Confirm before write (Prod guard)
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-slate-300">
+            <label className="flex cursor-pointer items-center gap-2 text-on-surface">
               <input
                 type="checkbox"
                 checked={readOnly}
                 onChange={(e) => setReadOnly(e.target.checked)}
-                className="accent-neon-cyan"
+                className="accent-accent"
               />
               Read-Only Mode
             </label>
@@ -326,29 +371,30 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                 <button
                   type="button"
                   onClick={() => setShowSsl((s) => !s)}
-                  className="font-mono text-[11px] text-neon-cyan hover:underline"
+                  className="font-mono text-[11px] text-accent hover:underline"
                 >
                   {showSsl ? '▾ Hide SSL' : '▸ SSL Options'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowSsh((s) => !s)}
-                  className="font-mono text-[11px] text-neon-cyan hover:underline"
+                  className="font-mono text-[11px] text-accent hover:underline"
                 >
                   {showSsh ? '▾ Hide SSH Tunnel' : '▸ SSH Tunnel'}
                 </button>
               </div>
 
               {showSsl && (
-                <div className="rounded-lg border border-white/10 bg-black/30 p-3">
+                <div className="rounded-lg border border-outline-variant bg-surface-lowest p-3">
                   <label className="block">
-                    <span className="mb-1 block text-slate-400">SSL Mode</span>
+                    <span className="mb-1 block text-on-surface-variant">SSL Mode</span>
                     <select
                       value={sslMode}
                       onChange={(e) => setSslMode(e.target.value as SslConfig['mode'])}
-                      className="w-full rounded border border-white/15 bg-black/40 px-2 py-1.5 text-white"
+                      className="w-full rounded border border-control bg-surface-lowest px-2 py-1.5 text-on-surface"
                     >
                       <option value="disable">Disable</option>
+                      {driver === 'postgresql' && <option value="prefer">Prefer (encrypt if the server allows it)</option>}
                       <option value="require">Require</option>
                       <option value="verify-ca">Verify CA</option>
                       <option value="verify-full">Verify Full</option>
@@ -358,13 +404,13 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
               )}
 
               {showSsh && (
-                <div className="space-y-2 rounded-lg border border-white/10 bg-black/30 p-3">
-                  <label className="flex items-center gap-2 text-slate-300">
+                <div className="space-y-2 rounded-lg border border-outline-variant bg-surface-lowest p-3">
+                  <label className="flex items-center gap-2 text-on-surface">
                     <input
                       type="checkbox"
                       checked={sshEnabled}
                       onChange={(e) => setSshEnabled(e.target.checked)}
-                      className="accent-neon-cyan"
+                      className="accent-accent"
                     />
                     Enable SSH Tunnel
                   </label>
@@ -374,24 +420,24 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                         value={sshHost}
                         onChange={(e) => setSshHost(e.target.value)}
                         placeholder="SSH Host"
-                        className="col-span-2 rounded border border-white/15 bg-black/40 px-2 py-1.5 font-mono text-white"
+                        className="col-span-2 rounded border border-control bg-surface-lowest px-2 py-1.5 font-mono text-on-surface"
                       />
                       <input
                         value={sshPort}
                         onChange={(e) => setSshPort(e.target.value)}
                         placeholder="22"
-                        className="rounded border border-white/15 bg-black/40 px-2 py-1.5 font-mono text-white"
+                        className="rounded border border-control bg-surface-lowest px-2 py-1.5 font-mono text-on-surface"
                       />
                       <input
                         value={sshUsername}
                         onChange={(e) => setSshUsername(e.target.value)}
                         placeholder="SSH User"
-                        className="rounded border border-white/15 bg-black/40 px-2 py-1.5 font-mono text-white"
+                        className="rounded border border-control bg-surface-lowest px-2 py-1.5 font-mono text-on-surface"
                       />
                       <select
                         value={sshAuthMethod}
                         onChange={(e) => setSshAuthMethod(e.target.value as 'password' | 'privateKey')}
-                        className="rounded border border-white/15 bg-black/40 px-2 py-1.5 text-white"
+                        className="rounded border border-control bg-surface-lowest px-2 py-1.5 text-on-surface"
                       >
                         <option value="password">Password</option>
                         <option value="privateKey">Private Key</option>
@@ -402,7 +448,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                           value={sshPassword}
                           onChange={(e) => setSshPassword(e.target.value)}
                           placeholder="SSH Password"
-                          className="rounded border border-white/15 bg-black/40 px-2 py-1.5 font-mono text-white"
+                          className="rounded border border-control bg-surface-lowest px-2 py-1.5 font-mono text-on-surface"
                         />
                       ) : (
                         <textarea
@@ -410,7 +456,7 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
                           onChange={(e) => setSshPrivateKey(e.target.value)}
                           placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
                           rows={2}
-                          className="col-span-3 rounded border border-white/15 bg-black/40 px-2 py-1.5 font-mono text-white"
+                          className="col-span-3 rounded border border-control bg-surface-lowest px-2 py-1.5 font-mono text-on-surface"
                         />
                       )}
                     </div>
@@ -441,12 +487,12 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+        <div className="mt-5 flex items-center justify-between border-t border-outline-variant pt-4">
           <button
             type="button"
             onClick={handleTest}
             disabled={testing || driver === 'unsupported'}
-            className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:border-neon-cyan/50 disabled:opacity-50"
+            className="rounded-lg border border-outline-variant bg-surface-container px-3 py-1.5 text-xs text-on-surface hover:border-accent/50 disabled:opacity-50"
           >
             {testing ? 'Testing…' : 'Test Connection'}
           </button>
@@ -454,14 +500,14 @@ export default function ConnectionModal({ initial, folders, onClose, onSaved, pr
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400 hover:text-white"
+              className="rounded-lg border border-outline-variant px-3 py-1.5 text-xs text-on-surface-variant hover:text-on-surface"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-neon-cyan px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+              className="rounded-lg bg-primary-container px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save'}
             </button>

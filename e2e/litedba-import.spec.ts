@@ -3,8 +3,18 @@ import { workspaceZip } from '../tests/dbeaverFixtures';
 
 const zipFile = () => ({ name: 'workspace.zip', mimeType: 'application/zip', buffer: Buffer.from(workspaceZip()) });
 
-async function uploadAndPreview(page: Page) {
+/** Workspace "more" menu (the three dots in the sidebar) -> Import DBeaver. */
+async function openImport(page: Page) {
+  await page.getByTestId('litedba-project-more').click();
   await page.getByTestId('litedba-import-open').click();
+}
+/** Every folder starts closed; open them all. */
+async function expandAllFolders(page: Page) {
+  const closed = page.locator('[data-testid="litedba-folder-toggle"][aria-expanded="false"]');
+  for (let i = 0; i < 10 && (await closed.count()) > 0; i++) await closed.first().click();
+}
+async function uploadAndPreview(page: Page) {
+  await openImport(page);
   await page.getByTestId('litedba-import-file').setInputFiles(zipFile());
   await expect(page.getByTestId('litedba-import-preview')).toBeVisible();
 }
@@ -39,6 +49,7 @@ test('import a DBeaver workspace: preview, import, browse the project, re-import
 
   // The first imported project is selected and its tree is shown, with nested folders.
   await expect(page.getByTestId('litedba-project-switcher').locator('option:checked')).toHaveText('Shop (DBeaver)');
+  await expandAllFolders(page);
   const prod = page.getByTestId('litedba-folder-Prod');
   await expect(prod.getByTestId('litedba-folder-EU')).toContainText('Shop PG (EU)');
   await expect(page.getByTestId('litedba-unsupported-badge')).toHaveText('Unsupported: oracle/oracle_thin');
@@ -52,6 +63,7 @@ test('import a DBeaver workspace: preview, import, browse the project, re-import
 
   // Switching project shows only that project's connections.
   await page.getByTestId('litedba-project-switcher').selectOption({ label: 'Analytics (DBeaver)' });
+  await expandAllFolders(page);
   const nav = page.locator('aside').first();
   await expect(nav.getByText('Warehouse', { exact: true })).toBeVisible();
   await expect(nav.getByText('Shop PG (EU)')).toHaveCount(0);
@@ -67,7 +79,7 @@ test('import a DBeaver workspace: preview, import, browse the project, re-import
 
 test('a file that is not a DBeaver project shows an inline error', async ({ page }) => {
   await page.goto('/lite-dba');
-  await page.getByTestId('litedba-import-open').click();
+  await openImport(page);
   await page.getByTestId('litedba-import-file').setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
   await expect(page.getByTestId('litedba-import-error')).toContainText('Not a DBeaver project file: notes.json');
 });

@@ -126,7 +126,7 @@ export default function VarInput(p: Props) {
         data-var={r.name}
         data-state={pv.found ? 'resolved' : 'unresolved'}
         title={tip}
-        className={`pointer-events-auto rounded-sm ${pv.found ? 'bg-warning/15 text-warning' : 'bg-error/15 text-error underline decoration-wavy decoration-[#F93E3E]/70'}`}
+        className={`pointer-events-auto rounded-sm ${pv.found ? 'bg-warning/15 text-warning' : 'bg-error/15 text-error underline decoration-wavy decoration-error/70'}`}
         onMouseEnter={(e) => {
           const host = (e.currentTarget.offsetParent ?? e.currentTarget) as HTMLElement;
           const hr = host.getBoundingClientRect();
@@ -180,7 +180,7 @@ export default function VarInput(p: Props) {
     onScroll: syncScroll,
     onSelect: syncScroll,
     onBlur: () => window.setTimeout(() => setQuery(null), 120),
-    className: `relative block w-full bg-transparent text-transparent caret-[#e6e6e6] outline-none selection:bg-accent/35 placeholder:text-outline ${shared} ${p.inputClassName ?? ''} ${p.multiline ? 'resize-y pm-scroll overflow-y-auto' : ''}`,
+    className: `relative block w-full bg-transparent text-transparent caret-on-surface outline-none selection:bg-accent/35 placeholder:text-muted ${shared} ${p.inputClassName ?? ''} ${p.multiline ? 'resize-y pm-scroll overflow-y-auto' : ''}`,
   };
 
   return (
@@ -222,11 +222,11 @@ export default function VarInput(p: Props) {
                   apply(o.name);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`flex cursor-pointer items-center gap-2 px-2.5 py-1 text-[12.5px] ${i === active ? 'bg-white/10' : ''}`}
+                className={`flex cursor-pointer items-center gap-2 px-2.5 py-1 text-[12.5px] ${i === active ? 'bg-surface-high' : ''}`}
               >
                 <span className="font-mono text-warning">{o.name}</span>
                 <span className="ml-auto truncate pl-2 font-mono text-[11px] text-pm-mute">{o.secret ? maskValue(pv.value) : pv.value}</span>
-                <span className="shrink-0 rounded bg-white/5 px-1 text-[10px] uppercase text-pm-mute">{SCOPE_LABEL[o.scope][0]}</span>
+                <span className="shrink-0 rounded bg-surface-container px-1 text-[11px] uppercase text-pm-mute">{SCOPE_LABEL[o.scope][0]}</span>
               </li>
             );
           })}

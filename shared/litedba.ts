@@ -3,7 +3,8 @@ export type DbDriverType = 'postgresql' | 'mysql' | 'sqlite' | 'unsupported';
 export type ConnectionEnvType = 'dev' | 'test' | 'prod';
 
 export interface SslConfig {
-  mode: 'disable' | 'require' | 'verify-ca' | 'verify-full';
+  /** `prefer` (PostgreSQL): try an encrypted connection first, use a plain one only if the server has no SSL. */
+  mode: 'disable' | 'prefer' | 'require' | 'verify-ca' | 'verify-full';
   ca?: string;
   cert?: string;
   key?: string;

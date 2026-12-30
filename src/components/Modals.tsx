@@ -62,7 +62,7 @@ export function ImportModal({ onImport, onImportCurl, onClose }: { onImport: (te
               setMode(m.id);
               setErr('');
             }}
-            className={`border-b-2 px-2.5 py-1.5 text-[13px] ${mode === m.id ? 'border-pm-orange text-white' : 'border-transparent text-pm-mute hover:text-white'}`}
+            className={`border-b-2 px-2.5 py-1.5 text-[13px] ${mode === m.id ? 'border-pm-orange text-on-surface' : 'border-transparent text-pm-mute hover:text-on-surface'}`}
           >
             {m.label}
           </button>

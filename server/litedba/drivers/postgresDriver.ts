@@ -27,41 +27,53 @@ async function withPgClient<T>(
     port = tunnel.localPort;
   }
 
-  let ssl: ClientConfig['ssl'] = false;
-  if (conn.ssl && conn.ssl.mode !== 'disable') {
-    ssl = {
-      rejectUnauthorized: conn.ssl.mode === 'verify-ca' || conn.ssl.mode === 'verify-full',
-      ca: conn.ssl.ca || undefined,
-      cert: conn.ssl.cert || undefined,
-      key: conn.ssl.key || undefined,
-    };
-  }
-
-  const client = new PgClient({
-    host,
-    port,
-    database: databaseOverride || conn.database || 'postgres',
-    user: conn.username || 'postgres',
-    password: secrets.password,
-    ssl,
-    connectionTimeoutMillis: 10_000,
+  const mode = conn.ssl?.mode ?? 'prefer';
+  const sslOptions = (): ClientConfig['ssl'] => ({
+    rejectUnauthorized: mode === 'verify-ca' || mode === 'verify-full',
+    ca: conn.ssl?.ca || undefined,
+    cert: conn.ssl?.cert || undefined,
+    key: conn.ssl?.key || undefined,
   });
-
+  const makeClient = (ssl: ClientConfig['ssl']) =>
+    new PgClient({
+      host,
+      port,
+      database: databaseOverride || conn.database || 'postgres',
+      user: conn.username || 'postgres',
+      password: secrets.password,
+      ssl,
+      connectionTimeoutMillis: 10_000,
+    });
+  let client = makeClient(mode === 'disable' ? false : sslOptions());
   try {
-    await client.connect();
+    try {
+      await client.connect();
+    } catch (err) {
+      // "prefer": the server has no SSL at all, so a plain connection is the only option.
+      if (mode === 'prefer' && /does not support SSL/i.test(err instanceof Error ? err.message : '')) {
+        await client.end().catch(() => {});
+        client = makeClient(false);
+        await client.connect();
+      } else throw err;
+    }
     if (conn.readOnly) {
       await client.query('SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY');
     }
     return await fn(client);
   } catch (err) {
-    const msg = redactSecrets(err instanceof Error ? err.message : String(err), secrets);
-    throw new Error(msg);
+    throw new Error(withSslHint(redactSecrets(err instanceof Error ? err.message : String(err), secrets), mode));
   } finally {
     await client.end().catch(() => {});
     if (tunnel) await tunnel.close().catch(() => {});
   }
 }
-
+/** pg_hba.conf says "no encryption" when the server only accepts SSL (hostssl) from this client. */
+export function withSslHint(message: string, mode: string): string {
+  if (mode === 'disable' && /pg_hba\.conf/i.test(message) && /no encryption/i.test(message)) {
+    return `${message}. The server only accepts encrypted connections from this host: open the connection, set SSL Mode to "Prefer" or "Require", and test again.`;
+  }
+  return message;
+}
 export const postgresDriver: DbDriver = {
   async testConnection(conn, secrets): Promise<ConnectionTestResult> {
     const start = Date.now();

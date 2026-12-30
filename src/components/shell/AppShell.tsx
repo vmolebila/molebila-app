@@ -112,7 +112,7 @@ export default function AppShell() {
   return (
     <ShellCtx.Provider value={api}>
       <div className="flex h-screen bg-surface font-sans text-on-surface" data-testid="app-shell">
-        {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
+        {open && <div className="fixed inset-0 z-30 bg-surface-lowest md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
         <aside
           aria-label="Sidebar"
           className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col border-r border-outline-variant bg-surface-low md:static md:z-auto`}
@@ -188,7 +188,7 @@ export default function AppShell() {
             <AppSwitcher currentId={app?.id} />
             {title && (
               <>
-                <span className="text-outline" aria-hidden="true">
+                <span className="text-muted" aria-hidden="true">
                   /
                 </span>
                 <h1 className="truncate text-[14px] font-medium" data-testid="shell-title">

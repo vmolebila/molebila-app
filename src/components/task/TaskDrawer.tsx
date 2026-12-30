@@ -22,11 +22,11 @@ export const PR_STATE_STYLE: Record<string, string> = {
   OPEN: 'bg-accent/20 text-accent',
   MERGED: 'bg-accent/20 text-accent',
   DECLINED: 'bg-error/20 text-error',
-  SUPERSEDED: 'bg-white/10 text-slate-400',
+  SUPERSEDED: 'bg-surface-high text-on-surface-variant',
 };
 
 const Label = ({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) => (
-  <label htmlFor={htmlFor} className="mb-1 block text-[10px] uppercase tracking-widest text-slate-500">
+  <label htmlFor={htmlFor} className="mb-1 block text-[11px] uppercase tracking-widest text-on-surface-variant">
     {children}
   </label>
 );
@@ -126,11 +126,11 @@ export default function TaskDrawer({
     <aside
       aria-label="Detail task"
       data-testid="task-drawer"
-      className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-white/10 bg-surface-low shadow-2xl md:w-[30rem]"
+      className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-outline-variant bg-surface-low shadow-2xl md:w-[30rem]"
       onKeyDown={(e) => e.key === 'Escape' && !(e.target as HTMLElement).closest('[role=dialog][aria-modal]') && onClose()}
     >
-      <header className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
-        <span className="font-mono text-xs text-slate-400" data-testid="drawer-key">
+      <header className="flex items-center gap-2 border-b border-outline-variant px-4 py-2.5">
+        <span className="font-mono text-xs text-on-surface-variant" data-testid="drawer-key">
           {task.jira?.key ?? 'LOKAL'}
         </span>
         {locked && <Chip tone="jira">Jira</Chip>}
@@ -142,20 +142,20 @@ export default function TaskDrawer({
         )}
         {task.archived && <Chip>Arsip</Chip>}
         {task.jira && (
-          <a href={/^https?:\/\//i.test(task.jira.url) ? task.jira.url : undefined} target="_blank" rel="noreferrer noopener" className="text-xs text-neon-cyan hover:underline">
+          <a href={/^https?:\/\//i.test(task.jira.url) ? task.jira.url : undefined} target="_blank" rel="noreferrer noopener" className="text-xs text-accent hover:underline">
             Buka di Jira ↗
           </a>
         )}
-        <button type="button" onClick={onClose} aria-label="Tutup detail" data-testid="drawer-close" className="ml-auto rounded px-2 py-1 text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan">
+        <button type="button" onClick={onClose} aria-label="Tutup detail" data-testid="drawer-close" className="ml-auto rounded px-2 py-1 text-on-surface-variant hover:bg-surface-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           ✕
         </button>
       </header>
 
       <div className="flex-1 space-y-4 overflow-auto px-4 py-3 pm-scroll">
         {parent && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-on-surface-variant">
             Subtask dari{' '}
-            <button type="button" className="text-neon-cyan hover:underline" onClick={() => onOpen(parent.id)}>
+            <button type="button" className="text-accent hover:underline" onClick={() => onOpen(parent.id)}>
               {parent.title}
             </button>
           </p>
@@ -214,7 +214,7 @@ export default function TaskDrawer({
           <div>
             <Label htmlFor="d-due">Jatuh tempo</Label>
             {locked ? (
-              <div className="py-1.5 text-sm text-slate-300">{task.dueDate ? fmtDate(task.dueDate) : '—'}</div>
+              <div className="py-1.5 text-sm text-on-surface">{task.dueDate ? fmtDate(task.dueDate) : '—'}</div>
             ) : (
               <input id="d-due" data-testid="drawer-due" type="date" className={`${field} w-full`} value={task.dueDate ?? ''} onChange={(e) => void patch({ dueDate: e.target.value || null })} />
             )}
@@ -234,7 +234,7 @@ export default function TaskDrawer({
         {task.jira?.assignee && (
           <div>
             <Label>Assignee (Jira)</Label>
-            <div className="flex items-center gap-2 text-sm text-slate-300">
+            <div className="flex items-center gap-2 text-sm text-on-surface">
               <Avatar name={task.jira.assignee.displayName} url={task.jira.assignee.avatarUrl} />
               {task.jira.assignee.displayName}
             </div>
@@ -250,9 +250,9 @@ export default function TaskDrawer({
               </Chip>
             ))}
             {task.labels.map((l) => (
-              <span key={l} className="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-slate-200">
+              <span key={l} className="inline-flex items-center gap-1 rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-on-surface">
                 {l}
-                <button type="button" aria-label={`Hapus label ${l}`} className="text-slate-400 hover:text-white" onClick={() => void patch({ labels: task.labels.filter((x) => x !== l) })}>
+                <button type="button" aria-label={`Hapus label ${l}`} className="text-on-surface-variant hover:text-on-surface" onClick={() => void patch({ labels: task.labels.filter((x) => x !== l) })}>
                   ×
                 </button>
               </span>
@@ -279,7 +279,7 @@ export default function TaskDrawer({
         <div>
           <Label htmlFor="d-desc">Deskripsi</Label>
           {locked ? (
-            <p className="whitespace-pre-wrap break-words rounded border border-white/5 bg-black/20 p-2 text-sm text-slate-300">{task.jira?.description || task.description || '—'}</p>
+            <p className="whitespace-pre-wrap break-words rounded border border-outline-variant/60 bg-surface-lowest p-2 text-sm text-on-surface">{task.jira?.description || task.description || '—'}</p>
           ) : (
             <textarea
               id="d-desc"
@@ -334,11 +334,11 @@ export default function TaskDrawer({
                     onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                   />
                 ) : (
-                  <button type="button" className={`min-w-0 flex-1 truncate text-left text-sm ${c.done ? 'text-slate-500 line-through' : 'text-slate-200'}`} onClick={() => setEditing({ id: c.id, text: c.text })} title="Klik untuk mengubah">
+                  <button type="button" className={`min-w-0 flex-1 truncate text-left text-sm ${c.done ? 'text-on-surface-variant line-through' : 'text-on-surface'}`} onClick={() => setEditing({ id: c.id, text: c.text })} title="Klik untuk mengubah">
                     {c.text}
                   </button>
                 )}
-                <button type="button" aria-label={`Hapus item ${c.text}`} className="text-slate-500 hover:text-error" onClick={() => setChecklist(task.checklist.filter((x) => x.id !== c.id))}>
+                <button type="button" aria-label={`Hapus item ${c.text}`} className="text-on-surface-variant hover:text-error" onClick={() => setChecklist(task.checklist.filter((x) => x.id !== c.id))}>
                   ✕
                 </button>
               </li>
@@ -369,8 +369,8 @@ export default function TaskDrawer({
             </Label>
             <ul className="space-y-1">
               {task.jira?.subtasks.map((s) => (
-                <li key={s.key} className="flex items-center gap-2 text-sm text-slate-300">
-                  <span className="font-mono text-[11px] text-slate-500">{s.key}</span>
+                <li key={s.key} className="flex items-center gap-2 text-sm text-on-surface">
+                  <span className="font-mono text-[11px] text-on-surface-variant">{s.key}</span>
                   <span className="min-w-0 flex-1 truncate">{s.summary}</span>
                   <Chip tone="jira">{s.statusName}</Chip>
                 </li>
@@ -378,10 +378,10 @@ export default function TaskDrawer({
               {children.map((c) => (
                 <li key={c.id} className="flex items-center gap-2" data-testid="subtask-item">
                   <input type="checkbox" className="accent-cyan-400" aria-label={`Selesai: ${c.title}`} checked={isDone(c, statuses)} onChange={() => toggleDone(c)} />
-                  <button type="button" className={`min-w-0 flex-1 truncate text-left text-sm hover:underline ${isDone(c, statuses) ? 'text-slate-500 line-through' : 'text-slate-200'}`} onClick={() => onOpen(c.id)}>
+                  <button type="button" className={`min-w-0 flex-1 truncate text-left text-sm hover:underline ${isDone(c, statuses) ? 'text-on-surface-variant line-through' : 'text-on-surface'}`} onClick={() => onOpen(c.id)}>
                     {c.title}
                   </button>
-                  <button type="button" aria-label={`Hapus subtask ${c.title}`} className="text-slate-500 hover:text-error" onClick={() => void run(api.deleteTask(c.id))}>
+                  <button type="button" aria-label={`Hapus subtask ${c.title}`} className="text-on-surface-variant hover:text-error" onClick={() => void run(api.deleteTask(c.id))}>
                     ✕
                   </button>
                 </li>
@@ -411,27 +411,27 @@ export default function TaskDrawer({
             <Label>Bitbucket {task.bitbucket.prs.length > 0 && `· Pull request (${task.bitbucket.prs.length})`}</Label>
             <ul className="space-y-2">
               {task.bitbucket.prs.map((p) => (
-                <li key={`${p.repo}#${p.id}`} className="rounded border border-white/5 bg-black/20 p-2 text-sm" data-testid="pr-item">
+                <li key={`${p.repo}#${p.id}`} className="rounded border border-outline-variant/60 bg-surface-lowest p-2 text-sm" data-testid="pr-item">
                   <div className="flex items-start gap-2">
-                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${PR_STATE_STYLE[p.state]}`} data-testid="pr-state">
+                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${PR_STATE_STYLE[p.state]}`} data-testid="pr-state">
                       {PR_STATE_LABEL[p.state]}
                     </span>
                     {p.url ? (
-                      <a href={p.url} target="_blank" rel="noreferrer noopener" className="min-w-0 flex-1 break-words text-neon-cyan hover:underline">
+                      <a href={p.url} target="_blank" rel="noreferrer noopener" className="min-w-0 flex-1 break-words text-accent hover:underline">
                         {p.title}
                       </a>
                     ) : (
                       <span className="min-w-0 flex-1 break-words">{p.title}</span>
                     )}
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500">
+                  <div className="mt-1 text-[11px] text-on-surface-variant">
                     {p.repo} #{p.id}
                     {p.author && ` · ${p.author}`} · {p.sourceBranch} → {p.destinationBranch}
                   </div>
                   {p.reviewers.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
                       {p.reviewers.map((r) => (
-                        <span key={r.name} className={`rounded px-1.5 py-0.5 ${r.approved ? 'bg-success/15 text-success' : 'bg-white/10 text-slate-400'}`} title={r.approved ? 'Sudah approve' : 'Belum approve'}>
+                        <span key={r.name} className={`rounded px-1.5 py-0.5 ${r.approved ? 'bg-success/15 text-success' : 'bg-surface-high text-on-surface-variant'}`} title={r.approved ? 'Sudah approve' : 'Belum approve'}>
                           {r.approved ? '✓ ' : ''}
                           {r.name}
                         </span>
@@ -439,13 +439,13 @@ export default function TaskDrawer({
                     </div>
                   )}
                   {p.commits.length > 0 && (
-                    <details className="mt-1 text-[11px] text-slate-400">
+                    <details className="mt-1 text-[11px] text-on-surface-variant">
                       <summary className="cursor-pointer">Commit ({p.commits.length})</summary>
                       <ul className="mt-1 space-y-0.5">
                         {p.commits.map((c) => (
                           <li key={c.hash}>
-                            <span className="font-mono text-slate-500">{c.hash.slice(0, 7)}</span> {c.message}
-                            {c.author && <span className="text-slate-500"> · {c.author}</span>}
+                            <span className="font-mono text-on-surface-variant">{c.hash.slice(0, 7)}</span> {c.message}
+                            {c.author && <span className="text-on-surface-variant"> · {c.author}</span>}
                           </li>
                         ))}
                       </ul>
@@ -456,13 +456,13 @@ export default function TaskDrawer({
             </ul>
             {task.bitbucket.branches.length > 0 && (
               <div className="mt-2">
-                <div className="mb-1 text-[10px] uppercase tracking-widest text-slate-500">Branch</div>
+                <div className="mb-1 text-[11px] uppercase tracking-widest text-on-surface-variant">Branch</div>
                 <ul className="space-y-0.5 text-xs" data-testid="branch-list">
                   {task.bitbucket.branches.map((b) => (
                     <li key={`${b.repo}:${b.name}`} className="truncate">
-                      <span className="text-slate-500">{b.repo} / </span>
+                      <span className="text-on-surface-variant">{b.repo} / </span>
                       {b.url ? (
-                        <a href={b.url} target="_blank" rel="noreferrer noopener" className="font-mono text-neon-cyan hover:underline">
+                        <a href={b.url} target="_blank" rel="noreferrer noopener" className="font-mono text-accent hover:underline">
                           {b.name}
                         </a>
                       ) : (
@@ -473,23 +473,23 @@ export default function TaskDrawer({
                 </ul>
               </div>
             )}
-            <p className="mt-1 text-[10px] text-slate-600">Dibaca dari Bitbucket pada {new Date(task.bitbucket.lastSyncedAt).toLocaleString('id-ID')}.</p>
+            <p className="mt-1 text-[11px] text-muted">Dibaca dari Bitbucket pada {new Date(task.bitbucket.lastSyncedAt).toLocaleString('id-ID')}.</p>
           </section>
         )}
 
         <section aria-label="Komentar">
           <Label>Komentar ({task.comments.length})</Label>
-          {cmState.loading && <p className="mb-1 text-xs text-slate-500" data-testid="comments-loading">Memuat komentar Jira…</p>}
+          {cmState.loading && <p className="mb-1 text-xs text-on-surface-variant" data-testid="comments-loading">Memuat komentar Jira…</p>}
           {cmState.error && <p className="mb-1 text-xs text-error" role="alert">Komentar Jira tidak dapat dimuat: {cmState.error}</p>}
           <ul className="space-y-2">
             {task.comments.map((c) => (
-              <li key={c.id} className="rounded border border-white/5 bg-black/20 p-2 text-sm" data-testid="comment">
-                <div className="mb-1 flex items-center gap-2 text-[10px] text-slate-500">
+              <li key={c.id} className="rounded border border-outline-variant/60 bg-surface-lowest p-2 text-sm" data-testid="comment">
+                <div className="mb-1 flex items-center gap-2 text-[11px] text-on-surface-variant">
                   <span>{new Date(c.createdAt).toLocaleString('id-ID')}</span>
                   {c.source === 'jira' && <Chip tone="jira">Jira{c.author ? ` · ${c.author}` : ''}</Chip>}
                   {c.source === 'local' && (
                     <span className="ml-auto flex gap-2">
-                      <button type="button" className="hover:text-white" onClick={() => setEditingComment({ id: c.id, text: c.body })}>
+                      <button type="button" className="hover:text-on-surface" onClick={() => setEditingComment({ id: c.id, text: c.body })}>
                         ubah
                       </button>
                       <button type="button" className="hover:text-error" onClick={() => void run(api.deleteComment(task.id, c.id))}>
@@ -520,7 +520,7 @@ export default function TaskDrawer({
                     </div>
                   </div>
                 ) : (
-                  <p className="whitespace-pre-wrap break-words text-slate-200">{c.body}</p>
+                  <p className="whitespace-pre-wrap break-words text-on-surface">{c.body}</p>
                 )}
               </li>
             ))}
@@ -542,7 +542,7 @@ export default function TaskDrawer({
         </section>
       </div>
 
-      <footer className="flex items-center gap-2 border-t border-white/10 px-4 py-2.5">
+      <footer className="flex items-center gap-2 border-t border-outline-variant px-4 py-2.5">
         <button type="button" className={btn} data-testid="drawer-done" disabled={locked} onClick={() => toggleDone(task)}>
           {done ? 'Buka kembali' : 'Tandai selesai'}
         </button>

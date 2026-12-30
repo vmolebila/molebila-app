@@ -64,7 +64,7 @@ export function QuickLook({ env, globals, collection, onManage }: { env: Doc | n
 
   return (
     <div ref={ref} className="relative">
-      <button aria-label="Environment quick look" aria-expanded={open} data-testid="env-quicklook" onClick={() => setOpen((o) => !o)} className="flex h-7 w-8 items-center justify-center rounded border border-pm-border text-pm-mute hover:bg-white/10 hover:text-white">
+      <button aria-label="Environment quick look" aria-expanded={open} data-testid="env-quicklook" onClick={() => setOpen((o) => !o)} className="flex h-7 w-8 items-center justify-center rounded border border-pm-border text-pm-mute hover:bg-surface-high hover:text-on-surface">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
           <circle cx="12" cy="12" r="3" />
@@ -88,8 +88,8 @@ export function QuickLook({ env, globals, collection, onManage }: { env: Doc | n
                           <td className="w-2/5 truncate py-0.5 pr-2 font-mono text-warning">{v.key}</td>
                           <td className="break-all py-0.5 font-mono">
                             {v.type === 'secret' ? maskValue(String(v.value ?? '')) : String(v.value ?? '')}
-                            {off && <span className="ml-1 text-[10px] text-pm-mute">(disabled)</span>}
-                            {overridden && <span className="ml-1 text-[10px] text-pm-mute">(overridden)</span>}
+                            {off && <span className="ml-1 text-[11px] text-pm-mute">(disabled)</span>}
+                            {overridden && <span className="ml-1 text-[11px] text-pm-mute">(overridden)</span>}
                           </td>
                         </tr>
                       );
@@ -353,7 +353,7 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                   (confirmDelete ? (
                     <span className="flex items-center gap-1 text-xs">
                       Delete?
-                      <button className={`${btn} bg-[#F93E3E] !py-1 text-xs text-white`} onClick={() => void remove()} data-testid="env-delete-confirm">Yes, delete</button>
+                      <button className={`${btn} bg-error !py-1 text-xs text-on-primary`} onClick={() => void remove()} data-testid="env-delete-confirm">Yes, delete</button>
                       <button className={`${btnGhost} !py-1 text-xs`} onClick={() => setConfirmDelete(false)}>No</button>
                     </span>
                   ) : (
@@ -381,21 +381,21 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                           {!last && <input type="checkbox" aria-label={`Variable ${n} enabled`} checked={r.enabled} onChange={(e) => update(r.id, { enabled: e.target.checked })} className="accent-pm-orange" />}
                         </td>
                         <td className="border border-pm-border p-0">
-                          <input aria-label={`Variable ${n} name`} className="w-full bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:bg-white/5" placeholder="Add variable" value={r.key} onChange={(e) => update(r.id, { key: e.target.value })} spellCheck={false} />
+                          <input aria-label={`Variable ${n} name`} className="w-full bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:bg-surface-container" placeholder="Add variable" value={r.key} onChange={(e) => update(r.id, { key: e.target.value })} spellCheck={false} />
                         </td>
                         <td className="border border-pm-border p-0">
                           <div className="flex items-center">
                             <input
                               aria-label={`Variable ${n} value`}
                               type={r.type === 'secret' && !r.reveal ? 'password' : 'text'}
-                              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:bg-white/5"
+                              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:bg-surface-container"
                               value={r.value}
                               onChange={(e) => update(r.id, { value: e.target.value })}
                               spellCheck={false}
                               autoComplete="off"
                             />
                             {r.type === 'secret' && (
-                              <button aria-label={`${r.reveal ? 'Hide' : 'Show'} value of variable ${n}`} aria-pressed={r.reveal} className="px-1.5 text-[11px] text-pm-mute hover:text-white" onClick={() => update(r.id, { reveal: !r.reveal })}>
+                              <button aria-label={`${r.reveal ? 'Hide' : 'Show'} value of variable ${n}`} aria-pressed={r.reveal} className="px-1.5 text-[11px] text-pm-mute hover:text-on-surface" onClick={() => update(r.id, { reveal: !r.reveal })}>
                                 {r.reveal ? 'Hide' : 'Show'}
                               </button>
                             )}
@@ -408,7 +408,7 @@ export function EnvironmentManager({ environments, globals, initialId, onClose, 
                           </select>
                         </td>
                         <td className="border border-pm-border text-center">
-                          {!last && <button aria-label={`Remove variable ${n}`} className="px-1.5 text-pm-mute hover:text-white" onClick={() => { setRows((rs) => trailing(rs.filter((x) => x.id !== r.id))); setDirty(true); }}>×</button>}
+                          {!last && <button aria-label={`Remove variable ${n}`} className="px-1.5 text-pm-mute hover:text-on-surface" onClick={() => { setRows((rs) => trailing(rs.filter((x) => x.id !== r.id))); setDirty(true); }}>×</button>}
                         </td>
                       </tr>
                     );

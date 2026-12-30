@@ -129,7 +129,7 @@ export default function KanbanBoard({
   };
 
   if (columns.length === 0) {
-    return <div className="flex h-full items-center justify-center p-8 text-sm text-slate-500">Tidak ada status untuk ditampilkan sebagai kolom.</div>;
+    return <div className="flex h-full items-center justify-center p-8 text-sm text-on-surface-variant">Tidak ada status untuk ditampilkan sebagai kolom.</div>;
   }
 
   return (
@@ -143,11 +143,11 @@ export default function KanbanBoard({
         const target: number | null = dragId ? (hint?.col === col.id ? hint.index : null) : kbd && kbd.col === colIdx ? kbd.index : null;
         let pending = 0;
         return (
-          <section key={col.id} aria-label={`Kolom ${col.name}`} data-testid="kanban-col" data-col-id={col.id} className="flex w-72 shrink-0 flex-col rounded-xl border border-white/10 bg-white/[0.02]">
-            <header className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
+          <section key={col.id} aria-label={`Kolom ${col.name}`} data-testid="kanban-col" data-col-id={col.id} className="flex w-72 shrink-0 flex-col rounded-xl border border-outline-variant bg-surface-container">
+            <header className="flex items-center gap-2 border-b border-outline-variant px-3 py-2">
               <span className="h-2 w-2 rounded-full" style={{ background: col.color ?? '#94a3b8' }} aria-hidden="true" />
-              <h3 className="truncate text-xs font-bold uppercase tracking-wider text-slate-300">{col.name}</h3>
-              <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] text-slate-400" data-testid="kanban-count">
+              <h3 className="truncate text-xs font-bold uppercase tracking-wider text-on-surface">{col.name}</h3>
+              <span className="ml-auto rounded bg-surface-high px-1.5 text-[11px] text-on-surface-variant" data-testid="kanban-count">
                 {cards.length}
               </span>
             </header>
@@ -174,13 +174,13 @@ export default function KanbanBoard({
                 if (task) commit(task, col, index);
               }}
             >
-              {cards.length === 0 && <div className="rounded border border-dashed border-white/10 p-3 text-center text-[11px] text-slate-600">Kosong</div>}
+              {cards.length === 0 && <div className="rounded border border-dashed border-outline-variant p-3 text-center text-[11px] text-muted">Kosong</div>}
               {cards.map((t) => {
                 const isActive = t.id === activeId;
                 const pos = isActive ? -1 : pending++;
                 return (
                   <div key={t.id} data-task-card-wrap={t.id}>
-                    {target !== null && pos === target && <div className="mb-2 h-0.5 rounded bg-neon-cyan" aria-hidden="true" />}
+                    {target !== null && pos === target && <div className="mb-2 h-0.5 rounded bg-primary-container" aria-hidden="true" />}
                     <TaskCard
                       task={t}
                       all={all}
@@ -206,7 +206,7 @@ export default function KanbanBoard({
                   </div>
                 );
               })}
-              {target !== null && target >= pending && <div className="h-0.5 rounded bg-neon-cyan" aria-hidden="true" />}
+              {target !== null && target >= pending && <div className="h-0.5 rounded bg-primary-container" aria-hidden="true" />}
             </div>
           </section>
         );

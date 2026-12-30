@@ -15,7 +15,7 @@ export default function SettingsMenu({ onOpenSettings }: { onOpenSettings: () =>
       testId="settings-menu"
       triggerTestId="settings-btn"
       label="Settings"
-      triggerClassName="flex h-7 w-8 items-center justify-center rounded border border-pm-border text-pm-mute hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange aria-expanded:bg-white/10 aria-expanded:text-white"
+      triggerClassName="flex h-7 w-8 items-center justify-center rounded border border-pm-border text-pm-mute hover:bg-surface-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange aria-expanded:bg-surface-high aria-expanded:text-on-surface"
       trigger={
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />

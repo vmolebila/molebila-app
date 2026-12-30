@@ -19,7 +19,7 @@ interface Props {
 const SOURCE_LABEL: Record<string, string> = { send: 'send', 'cors-preflight': 'CORS preflight', 'cors-actual': 'CORS actual' };
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour12: false });
 const statusText = (e: Doc) => (e.error ? e.error.code : `${e.status}`);
-const statusCls = (e: Doc) => (e.error ? '#F93E3E' : e.status >= 500 ? '#F93E3E' : e.status >= 400 ? '#FF8A3D' : statusColor(e.status));
+const statusCls = (e: Doc) => (e.error || e.status >= 500 ? 'rgb(var(--c-error))' : e.status >= 400 ? 'rgb(var(--c-warning))' : statusColor(e.status));
 
 function Body({ text, testId }: { text?: string; testId: string }) {
   if (text === undefined || text === '') return <p className="text-pm-mute">No body.</p>;
@@ -301,13 +301,13 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
           {confirmClear ? (
             <span className="flex items-center gap-1" role="group" aria-label="Confirm clear log">
               Delete all entries?
-              <button className={`${btn} bg-[#F93E3E] !py-0.5 text-[12px] text-white`} onClick={() => void clearAll()} data-testid="logs-clear-confirm">Yes, clear</button>
+              <button className={`${btn} bg-error !py-0.5 text-[12px] text-on-primary`} onClick={() => void clearAll()} data-testid="logs-clear-confirm">Yes, clear</button>
               <button className={`${btnGhost} !py-0.5 text-[12px]`} onClick={() => setConfirmClear(false)}>No</button>
             </span>
           ) : (
             <button className={`${btnGhost} !py-0.5 text-[12px] text-error`} onClick={() => setConfirmClear(true)} data-testid="logs-clear">Clear all</button>
           )}
-          <button aria-label="Close request log" onClick={onClose} className="rounded px-2 text-lg leading-none text-pm-mute hover:bg-white/10 hover:text-white" data-testid="logs-close">×</button>
+          <button aria-label="Close request log" onClick={onClose} className="rounded px-2 text-lg leading-none text-pm-mute hover:bg-surface-high hover:text-on-surface" data-testid="logs-close">×</button>
         </div>
       </div>
       {(error || warnings.length > 0) && <p className="px-3 py-1 text-[11px] text-warning">{error || warnings.join(' ')}</p>}
@@ -322,7 +322,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
                   onClick={() => setSelected(e.id)}
                   aria-current={selected === e.id}
                   data-testid="log-row"
-                  className={`grid w-full grid-cols-[4.2rem_3rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-pm-border/60 px-3 py-1 text-left text-[12px] hover:bg-white/5 ${selected === e.id ? 'bg-white/10' : ''}`}
+                  className={`grid w-full grid-cols-[4.2rem_3rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-pm-border/60 px-3 py-1 text-left text-[12px] hover:bg-surface-container ${selected === e.id ? 'bg-surface-high' : ''}`}
                 >
                   <span className="font-mono text-pm-mute">{time(e.timestamp)}</span>
                   <MethodBadge method={e.method} />
@@ -331,7 +331,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
                     <b data-testid="log-status" style={{ color: statusCls(e) }}>{statusText(e)}</b>
                     <span className="text-pm-mute">{formatTime(e.durationMs)}</span>
                     {e.sizeBytes !== undefined && <span className="hidden text-pm-mute sm:inline">{formatSize(e.sizeBytes)}</span>}
-                    <span data-testid="log-source" className="rounded bg-white/5 px-1 text-[10px] uppercase text-pm-mute">{SOURCE_LABEL[e.source] ?? e.source}</span>
+                    <span data-testid="log-source" className="rounded bg-surface-container px-1 text-[11px] uppercase text-pm-mute">{SOURCE_LABEL[e.source] ?? e.source}</span>
                   </span>
                 </button>
               </li>
@@ -384,7 +384,7 @@ export default function LogsPanel({ refreshKey, environments, curlPrefs, onClose
               </div>
               <div className="flex gap-1 border-b border-pm-border" role="tablist" aria-label="Log entry sections">
                 {(['request', 'response', 'headers', 'curl'] as const).map((t) => (
-                  <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} data-testid={`log-tab-${t}`} className={`border-b-2 px-2 py-1 text-[12px] ${tab === t ? 'border-pm-orange text-white' : 'border-transparent text-pm-mute hover:text-white'}`}>
+                  <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} data-testid={`log-tab-${t}`} className={`border-b-2 px-2 py-1 text-[12px] ${tab === t ? 'border-pm-orange text-on-surface' : 'border-transparent text-pm-mute hover:text-on-surface'}`}>
                     {t === 'curl' ? 'cURL' : t[0].toUpperCase() + t.slice(1)}
                   </button>
                 ))}

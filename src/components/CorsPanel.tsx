@@ -77,8 +77,8 @@ export default function CorsPanel({ draft, onOrigin, onRun, curlPrefs }: { draft
             <div className="text-base font-semibold">{ok.summary}</div>
             <p className="mt-1 text-pm-text">{ok.explanation}</p>
           </div>
-          {ok.actualSkipped && <p className="rounded bg-white/5 p-2 text-pm-mute" data-testid="cors-skipped">{ok.actualSkipped}</p>}
-          {ok.actualError && <p className="rounded bg-white/5 p-2 text-warning">The real request failed: {ok.actualError}</p>}
+          {ok.actualSkipped && <p className="rounded bg-surface-container p-2 text-pm-mute" data-testid="cors-skipped">{ok.actualSkipped}</p>}
+          {ok.actualError && <p className="rounded bg-surface-container p-2 text-warning">The real request failed: {ok.actualError}</p>}
           <table className="w-full border-collapse" aria-label="CORS checks">
             <thead>
               <tr className="text-left text-xs text-pm-mute">

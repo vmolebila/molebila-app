@@ -61,10 +61,10 @@ export default function ListView({
   const taskCount = rows.filter((r) => r.kind === 'task').length;
   if (taskCount === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-slate-500" data-testid="empty-state">
+      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-on-surface-variant" data-testid="empty-state">
         {emptyText ?? (
           <>
-            Belum ada task di tampilan ini. Tekan <kbd className="mx-1 rounded border border-white/20 px-1.5 font-mono text-xs text-slate-300">N</kbd> untuk membuat task.
+            Belum ada task di tampilan ini. Tekan <kbd className="mx-1 rounded border border-outline px-1.5 font-mono text-xs text-on-surface">N</kbd> untuk membuat task.
           </>
         )}
       </div>
@@ -77,7 +77,7 @@ export default function ListView({
   return (
     <div ref={scroller} className="h-full overflow-auto pm-scroll" onScroll={windowed ? (e) => setTop(e.currentTarget.scrollTop) : undefined} data-testid="list-view" data-windowed={windowed}>
       <div className="min-w-[950px]" role="table" aria-label="Daftar task" aria-rowcount={rows.length}>
-        <div role="row" className="sticky top-0 z-10 grid items-center gap-2 border-b border-white/10 bg-surface-low px-3 py-1.5 text-[10px] uppercase tracking-widest text-slate-500" style={{ gridTemplateColumns: cols }}>
+        <div role="row" className="sticky top-0 z-10 grid items-center gap-2 border-b border-outline-variant bg-surface-low px-3 py-1.5 text-[11px] uppercase tracking-widest text-on-surface-variant" style={{ gridTemplateColumns: cols }}>
           <span role="columnheader" aria-label="Selesai" />
           <span role="columnheader">Key</span>
           <span role="columnheader">Judul</span>
@@ -92,9 +92,9 @@ export default function ListView({
             const style = windowed ? { position: 'absolute' as const, top: (start + i) * ROW_H, left: 0, right: 0, height: ROW_H } : { minHeight: ROW_H };
             if (r.kind === 'group') {
               return (
-                <div key={r.key} role="row" className="flex items-center gap-2 border-b border-white/5 bg-white/[0.03] px-3 text-xs font-semibold text-slate-300" style={style}>
+                <div key={r.key} role="row" className="flex items-center gap-2 border-b border-outline-variant/60 bg-surface-container px-3 text-xs font-semibold text-on-surface" style={style}>
                   {r.label}
-                  <span className="rounded bg-white/10 px-1.5 text-[10px] text-slate-400">{r.count}</span>
+                  <span className="rounded bg-surface-high px-1.5 text-[11px] text-on-surface-variant">{r.count}</span>
                 </div>
               );
             }
@@ -110,7 +110,7 @@ export default function ListView({
                 role="row"
                 data-testid="task-row"
                 data-task-id={t.id}
-                className="grid cursor-pointer items-center gap-2 border-b border-white/5 px-3 text-[13px] hover:bg-white/[0.04] focus-within:bg-white/[0.04]"
+                className="grid cursor-pointer items-center gap-2 border-b border-outline-variant/60 px-3 text-[13px] hover:bg-surface-container focus-within:bg-surface-container"
                 style={{ ...style, gridTemplateColumns: cols }}
                 onClick={() => onOpen(t.id)}
                 draggable
@@ -129,7 +129,7 @@ export default function ListView({
                     className="h-3.5 w-3.5 accent-cyan-400"
                   />
                 </span>
-                <span role="cell" className="truncate font-mono text-[11px] text-slate-500">
+                <span role="cell" className="truncate font-mono text-[11px] text-on-surface-variant">
                   {t.jira?.key ?? 'LOKAL'}
                 </span>
                 <span role="cell" className="min-w-0">
@@ -139,13 +139,13 @@ export default function ListView({
                       e.stopPropagation();
                       onOpen(t.id);
                     }}
-                    className={`block max-w-full truncate text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-cyan ${done ? 'text-slate-500 line-through' : 'text-slate-100'}`}
+                    className={`block max-w-full truncate text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${done ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}
                   >
-                    {t.parentId && <span className="text-slate-500">↳ </span>}
+                    {t.parentId && <span className="text-on-surface-variant">↳ </span>}
                     {t.title}
                   </button>
                   {(chk.total > 0 || sub.total > 0) && (
-                    <span className="ml-0 block text-[10px] text-slate-500">
+                    <span className="ml-0 block text-[11px] text-on-surface-variant">
                       {chk.total > 0 && `☑ ${chk.done}/${chk.total}  `}
                       {sub.total > 0 && `⧉ ${sub.done}/${sub.total}`}
                     </span>
@@ -153,7 +153,7 @@ export default function ListView({
                   {hits && hits.has(t.id) && (
                     <span className="mt-0.5 flex flex-wrap gap-1" data-testid="row-hits">
                       {summarizeHits(hits.get(t.id) ?? []).map((h) => (
-                        <span key={h.kind} className="rounded bg-neon-cyan/10 px-1.5 text-[10px] leading-4 text-neon-cyan" title={`${ACTIVITY_LABEL[h.kind]}: terakhir ${h.last}`}>
+                        <span key={h.kind} className="rounded bg-accent/10 px-1.5 text-[11px] leading-4 text-accent" title={`${ACTIVITY_LABEL[h.kind]}: terakhir ${h.last}`}>
                           {ACTIVITY_LABEL[h.kind]}
                           {h.count > 1 ? ` ×${h.count}` : ''} · {shortDateLabel(h.last)}
                         </span>
@@ -167,14 +167,14 @@ export default function ListView({
                 <span role="cell">
                   <PriorityIcon priority={t.priority} label={priorityText(t)} withText />
                 </span>
-                <span role="cell" className="flex min-w-0 items-center gap-1.5 text-xs text-slate-400">
+                <span role="cell" className="flex min-w-0 items-center gap-1.5 text-xs text-on-surface-variant">
                   {who ? (
                     <>
                       <Avatar name={who} url={t.jira?.assignee?.avatarUrl} />
                       <span className="truncate">{who}</span>
                     </>
                   ) : (
-                    <span className="text-slate-600">—</span>
+                    <span className="text-muted">—</span>
                   )}
                 </span>
                 <span role="cell">

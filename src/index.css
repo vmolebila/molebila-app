@@ -31,6 +31,10 @@ body {
   --c-surface-high: 231 231 240;
   --c-on-surface: 25 27 33;
   --c-on-surface-variant: 67 71 82;
+  /* secondary text that still meets 4.5:1 on every surface (the design's outline is only 4.3:1) */
+  --c-muted: 90 94 106;
+  /* borders of inputs and selects: 3:1 against the page (hairlines stay outline-variant) */
+  --c-control: 137 141 156;
   --c-outline: 115 119 131;
   --c-outline-variant: 195 198 212;
   --c-success: 9 112 79;
@@ -40,7 +44,8 @@ body {
 }
 .dark {
   color-scheme: dark;
-  --c-accent: 59 130 246;
+  /* links, active tabs, focus ring: the design's primary tone is readable on dark surfaces (accent #3B82F6 is only 3.9:1 on raised ones) */
+  --c-accent: 174 198 255;
   --c-primary: 174 198 255;
   --c-on-primary: 0 46 108;
   --c-primary-container: 30 86 176;
@@ -54,6 +59,8 @@ body {
   --c-surface-high: 40 42 48;
   --c-on-surface: 226 226 234;
   --c-on-surface-variant: 195 198 212;
+  --c-muted: 141 144 157;
+  --c-control: 107 111 124;
   --c-outline: 141 144 157;
   --c-outline-variant: 67 71 82;
   --c-success: 52 211 153;
@@ -68,44 +75,11 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-.wordmark {
-  background: linear-gradient(90deg, #22d3ee, #a78bfa 55%, #22d3ee);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.45)) drop-shadow(0 0 40px rgba(167, 139, 250, 0.35));
-  animation: shimmer 6s linear infinite, pulse-glow 4s ease-in-out infinite;
-}
-@keyframes shimmer {
-  to {
-    background-position: 200% center;
-  }
-}
-@keyframes pulse-glow {
-  50% {
-    filter: drop-shadow(0 0 26px rgba(34, 211, 238, 0.7)) drop-shadow(0 0 60px rgba(167, 139, 250, 0.5));
-  }
-}
-.cursor-blink {
-  animation: blink 1s steps(2, start) infinite;
-}
-@keyframes blink {
-  to {
-    visibility: hidden;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .wordmark,
-  .cursor-blink {
-    animation: none;
-  }
   * {
     transition-duration: 0.01ms !important;
   }
 }
-
 /* Postman-like scrollbars on the tool page */
 .pm-scroll::-webkit-scrollbar {
   width: 10px;
@@ -120,7 +94,7 @@ html {
 }
 .pm-input {
   background: rgb(var(--c-surface-lowest));
-  border: 1px solid rgb(var(--c-outline-variant));
+  border: 1px solid rgb(var(--c-control));
   color: rgb(var(--c-on-surface));
   border-radius: 6px;
   padding: 0.35rem 0.5rem;
@@ -132,7 +106,7 @@ html {
   border-color: rgb(var(--c-accent));
 }
 .pm-input::placeholder {
-  color: rgb(var(--c-outline));
+  color: rgb(var(--c-muted));
 }
 .json-key {
   color: #0b5cad;
